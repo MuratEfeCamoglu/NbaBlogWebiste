@@ -6,7 +6,7 @@ import importlib
 
 import pytest
 
-MODULLER = ["ayarlar", "veri_topla", "lig"]
+MODULLER = ["ayarlar", "veri_topla", "lig", "oyuncu"]
 
 
 @pytest.mark.parametrize("ad", MODULLER)
