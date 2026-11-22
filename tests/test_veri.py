@@ -5,14 +5,14 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from src.ayarlar import KOK_DIZIN
+from src.veri_topla import ham_birlesik_yolu
 
 pytestmark = pytest.mark.veri
 
-YOL = KOK_DIZIN / "data" / "processed" / "oyuncu_sezon.csv"
+YOL = ham_birlesik_yolu()
 ZORUNLU = [
     "PLAYER_ID", "PLAYER_NAME", "TEAM_ABBREVIATION", "SEZON_YIL", "AGE", "GP", "MIN",
-    "PTS", "FGA", "FG3A", "FTA", "AST", "REB", "TOV", "USG_PCT", "TS_PCT", "HEDEF_PTS",
+    "PTS", "FGM", "FGA", "FG3M", "FG3A", "FTM", "FTA", "AST", "REB", "TOV", "USG_PCT", "TS_PCT",
 ]
 
 
@@ -67,18 +67,6 @@ def test_yil_kapsami(veri: pd.DataFrame) -> None:
 def test_satir_sayisi(veri: pd.DataFrame) -> None:
     """Toplam satır sayısı 10.000-15.000 aralığında (CLAUDE.md Faz 1 DoD)."""
     assert 10_000 <= len(veri) <= 15_000
-
-
-def test_hedef_kurali(veri: pd.DataFrame) -> None:
-    """HEDEF_PTS yalnızca ardışık sezonda dolu ve o sezonun PTS'sine eşit; 2025'te NaN."""
-    assert veri.loc[veri.SEZON_YIL == 2025, "HEDEF_PTS"].isna().all()
-    sirali = veri.sort_values(["PLAYER_ID", "SEZON_YIL"])
-    g = sirali.groupby("PLAYER_ID")
-    ardisik = g["SEZON_YIL"].shift(-1) == sirali["SEZON_YIL"] + 1
-    assert sirali.loc[~ardisik, "HEDEF_PTS"].isna().all()
-    pd.testing.assert_series_equal(
-        sirali.loc[ardisik, "HEDEF_PTS"], g["PTS"].shift(-1)[ardisik], check_names=False
-    )
 
 
 def test_pts_mac_basi_olcekte(veri: pd.DataFrame) -> None:

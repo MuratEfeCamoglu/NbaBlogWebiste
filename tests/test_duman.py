@@ -6,19 +6,7 @@ import importlib
 
 import pytest
 
-MODULLER = [
-    "ayarlar",
-    "veri_topla",
-    "hedef",
-    "eda",
-    "oznitelik",
-    "bolme",
-    "baseline",
-    "model",
-    "degerlendir",
-    "yorumla",
-    "tahmin",
-]
+MODULLER = ["ayarlar", "veri_topla"]
 
 
 @pytest.mark.parametrize("ad", MODULLER)
@@ -32,7 +20,7 @@ def test_ayarlar_okunuyor() -> None:
     from src.ayarlar import ayarlari_yukle
 
     ayar = ayarlari_yukle()
-    for bolum in ("veri", "filtre", "bolme", "marcel", "model", "aralik"):
+    for bolum in ("veri", "filtre", "bolme", "lig", "oyuncu", "tipler", "verim", "site", "model"):
         assert bolum in ayar
     assert ayar["model"]["random_state"] == 42
 
@@ -40,3 +28,15 @@ def test_ayarlar_okunuyor() -> None:
 def test_sentetik_veri_sozlesmesi(sentetik_veri) -> None:
     """Sentetik fixture benzersiz anahtar kuralına uyar."""
     assert not sentetik_veri.duplicated(["PLAYER_ID", "SEZON_YIL"]).any()
+
+
+def test_sentetik_veri_tutarliligi(sentetik_veri) -> None:
+    """Sentetik fixture atış tutarlılığını korur ve eksik/sıfır durumlarını içerir."""
+    d = sentetik_veri
+    assert (d.FGM <= d.FGA).all()
+    assert (d.FG3M <= d.FG3A).all()
+    assert (d.FG3A <= d.FGA).all()
+    assert (d.FTM <= d.FTA).all()
+    assert d.USG_PCT.isna().any()
+    assert (d.FGA == 0).any()
+    assert "HEDEF_PTS" not in d.columns

@@ -8,6 +8,8 @@ seaborn==0.13.2
 nba_api==1.11.4
 pyyaml==6.0.3
 joblib==1.6.0
-streamlit==1.65.0
 pytest==9.1.1
 ruff==0.16.10
+jupyter==1.1.1
+nbformat==5.10.4
+ipykernel==6.29.5
