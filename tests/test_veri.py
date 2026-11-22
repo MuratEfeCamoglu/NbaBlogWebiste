@@ -72,3 +72,26 @@ def test_satir_sayisi(veri: pd.DataFrame) -> None:
 def test_pts_mac_basi_olcekte(veri: pd.DataFrame) -> None:
     """PerGame ölçeği: hiçbir oyuncu maç başı 40'tan fazla sayı ortalaması tutmaz."""
     assert veri["PTS"].max() < 40
+
+
+@pytest.fixture(scope="module")
+def lig_tablo(veri: pd.DataFrame) -> pd.DataFrame:
+    """Gerçek veriden lig geneli sezon tablosu (SEZON_YIL indeksli)."""
+    from src.lig import lig_sezon_tablosu
+
+    return lig_sezon_tablosu(veri).set_index("SEZON_YIL")
+
+
+@pytest.mark.parametrize(
+    ("sutun", "alt", "ust"),
+    [("FG3_PCT", 0.30, 0.40), ("TS_PCT", 0.50, 0.60), ("SUT_BASI", 0.9, 1.2), ("PTS_100", 95, 120)],
+)
+def test_lig_sezon_makullugu(lig_tablo: pd.DataFrame, sutun: str, alt: float, ust: float) -> None:
+    """Her sezonun lig geneli değeri bilinen basketbol aralığında."""
+    s = lig_tablo[sutun]
+    assert s.between(alt, ust).all(), s[~s.between(alt, ust)]
+
+
+def test_lig_par3_artiyor(lig_tablo: pd.DataFrame) -> None:
+    """Üçlük atış payı 2025'te 2000'den yüksek (üçlük devrimi)."""
+    assert lig_tablo.loc[2025, "PAR3"] > lig_tablo.loc[2000, "PAR3"]
