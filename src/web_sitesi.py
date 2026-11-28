@@ -1,8 +1,10 @@
-"""Tahminleri ve yöntemi anlatan tek sayfalık web sitesini üretir (`site/index.html`).
+"""Üçlük devrimini anlatan tek sayfalık web sitesini üretir (`site/index.html`).
 
-`site/sablon.html` içindeki yer tutucular `reports/` çıktıları, işlenmiş veri ve en yeni
-kadro görüntüsüyle (src.kadro) doldurulur. Sayfadaki her sayı bir proje dosyasından gelir;
-elle yazılmış metrik yoktur. Ağ erişimi gerekmez.
+`site/sablon.html` içindeki yer tutucular, notebook'un `reports/` altına yazdığı çıktılar ve
+`config.yaml` ile doldurulur. Sayfadaki her sayı bu dosyalardan gelir; elle yazılmış sayı
+yoktur. Sayfa metni bazı bulgulara dayanır (ör. "LightGBM doğrulamada Ridge'i yener");
+`anlati_kontrol` bu varsayımlardan biri verilerde artık doğru değilse siteyi üretmez.
+Ağ erişimi gerekmez; Vercel `site/` klasörünü olduğu gibi sunar.
 """
 
 from __future__ import annotations
@@ -16,22 +18,34 @@ from typing import Any
 import pandas as pd
 
 from src.ayarlar import KOK_DIZIN, ayarlari_yukle, loglama_kur, yol_al
-from src.degerlendir import metrikleri_oku
-from src.hedef import oyuncu_sezon_yolu
-from src.kadro import guncel_takim_ekle, son_kadro
 
 LOG = logging.getLogger(__name__)
 
 SITE_DIZIN = KOK_DIZIN / "site"
-MODEL_ADLARI = {
-    "naif": "Naif",
-    "marcel": "Marcel",
-    "ridge": "Ridge",
-    "random_forest": "RandomForest",
-    "lightgbm": "LightGBM",
-}
-AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül",
-         "Ekim", "Kasım", "Aralık"]
+LIG_SERILERI = ["PAR3", "FG3A_100", "TS_PCT", "PTS_100", "SUT_BASI_2", "SUT_BASI_3",
+                "FG3_PCT", "FG2_PCT"]
+MODEL_ADLARI = {"sezon_ortalamasi": "Eğitim ortalaması", "ridge": "Ridge",
+                "lightgbm": "LightGBM"}
+YER_TUTUCU_DESENI = re.compile(r"__[A-Z][A-Z0-9_]*__")
+# Şablonda bulunması zorunlu yer tutucular. Şablon okunur okunmaz denetlenir; böylece
+# eksik bir yer tutucu rapor dosyaları okunmadan yakalanır.
+YER_TUTUCULAR: tuple[str, ...] = (
+    "__PAR3_ILK__", "__PAR3_SON__", "__FG3A100_ILK__", "__FG3A100_SON__", "__ESIK_YIL__",
+    "__SATIR__", "__N_FILTRELI__", "__K__", "__NOTEBOOK_URL__", "__VERI__",
+    "__IKI_USTUN_YILLAR__", "__ILK_SEZON__", "__SON_SEZON__",
+    "__SB2_ILK__", "__SB3_ILK__", "__SB2_SON__", "__SB3_SON__",
+    "__TS_ILK__", "__TS_SON__", "__PTS100_ILK__", "__PTS100_SON__",
+    "__HACIM_ESIK__", "__HACIM_ILK__", "__HACIM_SON__",
+    "__SILUET__", "__ARTAN_TIP__", "__ARTAN_ILK__", "__ARTAN_SON__",
+    "__AZALAN_TIP__", "__AZALAN_ILK__", "__AZALAN_SON__",
+    "__TS_DOG_LGBM__", "__TS_DOG_RIDGE__", "__TS_DOG_ORT__", "__TS_TEST_LGBM__",
+    "__TS_TEST_RIDGE__", "__KISMI_TS_ILK__", "__KISMI_TS_SON__", "__KISMI_FG2_ILK__",
+    "__KISMI_FG2_SON__", "__KISMI_X_SON__", "__ARTIS__", "__KARSI_TS_MAKS__",
+    "__MIN_GP__", "__MIN_DK__", "__FTA_KATSAYI__", "__K_MIN__", "__K_MAX__",
+    "__EGITIM_SON__", "__DOG_ILK__", "__DOG_SON__", "__TEST_ILK__", "__TEST_SON__",
+)
+# Testte Ridge ile LightGBM "kabaca berabere" sayılırken izin verilen göreli MAE farkı.
+BERABERE_ESIK = 0.05
 
 
 def site_yolu() -> Path:
@@ -49,115 +63,275 @@ def _binlik(n: int) -> str:
     return f"{n:,}".replace(",", ".")
 
 
-def md_tablo(md: str, baslik: str) -> list[list[str]]:
-    """Markdown metninde `baslik`tan sonraki ilk tablonun veri satırlarını döndürür."""
-    blok = md.split(baslik, 1)[1]
-    satirlar: list[str] = []
-    for satir in blok.splitlines():
-        if satir.startswith("|"):
-            satirlar.append(satir)
-        elif satirlar:
-            break
-    return [[h.strip() for h in s.strip("|").split("|")] for s in satirlar[2:]]
+def _yuzde(oran: float, basamak: int = 1) -> str:
+    """0-1 arası oranı Türkçe yüzde biçiminde yazar (0,387 → '%38,7')."""
+    return "%" + _virgul(oran * 100, basamak)
 
 
-def _sayi_ya_da_bos(x: str) -> float | None:
-    """'—' veya boş hücreyi None, diğerlerini float yapar."""
-    return None if x in ("—", "") else float(x.replace("+", ""))
+def _puan(oran: float, basamak: int = 2) -> str:
+    """0-1 arası bir oran farkını yüzde puanı olarak yazar (0,0353 → '3,53')."""
+    return _virgul(oran * 100, basamak)
 
 
-def aciklama_sadelestir(metin: str) -> str:
-    """Açıklamalardaki t / t+1 gösterimini sadeleştirir, ondalık noktayı virgül yapar."""
-    metin = re.sub(r"(\d)\.(\d)", r"\1,\2", metin)
-    return (metin.replace("t+1'de beklenenden", "Ertesi sezon beklenenden")
-            .replace(", t+1'de yalnızca", ", ertesi sezon yalnızca")
-            .replace(": t sezonunda yalnızca", ": o sezon yalnızca")
-            .replace("(rol kaybı/sakatlık)", "(rol kaybı veya sakatlık)"))
+def _sezon(yil: int) -> str:
+    """Sezon başlangıç yılını '2000-01' biçiminde yazar."""
+    return f"{yil}-{(yil + 1) % 100:02d}"
 
 
-def site_verisi(tahmin: pd.DataFrame, metrik: dict[str, Any], hata_md: str) -> dict[str, Any]:
-    """Sayfadaki betiğin kullandığı JSON verisini hazırlar.
+def _sezon_listesi(yillar: list[int]) -> str:
+    """Sezon yıllarını Türkçe liste olarak yazar ('2021-22, 2022-23 ve 2024-25')."""
+    adlar = [_sezon(int(y)) for y in yillar]
+    if len(adlar) <= 1:
+        return "".join(adlar)
+    return ", ".join(adlar[:-1]) + " ve " + adlar[-1]
 
-    `tahmin` tablosunda `GUNCEL_TAKIM` ve `KADRO_DURUMU` sütunları bulunmalıdır.
+
+def _yuvarla(seri: pd.Series, basamak: int = 4) -> list[float]:
+    """Seriyi JSON'a uygun, yuvarlanmış float listesine çevirir."""
+    return [round(float(x), basamak) for x in seri]
+
+
+def site_verisi(
+    lig: pd.DataFrame,
+    hacim: pd.DataFrame,
+    liderler: pd.DataFrame,
+    tipler: dict[str, Any],
+    metrik: dict[str, Any],
+    karsi: dict[str, Any],
+) -> dict[str, Any]:
+    """Sayfadaki betiğin grafik ve tablolar için kullandığı JSON verisini hazırlar.
+
+    Girdiler Görev 6'nın rapor şemalarındadır (lig_sezon.csv, hacim.csv, donem_liderleri.csv,
+    tipler.json, verim_metrikler.json, karsi_olgusal.json). Girdiler değiştirilmez.
     """
-    tahmin = tahmin.sort_values("TAHMIN", ascending=False)
-    satirlar = [
-        [r.OYUNCU, r.TAKIM, int(r.YAS_2025_26), round(float(r.PTS_2025_26), 1),
-         round(float(r.TAHMIN), 2), round(float(r.ALT), 2), round(float(r.UST), 2),
-         r.GUNCEL_TAKIM, r.KADRO_DURUMU]
-        for r in tahmin.itertuples()
-    ]
-    modeller = []
-    for anahtar, ad in MODEL_ADLARI.items():
-        dog = metrik["dogrulama"][anahtar]
-        test = metrik["test"].get(anahtar)
-        modeller.append({
-            "ad": ad, "dog": dog["MAE"], "dogR2": dog["R2"],
-            "test": test["MAE"] if test else None, "testR2": test["R2"] if test else None,
-            "secili": anahtar == metrik["secilen_model"],
-        })
-    yas = [[int(r[0]), _sayi_ya_da_bos(r[2]), _sayi_ya_da_bos(r[1])]
-           for r in md_tablo(hata_md, "## Yaş kısmi bağımlılığı")]
-    shap = [[r[0], float(r[1])] for r in md_tablo(hata_md, "## SHAP")]
-    hatalar = [[r[0], r[1], int(r[2]), float(r[3]), float(r[4]), float(r[5]),
-                aciklama_sadelestir(r[7])]
-               for r in md_tablo(hata_md, "## En büyük 10 hata")]
-    isabetler = [[r[0], r[1], int(r[2]), float(r[3]), float(r[4]), float(r[5]),
-                  aciklama_sadelestir(r[8])]
-                 for r in md_tablo(hata_md, "## En isabetli 10 tahmin")]
-    return {"tahmin": satirlar, "modeller": modeller, "yas": yas, "shap": shap,
-            "hatalar": hatalar, "isabetler": isabetler}
+    lig = lig.sort_values("SEZON_YIL")
+    lig_veri: dict[str, Any] = {"yillar": [int(y) for y in lig["SEZON_YIL"]]}
+    for seri in LIG_SERILERI:
+        lig_veri[seri] = _yuvarla(lig[seri])
 
-
-def site_olustur() -> Path:
-    """Şablonu doldurup `site/index.html` dosyasını yazar ve yolunu döndürür."""
-    ayar = ayarlari_yukle()
-    raporlar = yol_al("raporlar")
-    metrik = metrikleri_oku()
-    kadro_sezon = str(ayar["kadro"]["sezon"])
-    kadro = son_kadro(kadro_sezon)
-    tahmin = pd.read_csv(raporlar / "tahmin_2026_27.csv")
-    tahmin = guncel_takim_ekle(tahmin, kadro[0] if kadro else None)
-    if kadro:
-        tarih = kadro[1]
-        kadro_tarih = f"{tarih.day} {AYLAR[tarih.month - 1]} {tarih.year}"
-    else:
-        kadro_tarih = "kadro verisi yok (make kadro)"
-        LOG.warning("Kadro görüntüsü bulunamadı; takımlar 2025-26 olarak gösterilecek.")
-    veri = site_verisi(tahmin, metrik,
-                       (raporlar / "hata_analizi.md").read_text(encoding="utf-8"))
-    oyuncu_sezon = pd.read_csv(oyuncu_sezon_yolu())
-    son_yil = int(ayar["bolme"]["tahmin_yil"])
-    naif, ridge = metrik["test"]["naif"]["MAE"], metrik["test"][metrik["secilen_model"]]["MAE"]
-    kb = metrik["kume_boyutlari"]
-    isabet = metrik["isabet_dogrulama"]
-    durum = tahmin["KADRO_DURUMU"].value_counts()
-    degerler = {
-        "__OYUNCU__": str(len(tahmin)),
-        "__TEST_MAE__": _virgul(ridge, 2),
-        "__KAZANC__": _virgul((naif - ridge) / naif * 100, 1),
-        "__KAPSAMA__": _virgul(metrik["aralik_dogrulama"]["kapsama"] * 100, 1),
-        "__SATIR__": _binlik(len(oyuncu_sezon)),
-        "__MAKS_GP__": str(int(oyuncu_sezon.loc[oyuncu_sezon["SEZON_YIL"] == son_yil, "GP"].max())),
-        "__N_EGITIM__": _binlik(kb["egitim"]),
-        "__N_DOGRULAMA__": _binlik(kb["dogrulama"]),
-        "__N_TEST__": _binlik(kb["test"]),
-        "__KADRO_SEZON__": kadro_sezon,
-        "__KADRO_TARIH__": kadro_tarih,
-        "__N_DEGISTI__": str(int(durum.get("degisti", 0))),
-        "__N_YOK__": str(int(durum.get("yok", 0))),
-        "__N_DEGISEN__": str(int(isabet["n_degisen"])),
-        "__N_BIR_ALTI__": str(int(isabet["n_bir_alti"])),
-        "__NAIFI_YENEN__": _virgul(isabet["naifi_yenen_oran"] * 100, 1),
-        "__GENEL_BIR_ALTI__": _virgul(isabet["genel_bir_alti_oran"] * 100, 1),
-        "__DOG_MAE__": _virgul(metrik["dogrulama"][metrik["secilen_model"]]["MAE"], 2),
-        "__VERI__": json.dumps(veri, ensure_ascii=False),
+    hacim = hacim.sort_values("SEZON_YIL")
+    esik_sutunlari = [s for s in hacim.columns if s.startswith("ESIK_")]
+    hacim_veri = {
+        "yillar": [int(y) for y in hacim["SEZON_YIL"]],
+        "seriler": [{"esik": s.removeprefix("ESIK_"), "degerler": [int(x) for x in hacim[s]]}
+                    for s in esik_sutunlari],
     }
-    html = (SITE_DIZIN / "sablon.html").read_text(encoding="utf-8")
+
+    lider_veri = [
+        {"donem": r.DONEM, "sira": int(r.SIRA), "oyuncu": r.PLAYER_NAME,
+         "fg3a": round(float(r.FG3A), 2), "fg3_pct": round(float(r.FG3_PCT), 4)}
+        for r in liderler.sort_values(["DONEM", "SIRA"]).itertuples()
+    ]
+
+    # Yığılmış alanda iç katmandan dışa doğru: üçlük payı düşük tipten yükseğe.
+    profil = sorted(tipler["profil"], key=lambda p: p["PAR3"])
+    seriler = tipler["paylar"]["seriler"]
+    tip_veri = {
+        "k": int(tipler["k"]),
+        "yillar": [int(y) for y in tipler["paylar"]["yillar"]],
+        "seriler": [{"ad": p["TIP_ADI"], "pay": [round(float(x), 4) for x in seriler[p["TIP_ADI"]]]}
+                    for p in profil],
+        "profil": [{"ad": p["TIP_ADI"], "par3": round(float(p["PAR3"]), 4),
+                    "ftr": round(float(p["FTR"]), 4), "ast": round(float(p["AST_PCT"]), 4),
+                    "reb": round(float(p["REB_PCT"]), 4), "blk36": round(float(p["BLK_36"]), 2),
+                    "usg": round(float(p["USG_PCT"]), 4), "n": int(p["N"]),
+                    "ornek": p["ORNEK_OYUNCULAR"]} for p in profil],
+    }
+
+    modeller: dict[str, list[dict[str, Any]]] = {}
+    shap: dict[str, list[list[Any]]] = {}
+    kismi: dict[str, list[list[float]]] = {}
+    for hedef, m in metrik.items():
+        modeller[hedef] = [
+            {"anahtar": anahtar, "ad": ad, "dog": m["dogrulama"].get(anahtar),
+             "test": m["test"].get(anahtar)}
+            for anahtar, ad in MODEL_ADLARI.items() if anahtar in m["dogrulama"]
+        ]
+        shap[hedef] = [[str(ad), round(float(d), 6)] for ad, d in m["shap"]]
+        kismi[hedef] = [[round(float(x), 4), round(float(y), 6)] for x, y in m["kismi"]]
+
+    # Karşı-olgusal: aynı oyuncu-sezonun her hedefteki sonucu tek satırda.
+    satirlar: dict[tuple[str, int], dict[str, Any]] = {}
+    for hedef, kayitlar in karsi.items():
+        for r in kayitlar:
+            anahtar = (r["PLAYER_NAME"], int(r["SEZON_YIL"]))
+            satir = satirlar.setdefault(anahtar, {
+                "oyuncu": r["PLAYER_NAME"], "sezon": int(r["SEZON_YIL"]),
+                "par3": round(float(r["PAR3"]), 4), "par3_yeni": round(float(r["PAR3_YENI"]), 4),
+                "hedef": {},
+            })
+            satir["hedef"][hedef] = [round(float(r["TAHMIN"]), 6),
+                                     round(float(r["TAHMIN_YENI"]), 6),
+                                     round(float(r["FARK"]), 6)]
+
+    return {"lig": lig_veri, "hacim": hacim_veri, "liderler": lider_veri, "tipler": tip_veri,
+            "modeller": modeller, "shap": shap, "kismi": kismi,
+            "karsi": list(satirlar.values())}
+
+
+def _mae(veri: dict[str, Any], hedef: str, kume: str, anahtar: str) -> float:
+    """`site_verisi` çıktısından bir modelin MAE değerini okur."""
+    for m in veri["modeller"][hedef]:
+        if m["anahtar"] == anahtar:
+            return float(m[kume]["MAE"])
+    raise KeyError(f"{hedef}/{kume}/{anahtar} metriği yok")
+
+
+def anlati_kontrol(veri: dict[str, Any], bulgular: dict[str, Any]) -> None:
+    """Sayfa metninin dayandığı bulguların verilerde hâlâ doğru olduğunu denetler.
+
+    Metin sabit cümleler içerir ("2000-01'de bile", "LightGBM doğrulamada Ridge'i yener",
+    "en etkili öznitelik SEZON_YIL" gibi). Bunlardan biri tutmuyorsa yanlış bir iddia
+    yayımlamamak için tüm ihlalleri listeleyen bir ValueError fırlatılır.
+    """
+    ihlaller: list[str] = []
+    if bulgular.get("esik_ust_yil") != bulgular.get("ilk_yil"):
+        ihlaller.append("esik_ust_yil ilk sezon değil; '…'de bile' ifadesi yanlış olur")
+    if not bulgular.get("iki_esit_ustun_yillar"):
+        ihlaller.append("iki_esit_ustun_yillar boş; 'ikilik üçlüğü yakaladı' ifadesi yanlış olur")
+    for hedef in veri["modeller"]:
+        lgbm = _mae(veri, hedef, "dog", "lightgbm")
+        ridge = _mae(veri, hedef, "dog", "ridge")
+        ort = _mae(veri, hedef, "dog", "sezon_ortalamasi")
+        if not lgbm < ridge < ort:
+            ihlaller.append(f"{hedef}: doğrulamada LightGBM < Ridge < ortalama sırası bozuk")
+        t_lgbm = _mae(veri, hedef, "test", "lightgbm")
+        t_ridge = _mae(veri, hedef, "test", "ridge")
+        if not t_ridge <= t_lgbm <= t_ridge * (1 + BERABERE_ESIK):
+            ihlaller.append(f"{hedef}: testte 'Ridge ile kabaca berabere, biraz geride' tutmuyor")
+        if veri["shap"][hedef][0][0] != "SEZON_YIL":
+            ihlaller.append(f"{hedef}: en etkili SHAP özniteliği SEZON_YIL değil")
+    ts, fg2 = veri["kismi"]["TS_PCT"], veri["kismi"]["FG2_PCT"]
+    if not ts[-1][1] > ts[0][1]:
+        ihlaller.append("TS_PCT kısmi bağımlılığı PAR3 ile artmıyor")
+    if not fg2[-1][1] < fg2[0][1]:
+        ihlaller.append("FG2_PCT kısmi bağımlılığı PAR3 ile azalmıyor")
+    ts_fark = [r["hedef"]["TS_PCT"][2] for r in veri["karsi"] if "TS_PCT" in r["hedef"]]
+    fg2_fark = [r["hedef"]["FG2_PCT"][2] for r in veri["karsi"] if "FG2_PCT" in r["hedef"]]
+    if ts_fark and not (min(ts_fark) < 0 < max(ts_fark)):
+        ihlaller.append("karşı-olgusal TS_PCT farklarının yönü oyuncuya göre değişmiyor")
+    if fg2_fark and max(fg2_fark) >= 0:
+        ihlaller.append("karşı-olgusal FG2_PCT farkları hepsinde negatif değil")
+    if ihlaller:
+        raise ValueError("Sayfa metni verilerle çelişiyor: " + "; ".join(ihlaller))
+
+
+def sablonu_doldur(html: str, degerler: dict[str, str]) -> str:
+    """Yer tutucuları değerleriyle değiştirir.
+
+    Şablonda olmayan bir yer tutucu verilirse veya doldurma sonrası `__X__` deseni kalırsa
+    ValueError fırlatır.
+    """
     for yer_tutucu, deger in degerler.items():
         if yer_tutucu not in html:
             raise ValueError(f"Şablonda yer tutucu yok: {yer_tutucu}")
         html = html.replace(yer_tutucu, deger)
+    kalan = sorted(set(YER_TUTUCU_DESENI.findall(html)))
+    if kalan:
+        raise ValueError(f"Doldurulmamış yer tutucular: {', '.join(kalan)}")
+    return html
+
+
+def _degerler(veri: dict[str, Any], bulgular: dict[str, Any], lig: pd.DataFrame,
+              hacim: pd.DataFrame, tipler: dict[str, Any], ayar: dict[str, Any]) -> dict[str, str]:
+    """Şablondaki metin yer tutucularının değerlerini rapor ve ayar dosyalarından hesaplar."""
+    lig = lig.sort_values("SEZON_YIL")
+    ilk, son = lig.iloc[0], lig.iloc[-1]
+    hacim = hacim.sort_values("SEZON_YIL")
+    esik_sutunlari = [s for s in hacim.columns if s.startswith("ESIK_")]
+    orta = esik_sutunlari[len(esik_sutunlari) // 2]
+    seriler = tipler["paylar"]["seriler"]
+    degisim = {ad: pay[-1] - pay[0] for ad, pay in seriler.items()}
+    artan, azalan = max(degisim, key=degisim.get), min(degisim, key=degisim.get)
+    kismi_ts, kismi_fg2 = veri["kismi"]["TS_PCT"], veri["kismi"]["FG2_PCT"]
+    ts_fark = [abs(r["hedef"]["TS_PCT"][2]) for r in veri["karsi"] if "TS_PCT" in r["hedef"]]
+    bolme, filtre = ayar["bolme"], ayar["filtre"]
+    k_min, k_max = ayar["tipler"]["k_araligi"]
+    return {
+        "__PAR3_ILK__": _yuzde(bulgular["par3_ilk"]),
+        "__PAR3_SON__": _yuzde(bulgular["par3_son"]),
+        "__FG3A100_ILK__": _virgul(bulgular["fg3a100_ilk"], 1),
+        "__FG3A100_SON__": _virgul(bulgular["fg3a100_son"], 1),
+        "__ESIK_YIL__": _sezon(int(bulgular["esik_ust_yil"])),
+        "__SATIR__": _binlik(int(bulgular["satir"])),
+        "__N_FILTRELI__": _binlik(int(bulgular["oyuncu_sezon_filtreli"])),
+        "__K__": str(int(tipler["k"])),
+        "__NOTEBOOK_URL__": str(ayar["site"]["notebook_url"]),
+        "__IKI_USTUN_YILLAR__": _sezon_listesi(bulgular["iki_esit_ustun_yillar"]),
+        "__ILK_SEZON__": _sezon(int(bulgular["ilk_yil"])),
+        "__SON_SEZON__": _sezon(int(bulgular["son_yil"])),
+        "__SB2_ILK__": _virgul(ilk["SUT_BASI_2"], 2),
+        "__SB3_ILK__": _virgul(ilk["SUT_BASI_3"], 2),
+        "__SB2_SON__": _virgul(son["SUT_BASI_2"], 2),
+        "__SB3_SON__": _virgul(son["SUT_BASI_3"], 2),
+        "__TS_ILK__": _yuzde(ilk["TS_PCT"]),
+        "__TS_SON__": _yuzde(son["TS_PCT"]),
+        "__PTS100_ILK__": _virgul(ilk["PTS_100"], 1),
+        "__PTS100_SON__": _virgul(son["PTS_100"], 1),
+        "__HACIM_ESIK__": orta.removeprefix("ESIK_"),
+        "__HACIM_ILK__": str(int(hacim[orta].iloc[0])),
+        "__HACIM_SON__": str(int(hacim[orta].iloc[-1])),
+        "__SILUET__": _virgul(float(tipler["silhouette"][str(tipler["k"])]), 2),
+        "__ARTAN_TIP__": artan,
+        "__ARTAN_ILK__": _yuzde(seriler[artan][0], 0),
+        "__ARTAN_SON__": _yuzde(seriler[artan][-1], 0),
+        "__AZALAN_TIP__": azalan,
+        "__AZALAN_ILK__": _yuzde(seriler[azalan][0], 0),
+        "__AZALAN_SON__": _yuzde(seriler[azalan][-1], 0),
+        "__TS_DOG_LGBM__": _puan(_mae(veri, "TS_PCT", "dog", "lightgbm")),
+        "__TS_DOG_RIDGE__": _puan(_mae(veri, "TS_PCT", "dog", "ridge")),
+        "__TS_DOG_ORT__": _puan(_mae(veri, "TS_PCT", "dog", "sezon_ortalamasi")),
+        "__TS_TEST_LGBM__": _puan(_mae(veri, "TS_PCT", "test", "lightgbm")),
+        "__TS_TEST_RIDGE__": _puan(_mae(veri, "TS_PCT", "test", "ridge")),
+        "__KISMI_TS_ILK__": _yuzde(kismi_ts[0][1]),
+        "__KISMI_TS_SON__": _yuzde(kismi_ts[-1][1]),
+        "__KISMI_FG2_ILK__": _yuzde(kismi_fg2[0][1]),
+        "__KISMI_FG2_SON__": _yuzde(kismi_fg2[-1][1]),
+        "__KISMI_X_SON__": _yuzde(kismi_ts[-1][0], 0),
+        "__ARTIS__": _virgul(float(ayar["verim"]["karsi_olgusal_artis"]) * 100, 0),
+        "__KARSI_TS_MAKS__": _puan(max(ts_fark), 1) if ts_fark else "0",
+        "__MIN_GP__": str(filtre["min_gp"]),
+        "__MIN_DK__": str(filtre["min_dakika"]),
+        "__FTA_KATSAYI__": _virgul(float(ayar["lig"]["hucum_fta_katsayi"]), 2),
+        "__K_MIN__": str(k_min),
+        "__K_MAX__": str(k_max),
+        "__EGITIM_SON__": _sezon(int(bolme["egitim_son_yil"])),
+        "__DOG_ILK__": _sezon(int(bolme["dogrulama_yillari"][0])),
+        "__DOG_SON__": _sezon(int(bolme["dogrulama_yillari"][1])),
+        "__TEST_ILK__": _sezon(int(bolme["test_yillari"][0])),
+        "__TEST_SON__": _sezon(int(bolme["test_yillari"][1])),
+    }
+
+
+def site_olustur() -> Path:
+    """Şablonu doldurup `site/index.html` dosyasını yazar ve yolunu döndürür.
+
+    Şablonda zorunlu bir yer tutucu yoksa, doldurma sonrası yer tutucu kalırsa veya sayfa
+    metni verilerle çelişiyorsa (`anlati_kontrol`) ValueError fırlatır ve dosya yazmaz.
+    """
+    html = (SITE_DIZIN / "sablon.html").read_text(encoding="utf-8")
+    eksik = [y for y in YER_TUTUCULAR if y not in html]
+    if eksik:
+        raise ValueError(f"Şablonda yer tutucu yok: {', '.join(eksik)}")
+
+    ayar = ayarlari_yukle()
+    r = yol_al("raporlar", ayar)
+    lig = pd.read_csv(r / "lig_sezon.csv")
+    hacim = pd.read_csv(r / "hacim.csv")
+    liderler = pd.read_csv(r / "donem_liderleri.csv")
+    tipler = json.loads((r / "tipler.json").read_text(encoding="utf-8"))
+    metrik = json.loads((r / "verim_metrikler.json").read_text(encoding="utf-8"))
+    karsi = json.loads((r / "karsi_olgusal.json").read_text(encoding="utf-8"))
+    bulgular = json.loads((r / "bulgular.json").read_text(encoding="utf-8"))
+
+    veri = site_verisi(lig, hacim, liderler, tipler, metrik, karsi)
+    anlati_kontrol(veri, bulgular)
+    veri["iki_ustun"] = [int(y) for y in bulgular["iki_esit_ustun_yillar"]]
+    degerler = _degerler(veri, bulgular, lig, hacim, tipler, ayar)
+    # "</" dizisi <script> bloğunu erken kapatmasın diye kaçışlanır (JSON'da "\/" geçerlidir).
+    degerler["__VERI__"] = json.dumps(veri, ensure_ascii=False).replace("</", "<\\/")
+    html = sablonu_doldur(html, degerler)
+
     # Tarayıcıda doğrudan açılabilsin diye tam belge iskeleti (charset olmadan Türkçe bozulur).
     bas, govde = html.split("</style>", 1)
     html = (
@@ -167,7 +341,8 @@ def site_olustur() -> Path:
     )
     yol = site_yolu()
     yol.write_text(html, encoding="utf-8", newline="\n")
-    LOG.info("Site yazıldı: %s (%d oyuncu, kadro: %s)", yol, len(tahmin), kadro_tarih)
+    LOG.info("Site yazıldı: %s (%d sezon, %d tip)", yol, len(veri["lig"]["yillar"]),
+             veri["tipler"]["k"])
     return yol
 
 

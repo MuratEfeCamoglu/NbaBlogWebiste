@@ -1,20 +1,24 @@
-<title>2026-27 Sayı Projeksiyonları</title>
+<title>NBA Üçlük Devrimi</title>
+<meta name="description" content="NBA'de üçlük devrimi, __ILK_SEZON__ → __SON_SEZON__: lig, oyuncu ve model düzeyinde veriyle anlatım.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23e0662c%22 stroke=%22%23142133%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M3 32h58M32 3v58M13.5 10.5c8.5 9 8.5 34 0 43M50.5 10.5c-8.5 9-8.5 34 0 43%22 fill=%22none%22 stroke=%22%23142133%22 stroke-width=%223.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Düzen: sol hizalı tek sütun (maks. 1120px), yapışkan bölüm menüsü; tahmin tablosu sayfanın merkezi, yöntem bölümleri onu açıklar. */
+/* Düzen: sol hizalı tek sütun (maks. 1120px), yapışkan bölüm menüsü. Hikâye yukarıdan aşağı
+   okunur: açılış → matematik → lig → oyuncular → tipler → model → karşı-olgusal → yöntem → sınırlar. */
 :root {
   --bg: #f4f6f9;
   --surface: #ffffff;
   --ink: #142133;
   --muted: #586579;
   --line: #dbe1ea;
-  --accent: #c9531a;      /* top turuncusu: tahmin noktası, vurgu */
-  --court: #2a5b9a;       /* parke mavisi: aralıklar, birincil seriler */
-  --band: #c7d6ec;        /* %80 aralık bandı */
+  --accent: #c9531a;      /* top turuncusu: üçlük, vurgu */
+  --court: #2a5b9a;       /* parke mavisi: ikilik, birincil seriler */
+  --band: #c7d6ec;
   --soft: #eaeef5;
+  --sage: #3d8a6c;        /* üçüncü kategori */
+  --slate: #8c96a8;       /* dördüncü kategori */
   --good: #2d7a4b;
   --bad: #b23a3a;
   --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
@@ -25,18 +29,21 @@
   :root:not([data-theme="light"]) {
     --bg: #0f1520; --surface: #172030; --ink: #e5eaf2; --muted: #98a5b8; --line: #2a3547;
     --accent: #f08046; --court: #7aa9e6; --band: #2f4566; --soft: #1d2839;
+    --sage: #6cc4a1; --slate: #6f7c92;
     --good: #5fbf85; --bad: #ec7b7b; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0f1520; --surface: #172030; --ink: #e5eaf2; --muted: #98a5b8; --line: #2a3547;
   --accent: #f08046; --court: #7aa9e6; --band: #2f4566; --soft: #1d2839;
+  --sage: #6cc4a1; --slate: #6f7c92;
   --good: #5fbf85; --bad: #ec7b7b; color-scheme: dark;
 }
 * { box-sizing: border-box; }
+html { scroll-padding-top: 56px; }
 body {
-  background: var(--bg); color: var(--ink); font-family: var(--f-body);
-  font-size: 15px; line-height: 1.6; padding: 0 16px;
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body);
+  font-size: 15px; line-height: 1.6; padding: 0 16px; overflow-x: hidden;
 }
 .kap { max-width: 1120px; margin: 0 auto; }
 h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.1; margin: 0; }
@@ -58,15 +65,16 @@ nav.menu {
   backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
   margin: 0 -16px; padding: 0 16px;
 }
-nav.menu .kap { display: flex; gap: 22px; align-items: center; overflow-x: auto; padding-block: 10px; }
+nav.menu .kap { display: flex; gap: 22px; align-items: center; overflow-x: auto; padding-block: 10px; scrollbar-width: thin; }
 nav.menu a {
   font-family: var(--f-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
   font-size: 0.9rem; color: var(--muted); text-decoration: none; white-space: nowrap;
 }
 nav.menu a:hover, nav.menu a:focus-visible { color: var(--ink); }
 nav.menu .logo { color: var(--ink); margin-right: auto; }
+a:focus-visible { outline: 2px solid var(--court); outline-offset: 2px; }
 
-/* Giriş */
+/* Açılış */
 header.giris { padding-block: 48px 36px; display: grid; gap: 18px; }
 header.giris .ust { color: var(--accent); }
 header.giris p.ozet { font-size: 1.08rem; color: var(--muted); }
@@ -74,111 +82,79 @@ header.giris p.ozet { font-size: 1.08rem; color: var(--muted); }
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
   border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); margin-top: 10px;
 }
-.serit > div { padding: 14px 16px 14px 0; display: grid; gap: 2px; }
+.serit > div { padding: 14px 16px 14px 0; display: grid; gap: 2px; align-content: start; min-width: 0; }
 .serit > div + div { padding-left: 16px; border-left: 1px solid var(--line); }
 .serit .deger { font-family: var(--f-display); font-size: 2.2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.serit .deger.uclu { color: var(--accent); }
 .serit .acik { font-size: 0.82rem; color: var(--muted); }
 
 section { padding-block: 44px; border-top: 1px solid var(--line); display: grid; gap: 20px; }
+section > * { min-width: 0; }
 section > header { display: grid; gap: 8px; }
 section > header p { color: var(--muted); }
 
-/* Tahmin tablosu */
-.araclar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.araclar input, .araclar select {
-  font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; min-width: 0;
+.izgara2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.izgara2 > * { min-width: 0; }
+.kutu { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 12px; min-width: 0; align-content: start; }
+.not { font-size: 0.86rem; color: var(--muted); }
+.uyari {
+  border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0;
+  padding: 14px 18px; display: grid; gap: 6px; align-self: start;
 }
-.araclar input { flex: 1 1 240px; }
-.araclar input:focus-visible, .araclar select:focus-visible, button:focus-visible, th button:focus-visible {
-  outline: 2px solid var(--court); outline-offset: 2px;
-}
-.guncellik { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-.guncellik > div { padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
-.guncellik > div + div { border-left: 1px solid var(--line); }
-.guncellik b { font-weight: 600; }
-.guncellik .not { font-size: 0.82rem; }
-.durum-nokta { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: 1px; }
-.eski { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
-.rozet { display: inline-block; font-family: var(--f-display); font-weight: 600; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
-.rozet.degisti { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
-.rozet.yok { background: var(--soft); color: var(--muted); }
-.araclar .sayac { color: var(--muted); font-size: 0.88rem; margin-left: auto; }
-.lejant { display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.85rem; color: var(--muted); align-items: center; }
-.lejant span { display: inline-flex; align-items: center; gap: 6px; }
-.lj-band { width: 26px; height: 8px; background: var(--band); border-radius: 2px; display: inline-block; }
-.lj-nokta { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; display: inline-block; }
-.lj-cizgi { width: 2px; height: 14px; background: var(--ink); display: inline-block; }
+.uyari b { font-family: var(--f-display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+code { font-family: var(--f-data); font-size: 0.86em; background: var(--soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
 
-.tablo-kap {
-  overflow: auto; max-height: 640px; background: var(--surface);
-  border: 1px solid var(--line); border-radius: 8px;
-}
-table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
-th, td { padding: 8px 12px; text-align: right; white-space: nowrap; }
-th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) { text-align: left; }
+/* Lejant */
+.lejant { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); align-items: center; }
+.lejant span { display: inline-flex; align-items: center; gap: 6px; }
+.lj { width: 18px; height: 4px; border-radius: 2px; display: inline-block; flex: none; }
+.lj.kare { width: 12px; height: 12px; }
+
+/* Tablolar */
+.tablo-kap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { padding: 8px 12px; text-align: right; white-space: nowrap; vertical-align: top; }
+th.sol, td.sol { text-align: left; }
 thead th {
-  position: sticky; top: 0; background: var(--surface); z-index: 1;
-  border-bottom: 2px solid var(--ink); font-weight: 600;
+  font-family: var(--f-display); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+  font-size: 0.82rem; color: var(--muted); border-bottom: 2px solid var(--ink); background: var(--surface);
 }
-thead th button {
-  font: inherit; font-family: var(--f-display); text-transform: uppercase; letter-spacing: 0.08em;
-  font-size: 0.85rem; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer;
-}
-thead th button[aria-sort] { color: var(--ink); }
-thead th button[aria-sort="descending"]::after { content: " ↓"; }
-thead th button[aria-sort="ascending"]::after { content: " ↑"; }
 tbody tr { border-bottom: 1px solid var(--line); }
-tbody tr:hover { background: var(--soft); }
-td.sira { color: var(--muted); }
+tbody tr:last-child { border-bottom: 0; }
+tr.grup th { text-align: left; font-family: var(--f-display); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.02em; color: var(--ink); background: var(--soft); padding-block: 6px; }
+td .alt { display: block; font-family: var(--f-data); font-size: 0.8rem; color: var(--muted); }
 td.oyuncu { font-weight: 600; }
-td.tahmin { font-weight: 600; color: var(--ink); }
-td.aralik-hucre { padding-block: 4px; }
-svg.aralik { display: block; }
-.bos { padding: 28px; text-align: center; color: var(--muted); }
+td.en-iyi { font-weight: 700; }
+tr.secili td:first-child { font-weight: 700; }
+
+/* Oyuncu tipleri */
+.tipler { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.tip { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--renk, var(--court)); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.tip h3 { font-size: 1.2rem; }
+.tip p { font-size: 0.88rem; color: var(--muted); }
 
 /* Yöntem */
-.adimlar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; counter-reset: adim; border-top: 2px solid var(--ink); }
-.adimlar li { counter-increment: adim; padding: 16px 18px 18px 0; border-bottom: 1px solid var(--line); display: grid; gap: 6px; align-content: start; min-width: 0; }
+.adimlar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 24px; counter-reset: adim; border-top: 2px solid var(--ink); }
+.adimlar li { counter-increment: adim; padding: 16px 0 18px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; align-content: start; min-width: 0; }
 .adimlar li::before { content: counter(adim, decimal-leading-zero); font-family: var(--f-display); font-weight: 700; font-size: 1.4rem; color: var(--accent); }
+.adimlar.isaretsiz li::before { content: none; }
 .adimlar li p { font-size: 0.92rem; color: var(--muted); }
-code { font-family: var(--f-data); font-size: 0.86em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
-
-.izgara2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
-.izgara2 > * { min-width: 0; display: grid; gap: 12px; align-content: start; }
-.kutu { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
-.not { font-size: 0.86rem; color: var(--muted); }
-
-.kucuk-tablo { overflow-x: auto; }
-.kucuk-tablo table { font-size: 0.88rem; }
-.kucuk-tablo th { font-family: var(--f-display); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid var(--ink); }
-.kucuk-tablo td { border-bottom: 1px solid var(--line); }
-.kucuk-tablo td.sol, .kucuk-tablo th.sol { text-align: left; }
-.kucuk-tablo td.acikla { white-space: normal; min-width: 260px; text-align: left; color: var(--muted); }
-.secili td { font-weight: 700; }
-.pozitif { color: var(--good); }
-.negatif { color: var(--bad); }
+pre.komut {
+  margin: 0; font-family: var(--f-data); font-size: 0.88rem; line-height: 1.7; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; overflow-x: auto;
+}
+pre.komut .yorum { color: var(--muted); }
 
 /* Grafikler */
-svg.grafik { width: 100%; height: auto; display: block; overflow: visible; }
+svg.grafik { width: 100%; height: auto; display: block; }
 .g-eksen { stroke: var(--line); stroke-width: 1; }
-.g-sifir { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
-.g-yazi { fill: var(--muted); font-family: var(--f-data); font-size: 11px; }
-.g-yazi-ink { fill: var(--ink); font-family: var(--f-body); font-size: 12px; }
-.g-court { fill: var(--court); }
-.g-accent { fill: var(--accent); }
-.g-band { fill: var(--band); }
-.g-cizgi-court { fill: none; stroke: var(--court); stroke-width: 2.5; }
-.g-cizgi-accent { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 4; }
-
-.zaman { display: grid; gap: 8px; }
-.zaman-serit { display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 2px; }
-.zaman-serit div { height: 28px; border-radius: 2px; }
-.z-egitim { background: var(--court); }
-.z-dogrulama { background: var(--band); }
-.z-test { background: var(--accent); }
-.z-tahmin { background: var(--ink); }
-.zaman-yil { display: flex; justify-content: space-between; font-family: var(--f-data); font-size: 11px; color: var(--muted); }
+.g-taban { stroke: var(--muted); stroke-width: 1; }
+.g-yazi { fill: var(--muted); font-family: var(--f-data); font-size: 12px; }
+.g-yazi-ink { fill: var(--ink); font-family: var(--f-data); font-size: 12px; }
+.g-vurgu { fill: var(--soft); }
+.g-ipucu { fill: transparent; }
+.g-ipucu:hover { fill: color-mix(in srgb, var(--ink) 7%, transparent); }
+.g-cizgi { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 
 footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; display: grid; gap: 6px; }
 
@@ -186,278 +162,203 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
   .serit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .serit > div:nth-child(3) { padding-left: 0; border-left: 0; }
   .serit > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .serit .deger { font-size: 1.9rem; }
   .izgara2 { grid-template-columns: minmax(0, 1fr); }
-  .gizle-dar { display: none; }
-  .guncellik { grid-template-columns: minmax(0, 1fr); }
-  .guncellik > div + div { border-left: 0; border-top: 1px solid var(--line); }
   nav.menu .logo { display: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  tbody tr { transition: background-color 120ms ease; }
+  h2 { font-size: 1.7rem; }
+  .kutu { padding: 14px; }
 }
 </style>
 
 <nav class="menu" aria-label="Bölümler">
   <div class="kap">
-    <a class="logo" href="#ust">NBA · 2026-27</a>
-    <a href="#tahminler">Tahminler</a>
-    <a href="#yontem">Yöntem</a>
-    <a href="#sonuclar">Sonuçlar</a>
-    <a href="#bulgular">Bulgular</a>
-    <a href="#isabetler">Doğru tahminler</a>
-    <a href="#hatalar">Hata analizi</a>
-    <a href="#sinirlar">Sınırlamalar</a>
+    <a class="logo" href="#acilis">NBA · Üçlük Devrimi</a>
+    <a href="#matematik">Matematik</a>
+    <a href="#lig">Lig</a>
+    <a href="#oyuncular">Oyuncular</a>
+    <a href="#tipler">Tipler</a>
+    <a href="#model">Model</a>
+    <a href="#karsi">Ya daha çok?</a>
+    <a href="#nasil">Nasıl yapıldı</a>
+    <a href="#sinirlar">Sınırlar</a>
   </div>
 </nav>
 
-<div class="kap" id="ust">
-  <header class="giris">
-    <span class="etiket ust">Normal sezon · maç başı sayı (PPG) projeksiyonu</span>
-    <h1>2026-27 sezonunda kim kaç sayı atacak?</h1>
-    <p class="ozet">2025-26 sezonunda en az 20 maç ve maç başı 10 dakika oynayan __OYUNCU__ oyuncunun gelecek sezon maç başı sayı ortalaması tahmini. Her tahminin yanında, oyuncunun gerçek değerinin %80 olasılıkla düşmesi beklenen aralık var. Model 2000-01'den bu yana 26 sezonluk veriyle, geleceği görmeyecek şekilde eğitildi.</p>
+<div class="kap">
+  <header class="giris" id="acilis">
+    <span class="etiket ust">NBA normal sezonu · __ILK_SEZON__ → __SON_SEZON__</span>
+    <h1>NBA Üçlük Devrimi</h1>
+    <p class="ozet">__ILK_SEZON__ sezonunda NBA'de atılan şutlarda üçlüğün payı __PAR3_ILK__ idi. __SON_SEZON__ sezonunda bu pay __PAR3_SON__. Bu sayfa, resmi NBA istatistiklerinden __SATIR__ oyuncu-sezon satırıyla bu değişimi lig, oyuncu ve model düzeyinde anlatıyor: neden oldu, kim değişti, verime nasıl yansıdı ve verinin neyi söyleyemediği.</p>
     <div class="serit">
-      <div><span class="etiket">Oyuncu</span><span class="deger">__OYUNCU__</span><span class="acik">2026-27 için tahmin edildi</span></div>
-      <div><span class="etiket">Test hatası</span><span class="deger">±__TEST_MAE__</span><span class="acik">sayı, ortalama mutlak hata (2024-25 ve 2025-26)</span></div>
-      <div><span class="etiket">Naife göre</span><span class="deger">−__KAZANC__%</span><span class="acik">"geçen sezonla aynı" tahminine göre daha az hata</span></div>
-      <div><span class="etiket">Aralık kapsaması</span><span class="deger">%__KAPSAMA__</span><span class="acik">doğrulamada gerçek değer %80 aralığın içinde kaldı</span></div>
-    </div>
-    <div class="guncellik" aria-label="Verilerin güncelliği">
-      <div><span class="etiket"><i class="durum-nokta"></i>İstatistikler</span><b>2025-26 normal sezonu, tamamlandı</b><span class="not">Oyuncu başına en fazla __MAKS_GP__ maç. 2000-01'den beri __SATIR__ oyuncu-sezon satırı.</span></div>
-      <div><span class="etiket"><i class="durum-nokta"></i>Takımlar</span><b>__KADRO_SEZON__ kadroları, __KADRO_TARIH__</b><span class="not">NBA API kadro listesinden. __N_DEGISTI__ oyuncu takım değiştirdi, __N_YOK__ oyuncu şu an hiçbir kadroda değil.</span></div>
-      <div><span class="etiket"><i class="durum-nokta"></i>Model</span><b>Hedefleri 2025-26'ya kadar olan veriyle eğitildi</b><span class="not">Takım değişikliği tahmine dahil değil; tahmin oyuncunun kendi istatistiklerine dayanır.</span></div>
+      <div><span class="etiket">__ILK_SEZON__</span><span class="deger">__PAR3_ILK__</span><span class="acik">şutların üçlük payı (3PAr)</span></div>
+      <div><span class="etiket">__SON_SEZON__</span><span class="deger uclu">__PAR3_SON__</span><span class="acik">şutların üçlük payı (3PAr)</span></div>
+      <div><span class="etiket">100 hücumda üçlük</span><span class="deger">__FG3A100_ILK__ → __FG3A100_SON__</span><span class="acik">deneme, __ILK_SEZON__ → __SON_SEZON__</span></div>
+      <div><span class="etiket">Veri</span><span class="deger">__SATIR__</span><span class="acik">oyuncu-sezon satırı, nba_api</span></div>
     </div>
   </header>
 
-  <section id="tahminler">
+  <section id="matematik">
     <header>
-      <span class="etiket">Tahminler</span>
-      <h2>Tüm oyuncular</h2>
-      <p>Bir oyuncu veya takım arayın, sütun başlıklarına tıklayarak sıralayın. Satırdaki şerit 0-40 sayı ölçeğinde aralığı gösterir.</p>
+      <span class="etiket">01 · Matematik</span>
+      <h2>Bir şut kaç sayı getirir?</h2>
+      <p>Şut başına beklenen sayı, şutun değeri ile isabet oranının çarpımıdır (serbest atışlar hariç): ikilik için 2 × 2P%, üçlük için 3 × 3P%. __ESIK_YIL__ sezonunda bile bir üçlük denemesi ortalama __SB3_ILK__ sayı getiriyordu, bir ikilik denemesi __SB2_ILK__. Yani üçlüğün avantajı verinin başladığı sezonda zaten vardı; sonradan değişen, takımların bu avantajı ne kadar kullandığı oldu.</p>
+      <p>Bu, üçlüğün o günden beri her sezon önde olduğu anlamına gelmiyor. İkilik isabet oranı da yükseldi: __IKI_USTUN_YILLAR__ sezonlarında bir ikilik denemesi şut başına üçlüğü yakaladı ya da geçti. __SON_SEZON__ sezonunda ikilik __SB2_SON__, üçlük __SB3_SON__ sayı getirdi.</p>
     </header>
-    <div class="araclar">
-      <label class="gizli" for="ara" hidden>Oyuncu ara</label>
-      <input id="ara" type="search" placeholder="Oyuncu ara (ör. Wembanyama)" autocomplete="off" aria-label="Oyuncu ara">
-      <select id="takim" aria-label="Takım filtresi"><option value="">Tüm takımlar (güncel)</option></select>
-      <select id="durum" aria-label="Kadro durumu filtresi">
-        <option value="">Tüm oyuncular</option>
-        <option value="degisti">Takım değiştirenler</option>
-        <option value="yok">Kadrosu olmayanlar</option>
-      </select>
-      <span class="sayac" id="sayac"></span>
+    <div class="izgara2">
+      <div class="kutu">
+        <span class="etiket">Şut başına beklenen sayı</span>
+        <svg class="grafik" id="g-sut" role="img" aria-label="Sezonlara göre ikilik ve üçlük denemesi başına beklenen sayı"></svg>
+        <div class="lejant" id="lj-sut"></div>
+      </div>
+      <div class="uyari" role="note">
+        <b>TS% neden tek başına yetmez?</b>
+        <p class="not">Gerçek şut yüzdesi (TS%) bir şutun kaç sayı getirdiğini ölçer; bu yüzden formülü gereği üçlüğü ödüllendirir. Aynı isabet oranıyla atılan üçlük, TS%'yi ikilikten daha çok yükseltir. Üçlük oranı yüksek oyuncuların TS%'si yüksek çıktığında bunun bir kısmı bu aritmetiktir.</p>
+        <p class="not">Bu etkiyi ayırmak için modelde ikinci bir hedef de kullanıldı: üçlüğün aritmetiğini hiç içermeyen ikilik isabet oranı (2P%). Sonuçlar <a href="#model">Model</a> bölümünde.</p>
+      </div>
     </div>
-    <div class="lejant">
-      <span><i class="lj-band"></i>%80 tahmin aralığı</span>
-      <span><i class="lj-nokta"></i>2026-27 tahmini</span>
-      <span><i class="lj-cizgi"></i>2025-26 gerçek ortalaması</span>
-    </div>
-    <div class="tablo-kap">
-      <table id="tahmin-tablo">
-        <thead><tr>
-          <th><button type="button" data-k="s">#</button></th>
-          <th><button type="button" data-k="o">Oyuncu</button></th>
-          <th><button type="button" data-k="t">Takım (güncel)</button></th>
-          <th class="gizle-dar"><button type="button" data-k="a">Yaş</button></th>
-          <th><button type="button" data-k="p">2025-26</button></th>
-          <th><button type="button" data-k="y" aria-sort="descending">Tahmin</button></th>
-          <th class="gizle-dar"><button type="button" data-k="w">Aralık</button></th>
-          <th><span class="etiket">0 — 40 sayı</span></th>
-        </tr></thead>
-        <tbody id="govde"></tbody>
-      </table>
-      <div class="bos" id="bos" hidden>Aramanızla eşleşen oyuncu yok. Yazımı kontrol edin veya takım filtresini kaldırın.</div>
-    </div>
-    <p class="not">Takım sütunu __KADRO_TARIH__ tarihli __KADRO_SEZON__ kadrolarını gösterir; üstü çizili kısaltma oyuncunun 2025-26'daki takımıdır. "Kadrosuz" oyuncular şu an bir takımla anlaşmamış (serbest oyuncu) veya ligden ayrılmış olabilir. Yaş, 2025-26 sezonundaki yaştır. Tahmin, oyuncunun 2026-27'de anlamlı süre alması (en az 20 maç) koşuluna dayanır; sakatlık veya rol değişikliği öngörülmez.</p>
   </section>
 
-  <section id="yontem">
+  <section id="lig">
     <header>
-      <span class="etiket">Yöntem</span>
-      <h2>Tahminler nasıl üretildi?</h2>
-      <p>Uçtan uca tek komutla (<code>make hepsi</code>) yeniden üretilebilen bir Python pipeline'ı. Adımlar sırayla çalışır; her biri bir öncekinin çıktısını kullanır.</p>
+      <span class="etiket">02 · Lig</span>
+      <h2>Lig nasıl değişti?</h2>
+      <p>Şutların üçlük payı ve 100 hücumda üçlük denemesi büyük ölçüde aynı yönde yükseldi. Aynı dönemde ligin şut verimi ve hücum verimi de arttı: TS% __TS_ILK__ → __TS_SON__, 100 hücumda sayı __PTS100_ILK__ → __PTS100_SON__. Bu dört çizginin birlikte yükselmesi, verim artışının tek nedeninin üçlük olduğunu kanıtlamaz.</p>
+    </header>
+    <div class="izgara2">
+      <div class="kutu"><span class="etiket">Şutların üçlük payı (3PAr)</span><svg class="grafik" id="g-par3" role="img" aria-label="Sezonlara göre şutların üçlük payı"></svg></div>
+      <div class="kutu"><span class="etiket">100 hücumda üçlük denemesi</span><svg class="grafik" id="g-fg3a" role="img" aria-label="Sezonlara göre 100 hücumda üçlük denemesi"></svg></div>
+      <div class="kutu"><span class="etiket">Lig TS% (gerçek şut yüzdesi)</span><svg class="grafik" id="g-ts" role="img" aria-label="Sezonlara göre lig gerçek şut yüzdesi"></svg></div>
+      <div class="kutu"><span class="etiket">100 hücumda sayı (hücum verimi)</span><svg class="grafik" id="g-pts" role="img" aria-label="Sezonlara göre 100 hücumda sayı"></svg></div>
+    </div>
+    <p class="not">Lig değerleri resmi takım istatistikleri değil, oyuncu satırlarının toplamıdır. Hücum sayısı bu toplamlardan tahmin edildi: FGA − OREB + TOV + __FTA_KATSAYI__ × FTA. Çizgilerin üzerine gelince sezon değeri görünür.</p>
+  </section>
+
+  <section id="oyuncular">
+    <header>
+      <span class="etiket">03 · Oyuncular</span>
+      <h2>Üçlük atan oyuncular çoğaldı</h2>
+      <p>Maç başı en az __HACIM_ESIK__ üçlük deneyen oyuncu sayısı __ILK_SEZON__ sezonunda __HACIM_ILK__ iken __SON_SEZON__ sezonunda __HACIM_SON__. Üçlük birkaç uzmanın işi olmaktan çıkıp rotasyonun geneline yayıldı. Sayımlar en az __MIN_GP__ maç ve maç başı __MIN_DK__ dakika oynayan oyuncuları kapsar.</p>
+    </header>
+    <div class="kutu">
+      <span class="etiket">Maç başı üçlük denemesi eşiğini geçen oyuncu sayısı</span>
+      <svg class="grafik" id="g-hacim" role="img" aria-label="Sezonlara göre üçlük denemesi eşiklerini geçen oyuncu sayısı"></svg>
+      <div class="lejant" id="lj-hacim"></div>
+    </div>
+    <div class="kutu">
+      <span class="etiket">Dönemlerin üçlük liderleri · dönem boyunca maç başı deneme ve isabet</span>
+      <div class="tablo-kap"><table id="t-lider"></table></div>
+    </div>
+  </section>
+
+  <section id="tipler">
+    <header>
+      <span class="etiket">04 · Oyuncu tipleri</span>
+      <h2>Kim azaldı, kim çoğaldı?</h2>
+      <p>Oyuncu-sezonlar; üçlük payı, serbest atış oranı, asist ve ribaund payı, 36 dakikada blok ve kullanım oranına göre KMeans ile __K__ tipe ayrıldı. __ARTAN_TIP__ tipinin oyuncular içindeki payı __ILK_SEZON__ sezonunda __ARTAN_ILK__ iken __SON_SEZON__ sezonunda __ARTAN_SON__ oldu. En çok küçülen tip __AZALAN_TIP__: __AZALAN_ILK__ → __AZALAN_SON__.</p>
+    </header>
+    <div class="kutu">
+      <span class="etiket">Tiplerin sezon içindeki oyuncu payı</span>
+      <svg class="grafik" id="g-tip" role="img" aria-label="Sezonlara göre oyuncu tiplerinin payı, yığılmış alan grafiği"></svg>
+      <div class="lejant" id="lj-tip"></div>
+    </div>
+    <div class="tipler" id="tip-kartlar"></div>
+    <p class="not">Tip adları, her kümenin ortalama profilinden kurallarla verildi. Kümeler kesin sınırlar değildir: siluet skoru __SILUET__ (k = __K_MIN__–__K_MAX__ arasında en yükseği), yani tipler arasında geçişler yumuşak. Örnek oyuncular küme merkezine en yakın oyuncu-sezonlardır, en tanınmış oyuncular değil.</p>
+  </section>
+
+  <section id="model">
+    <header>
+      <span class="etiket">05 · Model</span>
+      <h2>Model ne diyor?</h2>
+      <p>Soru: kullanım, asist ve ribaund payı, serbest atış oranı, yaş, dakika ve sezon aynıyken, üçlük payı yüksek oyuncuların verimi nasıl farklı? İki hedef: TS% ve 2P%. Model LightGBM; kıyas için Ridge regresyon ve eğitim setinin ortalaması.</p>
+      <p>Doğrulama sezonlarında (__DOG_ILK__ – __DOG_SON__) LightGBM ikisini de geçti. TS% için ortalama mutlak hata LightGBM'de __TS_DOG_LGBM__ puan, Ridge'de __TS_DOG_RIDGE__, ortalamada __TS_DOG_ORT__. Test sezonlarında (__TEST_ILK__ – __TEST_SON__) ise LightGBM ile Ridge kabaca berabere ve Ridge'in hatası biraz daha düşük (TS%: Ridge __TS_TEST_RIDGE__, LightGBM __TS_TEST_LGBM__ puan). Doğrusal olmayan model, doğrulamadaki üstünlüğünü teste taşıyamadı.</p>
+    </header>
+    <div class="izgara2" id="model-grafikler"></div>
+    <div class="uyari" role="note">
+      <b>Okuma notu</b>
+      <p class="not">İki hedefte de en etkili öznitelik <code>SEZON_YIL</code>: ligin zamanla değişen genel verim düzeyi. Modelin açıkladığı farkın büyük kısmı oyuncudan değil dönemden geliyor.</p>
+      <p class="not">Üçlük payı (PAR3) sıfırdan __KISMI_X_SON__ düzeyine çıkarken modelin ortalama TS% tahmini genel eğilimle artıyor (__KISMI_TS_ILK__ → __KISMI_TS_SON__), 2P% tahmini ise hafifçe düşüyor (__KISMI_FG2_ILK__ → __KISMI_FG2_SON__). Yani üçlük oranı yüksek oyuncuların verim avantajı daha isabetli ikiliklerden değil, üçlüğün aritmetiğinden geliyor. Bunlar ilişkidir, neden-sonuç değil.</p>
+    </div>
+    <div class="kutu">
+      <span class="etiket">Tüm metrikler · MAE yüzde puanı, düşük olan iyi</span>
+      <div class="tablo-kap"><table id="t-model"></table></div>
+      <p class="not">Test sezonları, ayarlar doğrulamayla seçildikten sonra bir kez kullanıldı. "Eğitim ortalaması", eğitim setindeki hedef ortalamasını herkese tahmin eden en basit kıyas modelidir.</p>
+    </div>
+  </section>
+
+  <section id="karsi">
+    <header>
+      <span class="etiket">06 · Karşı-olgusal</span>
+      <h2>Ya daha çok üçlük atsaydı?</h2>
+      <p>Seçili oyuncuların üçlük payı __ARTIS__ puan artırılıp diğer her öznitelik aynı tutulduğunda modelin tahmini nasıl değişiyor? TS% tahmini en fazla __KARSI_TS_MAKS__ puan değişiyor ve yönü oyuncuya göre farklı; 2P% tahmini tablodaki her satırda düşüyor.</p>
+    </header>
+    <div class="uyari" role="note">
+      <b>İlişkisel, nedensel değil</b>
+      <p class="not">Bu tablo modelin ilişkisel tahminidir, nedensel bir sonuç değildir. Gerçekte daha çok üçlük atan bir oyuncunun isabet oranı, rolü ve karşılaştığı savunma da değişirdi; model bunları bilmez. Tablo "bu oyuncu böyle yapsaydı ne olurdu" sorusunu değil, "modele göre bu profildeki oyuncuların verimi nasıl" sorusunu cevaplar.</p>
+    </div>
+    <div class="tablo-kap"><table id="t-karsi"></table></div>
+  </section>
+
+  <section id="nasil">
+    <header>
+      <span class="etiket">07 · Yöntem</span>
+      <h2>Bu nasıl yapıldı?</h2>
+      <p>Uçtan uca tek komutla yeniden üretilebilen bir Python projesi: veri → notebook → site. Tüm analiz tek bir notebook'ta; bu sayfa notebook'un yazdığı dosyalardan üretilir ve elle yazılmış sayı içermez.</p>
     </header>
     <ol class="adimlar">
-      <li><h3>Veri toplama</h3><p>Resmi NBA istatistik API'si (<code>nba_api</code>, LeagueDashPlayerStats) üzerinden 2000-01 → 2025-26 arasındaki 26 sezonun temel ve ileri istatistikleri, maç başı olarak çekildi: __SATIR__ oyuncu-sezon satırı. Aynı sezonda takas edilen oyuncular maç sayısıyla ağırlıklandırılarak tek satıra indirildi.</p></li>
-      <li><h3>Hedef değişken</h3><p>Her satır için hedef, aynı oyuncunun <em>bir sonraki ardışık</em> sezondaki maç başı sayısı. Oyuncu bir sezon atladıysa hedef boş bırakılır. Değerlendirmede iki sezonda da en az 20 maç ve 10 dakika oynayanlar kullanıldı.</p></li>
-      <li><h3>Öznitelikler</h3><p>Yalnızca o sezon ve öncesine ait 26 öznitelik: ham istatistikler, 36 dakika başına hızlar, son iki sezonun değerleri, 5-4-3 ağırlıklı sayı ortalaması, trendler, yaş, kariyer uzunluğu ve takım değişikliği. Gelecekten bilgi sızmadığı bir "kesme testi"yle doğrulandı.</p></li>
-      <li><h3>Zamansal bölme</h3><p>Rastgele bölme yerine yıllara göre bölme: model geçmişle eğitilip gelecekte sınanır. Rastgele bölme, aynı oyuncunun komşu sezonlarını eğitim ve testte birlikte bulundurup başarıyı şişirirdi.</p></li>
-      <li><h3>Baseline'lar</h3><p><strong>Naif:</strong> "geçen sezon kaç attıysa o kadar atar." <strong>Marcel:</strong> son üç sezonun 5-4-3 ağırlıklı ortalaması + eğitim verisinden hesaplanan yaş düzeltmesi. Bir modelin işe yaraması için bunları yenmesi gerekir.</p></li>
-      <li><h3>Modeller ve seçim</h3><p>Ridge regresyon, RandomForest ve LightGBM, sabit bir hiperparametre ızgarasında denendi. Seçim yalnızca doğrulama hatasıyla yapıldı; farkı 0,02 sayıdan küçük modeller arasında en basiti tercih edildi: <strong>Ridge</strong>.</p></li>
-      <li><h3>Tek seferlik test</h3><p>Model seçimi kayda geçirildikten sonra test sezonları bir kez kullanıldı. Test sonucuna bakıp modele geri dönülmedi; aynı seti ikinci bir modelle sınamayı kod düzeyinde engelleyen bir koruma var.</p></li>
-      <li><h3>2026-27 tahmini ve aralık</h3><p>Ridge, 2000-2024'ün tüm etiketli verisiyle yeniden eğitildi ve 2025-26 satırlarına uygulandı. %80 aralık, LightGBM quantile regresyonu (%10 ve %90 yüzdelikleri) ile üretildi.</p></li>
+      <li><h3>Veri</h3><p>Resmi NBA istatistik API'si (<code>nba_api</code>, <code>LeagueDashPlayerStats</code>), normal sezon, maç başı; <code>Base</code> ve <code>Advanced</code> ölçümleri birleştirildi. Her sezon <code>data/raw/</code> altında önbelleğe alınır; önbellek varsa API'ye gidilmez. __ILK_SEZON__ → __SON_SEZON__: __SATIR__ oyuncu-sezon satırı.</p></li>
+      <li><h3>Filtre</h3><p>Oyuncu düzeyindeki analizler en az __MIN_GP__ maç ve maç başı __MIN_DK__ dakika oynayanlarla yapıldı: __N_FILTRELI__ oyuncu-sezon. Aynı sezonda takas edilen oyuncular tek satıra indirildi.</p></li>
+      <li><h3>Lig tablosu</h3><p>Sezon toplamları oyuncu toplamlarından hesaplandı; hücum sayısı FGA − OREB + TOV + __FTA_KATSAYI__ × FTA ile tahmin edildi. Şut başına beklenen sayı ve 100 hücumdaki değerler bu toplamlardan gelir.</p></li>
+      <li><h3>Oyuncu tipleri</h3><p>Standartlaştırılmış profil öznitelikleriyle KMeans. Küme sayısı k = __K_MIN__–__K_MAX__ arasında siluet skoruyla seçildi: k = __K__.</p></li>
+      <li><h3>Model ve bölme</h3><p>Zamana göre bölme: eğitim __ILK_SEZON__ – __EGITIM_SON__, doğrulama __DOG_ILK__ – __DOG_SON__, test __TEST_ILK__ – __TEST_SON__. Ayarlar yalnızca doğrulamayla seçildi; test seti bir kez kullanıldı ve kodda bir bayrak dosyası ikinci kullanımı engeller. LightGBM, Ridge ve eğitim ortalaması karşılaştırıldı; yorumlama SHAP ve kısmi bağımlılıkla.</p></li>
+      <li><h3>Notebook → site</h3><p>Notebook sonuçları <code>reports/</code> altına yazar; <code>src/web_sitesi.py</code> bu dosyalardan bu sayfayı (<code>site/index.html</code>) üretir. Metnin dayandığı bulgulardan biri veride tutmazsa site üretilmez.</p></li>
     </ol>
-
-    <div class="kutu">
-      <span class="etiket">Zamansal bölme · sezon başlangıç yılı</span>
-      <div class="zaman">
-        <div class="zaman-serit" id="zaman" aria-label="2000-2019 eğitim, 2020-2022 doğrulama, 2023-2024 test, 2025 tahmin"></div>
-        <div class="zaman-yil"><span>2000-01</span><span>2010-11</span><span>2019-20</span><span>2025-26</span></div>
-        <div class="lejant">
-          <span><i class="lj-band" style="background:var(--court)"></i>Eğitim 2000-2019 · __N_EGITIM__ satır</span>
-          <span><i class="lj-band"></i>Doğrulama 2020-2022 · __N_DOGRULAMA__</span>
-          <span><i class="lj-band" style="background:var(--accent)"></i>Test 2023-2024 · __N_TEST__</span>
-          <span><i class="lj-band" style="background:var(--ink)"></i>Tahmin 2025 → 2026-27 · __OYUNCU__</span>
-        </div>
-      </div>
-      <p class="not">Her satır t sezonunun istatistikleriyle t+1 sezonunun sayısını eşler. Örneğin test kümesindeki 2024 satırlarının hedefi, 2025-26 sezonunun gerçek sayılarıdır.</p>
-    </div>
-
-    <div class="kucuk-tablo kutu">
-      <span class="etiket">Öznitelik listesi (hepsi t sezonu ve öncesi)</span>
-      <table>
-        <thead><tr><th class="sol">Grup</th><th class="sol">Sütunlar</th><th class="sol">Neden</th></tr></thead>
-        <tbody>
-          <tr><td class="sol">Ham (t)</td><td class="sol num">AGE, GP, MIN, PTS, FGA, FTA, AST, REB, TOV, USG_PCT, TS_PCT</td><td class="acikla">Oyuncunun son sezondaki rolü ve verimliliği.</td></tr>
-          <tr><td class="sol">Hız (t)</td><td class="sol num">PTS_36, FGA_36, FTA_36, FG3A_ORAN</td><td class="acikla">36 dakika başına skor üretimi dakikadan daha istikrarlıdır.</td></tr>
-          <tr><td class="sol">Geçmiş</td><td class="sol num">PTS_L1, PTS_L2, MIN_L1, PTS_36_L1, GP_L1</td><td class="acikla">Önceki iki sezon; yalnızca sezonlar ardışıksa doldurulur.</td></tr>
-          <tr><td class="sol">Ağırlıklı</td><td class="sol num">PTS_AGIRLIKLI = (5·PTS + 4·L1 + 3·L2) / Σw</td><td class="acikla">Tek olağanüstü sezonun etkisini yumuşatır (ortalamaya dönüş).</td></tr>
-          <tr><td class="sol">Trend</td><td class="sol num">PTS_TREND, MIN_TREND</td><td class="acikla">Yükselişte mi, düşüşte mi?</td></tr>
-          <tr><td class="sol">Yaş / kariyer</td><td class="sol num">AGE_KARE, GECMIS_SEZON</td><td class="acikla">Yaş eğrisi tepe yapıp düştüğü için ikinci dereceden terim.</td></tr>
-          <tr><td class="sol">Bağlam</td><td class="sol num">TAKIM_DEGISTI</td><td class="acikla">t−1 → t arasında takım değişikliği (gelecek takımı kullanılmaz).</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="sonuclar">
-    <header>
-      <span class="etiket">Sonuçlar</span>
-      <h2>Model karşılaştırması</h2>
-      <p>Ortalama mutlak hata (MAE): tahminin gerçek maç başı sayıdan ortalama kaç sayı saptığı. Düşük olan daha iyi. Test sütunu yalnızca seçilen model ve iki baseline için hesaplandı.</p>
-    </header>
     <div class="izgara2">
       <div class="kutu">
-        <span class="etiket">MAE · doğrulama (2020-22) ve test (2023-24)</span>
-        <svg class="grafik" id="g-model" role="img" aria-label="Model hata karşılaştırma grafiği"></svg>
-        <div class="lejant"><span><i class="lj-band" style="background:var(--court)"></i>Doğrulama</span><span><i class="lj-band" style="background:var(--accent)"></i>Test</span></div>
-      </div>
-      <div class="kucuk-tablo kutu">
-        <span class="etiket">Tüm metrikler</span>
-        <table id="t-model"></table>
-        <p class="not">LightGBM doğrulamada Ridge'den yalnızca 0,011 sayı iyiydi. Bu fark eşik değerin (0,02) altında olduğu için daha basit ve yorumlanabilir Ridge seçildi.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="bulgular">
-    <header>
-      <span class="etiket">Keşifsel analiz</span>
-      <h2>Veride ne gördük?</h2>
-    </header>
-    <div class="izgara2">
-      <div class="kutu">
-        <h3>Yaş eğrisi: tepe 27 yaş</h3>
-        <p class="not">Bir yaştan bir sonrakine ortalama sayı değişimi (delta yöntemi). 27 yaşına kadar artış, sonra düşüş. Modelin öğrendiği yaş etkisi aynı biçimi izliyor.</p>
-        <svg class="grafik" id="g-yas" role="img" aria-label="Yaşa göre ortalama sayı değişimi grafiği"></svg>
-        <div class="lejant"><span><i class="lj-band" style="background:var(--court);height:3px"></i>Veri (EDA, delta)</span><span><i class="lj-band" style="background:var(--accent);height:3px"></i>Model (kısmi bağımlılık)</span></div>
+        <span class="etiket">Tekrar üretmek için</span>
+        <pre class="komut"><span class="yorum"># sanal ortam ve bağımlılıklar</span>
+make kur
+<span class="yorum"># veri → notebook → site, tüm zincir</span>
+make hepsi</pre>
       </div>
       <div class="kutu">
-        <h3>Hangi bilgiler tahmini yönlendiriyor?</h3>
-        <p class="not">Ortalama |SHAP| değeri: her özniteliğin tahmini ortalama kaç sayı değiştirdiği (doğrulama kümesi).</p>
-        <svg class="grafik" id="g-shap" role="img" aria-label="Öznitelik önem grafiği"></svg>
-      </div>
-    </div>
-    <div class="izgara2">
-      <div class="kucuk-tablo kutu">
-        <h3>Sezondan sezona istikrar</h3>
-        <table>
-          <thead><tr><th class="sol">Ölçü</th><th>Korelasyon (t, t+1)</th></tr></thead>
-          <tbody>
-            <tr><td class="sol">Maç başı sayı (PTS)</td><td class="num">0,865</td></tr>
-            <tr><td class="sol">Dakika (MIN)</td><td class="num">0,758</td></tr>
-            <tr><td class="sol">36 dakika başına sayı</td><td class="num">0,857</td></tr>
-          </tbody>
-        </table>
-        <p class="not">Dakika (rol, rotasyon, sakatlık) en oynak bileşen. Skor üretme hızı daha istikrarlı.</p>
-      </div>
-      <div class="kutu">
-        <h3>Ortalamaya dönüş ve hayatta kalma</h3>
-        <p class="not">Bir sezonda sayısını çok artıran oyuncu ertesi sezon kısmen geri düşüyor (eğim −0,086). Bu yüzden tek sezon yerine ağırlıklı ortalama kullanıldı.</p>
-        <p class="not">Ligden çıkan oyuncular veride görünmüyor: 34 yaş üstünde oyuncuların %26'sı ertesi sezon yok ve çıkanların ortalaması 5,5 sayı. Bu nedenle yaşlı oyuncularda gözlenen düşüş gerçekte olduğundan hafif görünür.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="isabetler">
-    <header>
-      <span class="etiket">Doğru tahminler</span>
-      <h2>Model nerede tam isabet etti?</h2>
-      <p>Doğrulama sezonlarında (2020-22) sayısı bir sezondan ötekine en az 3 sayı değişen __N_DEGISEN__ oyuncu vardı. "Geçen sezonla aynı" diyen naif tahmin bu oyuncuların hepsinde en az 3 sayı yanılırdı. Aşağıda modelin bu değişimi en doğru öngördüğü 10 örnek var; model değişimin yönünü ve büyüklüğünü yaştan, ağırlıklı ortalamadan ve önceki sezonlardan çıkardı.</p>
-    </header>
-    <div class="kucuk-tablo kutu">
-      <table id="t-isabet"></table>
-    </div>
-    <div class="serit">
-      <div><span class="etiket">Naiften iyi</span><span class="deger">%__NAIFI_YENEN__</span><span class="acik">sayısı değişen oyuncularda modelin naif tahminden daha az yanıldığı oran</span></div>
-      <div><span class="etiket">1 sayıdan az hata</span><span class="deger">__N_BIR_ALTI__</span><span class="acik">sayısı değişen __N_DEGISEN__ oyuncudan neredeyse tam isabetle bilinenler</span></div>
-      <div><span class="etiket">Tüm doğrulama</span><span class="deger">%__GENEL_BIR_ALTI__</span><span class="acik">tahminlerin 1 sayıdan az hatayla tuttuğu oran (1.009 oyuncu-sezon)</span></div>
-      <div><span class="etiket">Ortalama hata</span><span class="deger">__DOG_MAE__</span><span class="acik">sayı, doğrulama MAE; genel başarının ölçüsü budur</span></div>
-    </div>
-    <p class="not">Bu 10 örnek seçilmiş en iyi durumlardır ve modelin tipik başarısını göstermez. Tipik başarıyı ortalama hata ve Hata analizi bölümü birlikte anlatır.</p>
-  </section>
-
-  <section id="hatalar">
-    <header>
-      <span class="etiket">Hata analizi</span>
-      <h2>Model nerede yanılıyor?</h2>
-      <p>Doğrulama sezonlarındaki (2020-22) en büyük 10 hata. Neredeyse hepsi, modelin tahmin anında göremeyeceği rol değişikliklerinden geliyor: takas, dakika artışı veya düşüşü, sakatlık.</p>
-    </header>
-    <div class="kucuk-tablo kutu">
-      <table id="t-hata"></table>
-    </div>
-    <div class="izgara2">
-      <div class="kucuk-tablo kutu">
-        <span class="etiket">Hata · yaş grubuna göre</span>
-        <table>
-          <thead><tr><th class="sol">Yaş</th><th>N</th><th>MAE</th><th>Ort. sapma</th></tr></thead>
-          <tbody>
-            <tr><td class="sol">≤23</td><td class="num">303</td><td class="num">2,61</td><td class="num">+0,71</td></tr>
-            <tr><td class="sol">24-27</td><td class="num">342</td><td class="num">2,21</td><td class="num">+0,46</td></tr>
-            <tr><td class="sol">28-30</td><td class="num">187</td><td class="num">1,94</td><td class="num">+0,38</td></tr>
-            <tr><td class="sol">31-33</td><td class="num">114</td><td class="num">2,34</td><td class="num">+0,44</td></tr>
-            <tr><td class="sol">34+</td><td class="num">63</td><td class="num">1,42</td><td class="num">+0,05</td></tr>
-          </tbody>
-        </table>
-        <p class="not">Gençlerin geleceği daha belirsiz; hata en çok onlarda.</p>
-      </div>
-      <div class="kucuk-tablo kutu">
-        <span class="etiket">Hata · geçmişe göre</span>
-        <table>
-          <thead><tr><th class="sol">Durum</th><th>N</th><th>MAE</th><th>Ort. sapma</th></tr></thead>
-          <tbody>
-            <tr><td class="sol">Aynı takım</td><td class="num">606</td><td class="num">2,23</td><td class="num">+0,28</td></tr>
-            <tr><td class="sol">Takım değişti</td><td class="num">281</td><td class="num">2,07</td><td class="num">+0,73</td></tr>
-            <tr><td class="sol">Önceki sezonu yok (çaylak vb.)</td><td class="num">122</td><td class="num">2,70</td><td class="num">+1,02</td></tr>
-          </tbody>
-        </table>
-        <p class="not">Model doğrulama yıllarında ortalama +0,49 sayı fazla tahmin etti; sapma en çok geçmişi kısa oyuncularda.</p>
+        <span class="etiket">Notebook</span>
+        <p>Grafiklerin, modellerin ve her sayının kaynağı olan analiz: <a href="__NOTEBOOK_URL__" rel="noopener">notebooks/ucluk_devrimi.ipynb (GitHub)</a>.</p>
       </div>
     </div>
   </section>
 
   <section id="sinirlar">
     <header>
-      <span class="etiket">Sınırlamalar</span>
-      <h2>Bu tahminleri okurken</h2>
+      <span class="etiket">08 · Sınırlar</span>
+      <h2>Bu veri neyi söyleyemez?</h2>
     </header>
-    <ul class="adimlar" style="counter-reset:none">
-      <li style="counter-increment:none"><h3>Koşullu tahmin</h3><p>Model "oyuncu anlamlı süre alırsa kaç sayı atar?" sorusunu cevaplar. Sezonu sakatlıkla kaçıracak bir oyuncu için tahmin anlamsızdır.</p></li>
-      <li style="counter-increment:none"><h3>Rol değişikliği görünmez</h3><p>Yaz transferleri, koç değişikliği veya takım arkadaşlarının ayrılması özniteliklerde yok. En büyük hatalar buradan gelir.</p></li>
-      <li style="counter-increment:none"><h3>Çaylaklar yok</h3><p>2025-26'da NBA'de oynamamış oyuncular (2026 draft sınıfı) tahmin kümesinde bulunmaz.</p></li>
-      <li style="counter-increment:none"><h3>Aralık biraz dar</h3><p>%80 hedeflenen aralık doğrulamada gerçek değerlerin %__KAPSAMA__'ini kapsadı. Yaklaşık beş oyuncudan biri aralığın dışında kalacaktır.</p></li>
+    <ul class="adimlar isaretsiz">
+      <li><h3>Şut konumu yok</h3><p>Veride yalnızca ikilik/üçlük ayrımı var; köşe üçlüğü, potaya yakın şut ya da orta mesafe ayrılamaz. Bu yüzden "orta mesafenin ölümü" gibi bir iddia yok; yalnızca "ikilik şutlar" deniyor.</p></li>
+      <li><h3>Erken dönem yok</h3><p>Analiz __ILK_SEZON__ sezonunda başlıyor. Üçlük çizgisinin lige girdiği ilk yıllar ve çizginin geçici olarak kısaltıldığı dönem veride yok; değişimin başlangıcı burada görünmez.</p></li>
+      <li><h3>Nedensellik yok</h3><p>Model ve karşı-olgusal tablo ilişkiyi gösterir. Üçlüğün verimi artırdığını değil, üçlük oranı yüksek oyuncuların diğer etkenler sabitken nasıl farklılaştığını söyler.</p></li>
+      <li><h3>Lig toplamı yaklaşımı</h3><p>Lig değerleri oyuncu satırlarının toplamıdır ve hücum sayısı tahminidir. Resmi takım istatistiklerinden küçük farklar olabilir; eğilimler bu farklardan etkilenmez.</p></li>
     </ul>
   </section>
 
   <footer>
-    <span>Veri: NBA istatistik API'si (<code>nba_api</code>), normal sezon, 2000-01 → 2025-26. Model: Ridge regresyon (α = 0,1), aralık: LightGBM quantile.</span>
-    <span>Tahminler Nisan 2027'de gerçek 2026-27 sonuçlarıyla karşılaştırılacak. Bu bir portföy projesidir; bahis amaçlı değildir.</span>
+    <span>Veri: NBA istatistik API'si (<code>nba_api</code>), normal sezon, __ILK_SEZON__ → __SON_SEZON__. Analiz: <a href="__NOTEBOOK_URL__" rel="noopener">notebook</a>.</span>
+    <span>Bu bir portföy projesidir; sayfadaki her sayı projenin <code>reports/</code> dosyalarından gelir.</span>
   </footer>
 </div>
 
 <script>
 const VERI = __VERI__;
 (function () {
+  "use strict";
   const NS = "http://www.w3.org/2000/svg";
-  const tr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const tr = (x, d = 1) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", ",");
+  const yuzde = (x, d = 1) => "%" + tr(x * 100, d);
+  const isaretli = (x, d = 1) => (x > 0 ? "+" : "") + tr(x, d);
+  const sezon = y => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+  const RENK = ["var(--court)", "var(--slate)", "var(--sage)", "var(--accent)"];
+  const HEDEF_ADI = { TS_PCT: "TS% · gerçek şut yüzdesi", FG2_PCT: "2P% · ikilik isabet oranı" };
+  const hedefAdi = h => HEDEF_ADI[h] || h;
+
   const el = (ad, ozellik = {}, ebeveyn) => {
     const e = document.createElementNS(NS, ad);
     for (const k in ozellik) e.setAttribute(k, ozellik[k]);
@@ -469,184 +370,296 @@ const VERI = __VERI__;
     t.textContent = metin;
     return t;
   };
-  const normal = s => s.toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
-
-  /* ---- Tahmin tablosu ---- */
-  const oyuncular = VERI.tahmin.map((r, i) => ({
-    s: i + 1, o: r[0], e: r[1], a: r[2], p: r[3], y: r[4], l: r[5], u: r[6], w: r[6] - r[5], g: r[7], d: r[8],
-    t: r[7] || r[1], n: normal(r[0])
-  }));
-  const takimSec = document.getElementById("takim");
-  const durumSec = document.getElementById("durum");
-  [...new Set(oyuncular.filter(r => r.g).map(r => r.g))].sort().forEach(t => {
-    const o = document.createElement("option"); o.value = t; o.textContent = t; takimSec.appendChild(o);
-  });
-  let sirala = { k: "y", yon: -1 };
-  const govde = document.getElementById("govde");
-  const ara = document.getElementById("ara");
-  const W = 170, H = 22, OLC = x => 6 + (Math.min(Math.max(x, 0), 40) / 40) * (W - 12);
-
-  function seritSvg(r) {
-    const s = el("svg", { class: "aralik", width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
-    el("line", { x1: 6, x2: W - 6, y1: H / 2, y2: H / 2, stroke: "var(--line)", "stroke-width": 1 }, s);
-    el("rect", { x: OLC(r.l), y: H / 2 - 4, width: Math.max(OLC(r.u) - OLC(r.l), 2), height: 8, rx: 2, fill: "var(--band)" }, s);
-    el("line", { x1: OLC(r.p), x2: OLC(r.p), y1: 3, y2: H - 3, stroke: "var(--ink)", "stroke-width": 2 }, s);
-    el("circle", { cx: OLC(r.y), cy: H / 2, r: 4.5, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 1.5 }, s);
-    return s;
-  }
-  function takimHucre(r) {
-    if (r.d === "degisti") return `<span class="eski">${r.e}</span> → <b>${r.g}</b><span class="rozet degisti">yeni</span>`;
-    if (r.d === "yok") return `<span class="eski">${r.e}</span><span class="rozet yok">kadrosuz</span>`;
-    return r.t;
-  }
-  function ciz() {
-    const q = normal(ara.value.trim());
-    const tk = takimSec.value;
-    const dr = durumSec.value;
-    const liste = oyuncular.filter(r => (!q || r.n.includes(q)) && (!tk || r.g === tk) && (!dr || r.d === dr));
-    const { k, yon } = sirala;
-    liste.sort((a, b) => (typeof a[k] === "string" ? a[k].localeCompare(b[k], "tr") : a[k] - b[k]) * yon);
-    govde.textContent = "";
-    const parca = document.createDocumentFragment();
-    for (const r of liste) {
-      const satir = document.createElement("tr");
-      satir.innerHTML =
-        `<td class="sira num">${r.s}</td><td class="oyuncu"></td><td>${takimHucre(r)}</td>` +
-        `<td class="num gizle-dar">${r.a}</td><td class="num">${tr(r.p, 1)}</td>` +
-        `<td class="num tahmin">${tr(r.y, 1)}</td><td class="num gizle-dar">${tr(r.l, 1)} – ${tr(r.u, 1)}</td><td class="aralik-hucre"></td>`;
-      satir.children[1].textContent = r.o;
-      const kadroNot = r.d === "degisti" ? ` · 2025-26: ${r.e} → şimdi ${r.g}` : r.d === "yok" ? ` · 2025-26: ${r.e}, şu an kadrosuz` : "";
-      satir.title = `${r.o}${kadroNot} · tahmin ${tr(r.y, 1)}, %80 aralık ${tr(r.l, 1)}–${tr(r.u, 1)}, 2025-26: ${tr(r.p, 1)}`;
-      satir.lastChild.appendChild(seritSvg(r));
-      parca.appendChild(satir);
-    }
-    govde.appendChild(parca);
-    document.getElementById("bos").hidden = liste.length > 0;
-    document.getElementById("sayac").textContent = `${liste.length} / ${oyuncular.length} oyuncu`;
-  }
-  document.querySelectorAll("thead th button").forEach(b => b.addEventListener("click", () => {
-    const k = b.dataset.k;
-    sirala = sirala.k === k ? { k, yon: -sirala.yon } : { k, yon: (k === "o" || k === "t" || k === "s") ? 1 : -1 };
-    document.querySelectorAll("thead th button").forEach(x => x.removeAttribute("aria-sort"));
-    b.setAttribute("aria-sort", sirala.yon === 1 ? "ascending" : "descending");
-    ciz();
-  }));
-  ara.addEventListener("input", ciz);
-  takimSec.addEventListener("change", ciz);
-  durumSec.addEventListener("change", ciz);
-  ciz();
-
-  /* ---- Zaman şeridi ---- */
-  const zaman = document.getElementById("zaman");
-  for (let y = 2000; y <= 2025; y++) {
-    const d = document.createElement("div");
-    d.className = y <= 2019 ? "z-egitim" : y <= 2022 ? "z-dogrulama" : y <= 2024 ? "z-test" : "z-tahmin";
-    d.title = `${y}-${String(y + 1).slice(2)}`;
-    zaman.appendChild(d);
-  }
-
-  /* ---- Model grafiği ---- */
-  (function () {
-    const m = VERI.modeller;
-    const svg = document.getElementById("g-model");
-    const GW = 480, sol = 104, sag = 40, satirH = 44, ust = 8, alt = 26;
-    const GH = ust + m.length * satirH + alt;
-    svg.setAttribute("viewBox", `0 0 ${GW} ${GH}`);
-    const min = 2.0, max = 2.7;
-    const X = v => sol + ((v - min) / (max - min)) * (GW - sol - sag);
-    for (let t = 2.0; t <= 2.701; t += 0.1) {
-      el("line", { x1: X(t), x2: X(t), y1: ust, y2: GH - alt, class: "g-eksen" }, svg);
-      yazi(svg, X(t), GH - 8, tr(t, 1), "g-yazi", { "text-anchor": "middle" });
-    }
-    m.forEach((r, i) => {
-      const y0 = ust + i * satirH + 6;
-      yazi(svg, sol - 10, y0 + 18, r.ad, "g-yazi-ink", { "text-anchor": "end", "font-weight": r.secili ? 700 : 400 });
-      el("rect", { x: X(min), y: y0, width: X(r.dog) - X(min), height: 14, class: "g-court", rx: 2 }, svg);
-      yazi(svg, X(r.dog) + 5, y0 + 11, tr(r.dog), "g-yazi");
-      if (r.test != null) {
-        el("rect", { x: X(min), y: y0 + 17, width: X(r.test) - X(min), height: 14, class: "g-accent", rx: 2 }, svg);
-        yazi(svg, X(r.test) + 5, y0 + 28, tr(r.test), "g-yazi");
-      } else {
-        yazi(svg, X(min) + 4, y0 + 28, "test edilmedi", "g-yazi");
-      }
+  const ipucu = (ebeveyn, ozellik, metin) => {
+    const r = el("rect", Object.assign({ class: "g-ipucu" }, ozellik), ebeveyn);
+    el("title", {}, r).textContent = metin;
+  };
+  function lejant(id, ogeler, kare) {
+    const kap = document.getElementById(id);
+    if (!kap) return;
+    ogeler.forEach(o => {
+      const s = document.createElement("span");
+      const i = document.createElement("i");
+      i.className = kare ? "lj kare" : "lj";
+      i.style.background = o.renk;
+      s.appendChild(i);
+      s.appendChild(document.createTextNode(o.ad));
+      kap.appendChild(s);
     });
-    const tab = document.getElementById("t-model");
-    tab.innerHTML = "<thead><tr><th class='sol'>Model</th><th>Doğr. MAE</th><th>Doğr. R²</th><th>Test MAE</th><th>Test R²</th></tr></thead>";
+  }
+  function adimBul(aralik) {
+    const kaba = aralik / 4 || 1;
+    const b = Math.pow(10, Math.floor(Math.log10(kaba)));
+    const n = kaba / b;
+    return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * b;
+  }
+  /* Grafikler kapsayıcının gerçek genişliğinde çizilir; böylece yazılar telefonda da 12 px kalır.
+     Pencere genişliği değişince kayıtlı tüm çizimler yeniden yapılır. */
+  const genislik = svg => Math.round(Math.max(280, svg.getBoundingClientRect().width || 420));
+  const cizimler = [];
+  const kaydet = f => { cizimler.push(f); f(); };
+  /* Sezon etiketleri en az ~60 px aralıklı olsun: dar grafikte 10, genişte 5 yılda bir. */
+  const yilTikleri = x => gen => {
+    const adim = (gen / Math.max(x.length - 1, 1)) * 5 >= 60 ? 5 : 10;
+    const t = [];
+    for (let y = x[0]; y <= x[x.length - 1]; y += adim) t.push(y);
+    return t;
+  };
+
+  /* Çizgi grafiği. s: { x, xTik, xBic, seriler: [{ ad, d, renk }], yBic, yMin, vurgu } */
+  function cizgiGrafik(id, s) {
+    const svg = document.getElementById(id);
+    if (!svg) return;
+    svg.textContent = "";
+    const GW = genislik(svg), GH = s.GH || 230, sol = 48, sag = 28, ust = 12, alt = 30;
+    svg.setAttribute("viewBox", `0 0 ${GW} ${GH}`);
+    const tum = s.seriler.flatMap(r => r.d);
+    let lo = Math.min(...tum), hi = Math.max(...tum);
+    if (s.yMin != null) lo = Math.min(lo, s.yMin);
+    const adim = adimBul(hi - lo);
+    lo = Math.floor(lo / adim + 1e-9) * adim;
+    hi = Math.ceil(hi / adim - 1e-9) * adim;
+    const x0 = s.x[0], x1 = s.x[s.x.length - 1];
+    const gen = GW - sol - sag, yuk = GH - ust - alt;
+    const X = v => sol + ((v - x0) / (x1 - x0)) * gen;
+    const Y = v => ust + ((hi - v) / (hi - lo)) * yuk;
+    const kolon = gen / (s.x.length - 1);
+    (s.vurgu || []).forEach(v => {
+      if (v >= x0 && v <= x1) el("rect", { x: Math.max(sol, X(v) - kolon / 2), y: ust, width: kolon, height: yuk, class: "g-vurgu" }, svg);
+    });
+    for (let i = 0; lo + i * adim <= hi + adim * 1e-6; i++) {
+      const v = lo + i * adim;
+      el("line", { x1: sol, x2: GW - sag, y1: Y(v), y2: Y(v), class: i === 0 ? "g-taban" : "g-eksen" }, svg);
+      yazi(svg, sol - 6, Y(v) + 4, s.yBic(v, adim), "g-yazi", { "text-anchor": "end" });
+    }
+    (typeof s.xTik === "function" ? s.xTik(gen) : s.xTik).forEach(v => yazi(svg, X(v), GH - 9, s.xBic(v), "g-yazi", { "text-anchor": "middle" }));
+    s.seriler.forEach(r => {
+      const d = r.d.map((v, i) => `${i ? "L" : "M"}${X(s.x[i]).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+      el("path", { d, class: "g-cizgi", stroke: r.renk }, svg);
+      const son = r.d.length - 1;
+      el("circle", { cx: X(s.x[son]), cy: Y(r.d[son]), r: 3.5, fill: r.renk }, svg);
+    });
+    s.x.forEach((v, i) => {
+      const metin = s.xBic(v, true) + " · " + s.seriler.map(r => (s.seriler.length > 1 ? r.ad + ": " : "") + s.yBic(r.d[i], null, true)).join(" · ");
+      ipucu(svg, { x: X(v) - kolon / 2, y: ust, width: kolon, height: yuk }, metin);
+    });
+  }
+
+  const L = VERI.lig;
+  const yilBic = (y, uzun) => sezon(y);
+  const yTik = yilTikleri(L.yillar);
+  const ondalik = adim => (adim >= 1 ? 0 : adim >= 0.1 ? 1 : 2);
+  const yuzdeBic = (v, adim, uzun) => uzun ? yuzde(v, 1) : yuzde(v, Math.max(0, ondalik(adim * 100)));
+  const sayiBic = (v, adim, uzun) => uzun ? tr(v, 2) : tr(v, ondalik(adim));
+
+  /* ---- Matematik ---- */
+  const sutSeri = [
+    { ad: "İkilik (2 × 2P%)", d: L.SUT_BASI_2, renk: "var(--court)" },
+    { ad: "Üçlük (3 × 3P%)", d: L.SUT_BASI_3, renk: "var(--accent)" },
+  ];
+  kaydet(() => cizgiGrafik("g-sut", { x: L.yillar, xTik: yTik, xBic: yilBic, seriler: sutSeri, yBic: sayiBic, vurgu: VERI.iki_ustun, GH: 250 }));
+  lejant("lj-sut", sutSeri.concat([{ ad: "İkiliğin eşit ya da önde olduğu sezonlar", renk: "var(--soft)" }]));
+  document.querySelector("#lj-sut span:last-child i").className = "lj kare";
+
+  /* ---- Lig ---- */
+  kaydet(() => cizgiGrafik("g-par3", { x: L.yillar, xTik: yTik, xBic: yilBic, seriler: [{ ad: "3PAr", d: L.PAR3, renk: "var(--accent)" }], yBic: yuzdeBic, yMin: 0 }));
+  kaydet(() => cizgiGrafik("g-fg3a", { x: L.yillar, xTik: yTik, xBic: yilBic, seriler: [{ ad: "Üçlük denemesi", d: L.FG3A_100, renk: "var(--accent)" }], yBic: (v, a, u) => u ? tr(v, 1) : tr(v, ondalik(a)), yMin: 0 }));
+  kaydet(() => cizgiGrafik("g-ts", { x: L.yillar, xTik: yTik, xBic: yilBic, seriler: [{ ad: "TS%", d: L.TS_PCT, renk: "var(--court)" }], yBic: yuzdeBic }));
+  kaydet(() => cizgiGrafik("g-pts", { x: L.yillar, xTik: yTik, xBic: yilBic, seriler: [{ ad: "Sayı", d: L.PTS_100, renk: "var(--court)" }], yBic: (v, a, u) => u ? tr(v, 1) : tr(v, ondalik(a)) }));
+
+  /* ---- Oyuncular ---- */
+  const H = VERI.hacim;
+  const hacimRenk = ["var(--court)", "var(--sage)", "var(--accent)"];
+  const hacimSeri = H.seriler.map((r, i) => ({ ad: `≥ ${r.esik} deneme`, d: r.degerler, renk: hacimRenk[i % hacimRenk.length] }));
+  kaydet(() => cizgiGrafik("g-hacim", { x: H.yillar, xTik: yilTikleri(H.yillar), xBic: yilBic, seriler: hacimSeri, yBic: (v, a, u) => u ? String(Math.round(v)) + " oyuncu" : String(Math.round(v)), yMin: 0, GH: 220 }));
+  lejant("lj-hacim", hacimSeri.map(r => ({ ad: "Maç başı " + r.ad, renk: r.renk })));
+
+  (function () {
+    const tab = document.getElementById("t-lider");
+    const donemler = [...new Set(VERI.liderler.map(r => r.donem))];
+    const enCok = Math.max(...donemler.map(d => VERI.liderler.filter(r => r.donem === d).length));
+    let bas = "<thead><tr><th class='sol'>Dönem</th>";
+    for (let i = 1; i <= enCok; i++) bas += `<th class='sol'>${i}.</th>`;
+    tab.innerHTML = bas + "</tr></thead>";
     const tb = document.createElement("tbody");
-    m.forEach(r => {
+    donemler.forEach(d => {
       const s = document.createElement("tr");
-      if (r.secili) s.className = "secili";
-      s.innerHTML = `<td class="sol">${r.ad}${r.secili ? " ✓" : ""}</td><td class="num">${tr(r.dog, 3)}</td><td class="num">${tr(r.dogR2, 3)}</td>` +
-        `<td class="num">${r.test != null ? tr(r.test, 3) : "—"}</td><td class="num">${r.testR2 != null ? tr(r.testR2, 3) : "—"}</td>`;
+      const [a, b] = d.split("-").map(Number);
+      const ilk = document.createElement("td");
+      ilk.className = "sol num";
+      ilk.textContent = b ? `${sezon(a)} – ${sezon(b)}` : d;
+      s.appendChild(ilk);
+      VERI.liderler.filter(r => r.donem === d).sort((x, y) => x.sira - y.sira).forEach(r => {
+        const td = document.createElement("td");
+        td.className = "sol oyuncu";
+        td.textContent = r.oyuncu;
+        const alt = document.createElement("span");
+        alt.className = "alt";
+        alt.textContent = `${tr(r.fg3a, 1)} deneme · ${yuzde(r.fg3_pct, 1)}`;
+        td.appendChild(alt);
+        s.appendChild(td);
+      });
       tb.appendChild(s);
     });
     tab.appendChild(tb);
   })();
 
-  /* ---- Yaş grafiği ---- */
+  /* ---- Oyuncu tipleri: yığılmış alan ---- */
   (function () {
-    const v = VERI.yas;
-    const svg = document.getElementById("g-yas");
-    const GW = 480, GH = 280, sol = 38, sag = 12, ust = 12, alt = 30;
-    svg.setAttribute("viewBox", `0 0 ${GW} ${GH}`);
-    const yaslar = v.map(r => r[0]);
-    const x0 = Math.min(...yaslar), x1 = Math.max(...yaslar);
-    const X = a => sol + ((a - x0) / (x1 - x0)) * (GW - sol - sag);
-    const y0 = -3, y1 = 3;
-    const Y = d => ust + ((y1 - d) / (y1 - y0)) * (GH - ust - alt);
-    for (let d = y0; d <= y1; d++) {
-      el("line", { x1: sol, x2: GW - sag, y1: Y(d), y2: Y(d), class: d === 0 ? "g-sifir" : "g-eksen" }, svg);
-      yazi(svg, sol - 6, Y(d) + 4, (d > 0 ? "+" : "") + d, "g-yazi", { "text-anchor": "end" });
-    }
-    for (let a = 20; a <= x1; a += 4) yazi(svg, X(a), GH - 10, a, "g-yazi", { "text-anchor": "middle" });
-    yazi(svg, GW - sag, GH - 10, "yaş", "g-yazi", { "text-anchor": "end" });
-    const yol = (i) => v.filter(r => r[i] != null).map((r, j) => `${j ? "L" : "M"}${X(r[0]).toFixed(1)},${Y(r[i]).toFixed(1)}`).join("");
-    el("path", { d: yol(1), class: "g-cizgi-court" }, svg);
-    el("path", { d: yol(2), class: "g-cizgi-accent" }, svg);
-    v.forEach(r => { if (r[1] != null) el("circle", { cx: X(r[0]), cy: Y(r[1]), r: 3, class: "g-court" }, svg); });
-    el("line", { x1: X(27), x2: X(27), y1: ust, y2: GH - alt, stroke: "var(--muted)", "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
-    yazi(svg, X(27) + 5, ust + 12, "tepe: 27", "g-yazi");
+    const T = VERI.tipler;
+    const svg = document.getElementById("g-tip");
+    kaydet(() => {
+      svg.textContent = "";
+      const GW = genislik(svg), GH = 250, sol = 48, sag = 28, ust = 12, alt = 30;
+      svg.setAttribute("viewBox", `0 0 ${GW} ${GH}`);
+      const x = T.yillar, x0 = x[0], x1 = x[x.length - 1];
+      const gen = GW - sol - sag, yuk = GH - ust - alt;
+      const X = v => sol + ((v - x0) / (x1 - x0)) * gen;
+      const Y = v => ust + (1 - v) * yuk;
+      const taban = x.map(() => 0);
+      T.seriler.forEach((r, i) => {
+        const ust_ = taban.map((b, j) => b + r.pay[j]);
+        const ileri = x.map((v, j) => `${X(v).toFixed(1)},${Y(ust_[j]).toFixed(1)}`);
+        const geri = x.map((v, j) => `${X(v).toFixed(1)},${Y(taban[j]).toFixed(1)}`).reverse();
+        el("polygon", { points: ileri.concat(geri).join(" "), fill: RENK[i % RENK.length], stroke: "var(--surface)", "stroke-width": 1 }, svg);
+        ust_.forEach((v, j) => { taban[j] = v; });
+      });
+      [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+        el("line", { x1: sol, x2: GW - sag, y1: Y(v), y2: Y(v), class: "g-eksen", "stroke-opacity": v === 0 || v === 1 ? 1 : 0.6 }, svg);
+        yazi(svg, sol - 6, Y(v) + 4, yuzde(v, 0), "g-yazi", { "text-anchor": "end" });
+      });
+      yilTikleri(x)(gen).forEach(v => yazi(svg, X(v), GH - 9, sezon(v), "g-yazi", { "text-anchor": "middle" }));
+      const kolon = gen / (x.length - 1);
+      x.forEach((v, j) => {
+        const metin = sezon(v) + " · " + T.seriler.slice().reverse().map(r => `${r.ad}: ${yuzde(r.pay[j], 0)}`).join(" · ");
+        ipucu(svg, { x: X(v) - kolon / 2, y: ust, width: kolon, height: yuk }, metin);
+      });
+    });
+    lejant("lj-tip", T.seriler.map((r, i) => ({ ad: r.ad, renk: RENK[i % RENK.length] })).reverse(), true);
+
+    const kap = document.getElementById("tip-kartlar");
+    T.profil.slice().reverse().forEach((p, ters) => {
+      const i = T.profil.length - 1 - ters;
+      const k = document.createElement("div");
+      k.className = "tip";
+      k.style.setProperty("--renk", RENK[i % RENK.length]);
+      const h = document.createElement("h3");
+      h.textContent = p.ad;
+      const a = document.createElement("p");
+      a.textContent = `Şutlarının ${yuzde(p.par3, 0)} kadarı üçlük. Asist payı ${yuzde(p.ast, 0)}, ribaund payı ${yuzde(p.reb, 0)}, kullanım ${yuzde(p.usg, 0)}, 36 dakikada ${tr(p.blk36, 1)} blok.`;
+      const n = document.createElement("p");
+      n.className = "num";
+      n.textContent = `${p.n.toLocaleString("tr-TR")} oyuncu-sezon`;
+      const o = document.createElement("p");
+      o.textContent = "Örnek: " + p.ornek;
+      k.append(h, a, n, o);
+      kap.appendChild(k);
+    });
   })();
 
-  /* ---- SHAP grafiği ---- */
-  (function () {
-    const v = VERI.shap;
-    const svg = document.getElementById("g-shap");
-    const GW = 480, sol = 112, sag = 46, satirH = 26, ust = 4;
+  /* ---- Model: SHAP ve kısmi bağımlılık (her hedef için) ---- */
+  function shapGrafik(svg, v) {
+    svg.textContent = "";
+    const GW = genislik(svg), sol = 92, sag = 70, satirH = 24, ust = 4;
     const GH = ust + v.length * satirH + 4;
     svg.setAttribute("viewBox", `0 0 ${GW} ${GH}`);
-    const max = 5;
+    const max = Math.max(...v.map(r => r[1]));
     const X = d => sol + (d / max) * (GW - sol - sag);
     v.forEach((r, i) => {
       const y = ust + i * satirH;
-      yazi(svg, sol - 10, y + 16, r[0], "g-yazi", { "text-anchor": "end" });
-      el("rect", { x: sol, y: y + 5, width: X(r[1]) - sol, height: 15, rx: 2, class: "g-court" }, svg);
-      yazi(svg, X(r[1]) + 5, y + 16, tr(r[1]), "g-yazi");
+      yazi(svg, sol - 8, y + 16, r[0], r[0] === "PAR3" ? "g-yazi-ink" : "g-yazi", { "text-anchor": "end", "font-weight": r[0] === "PAR3" ? 600 : 400 });
+      el("rect", { x: sol, y: y + 5, width: Math.max(X(r[1]) - sol, 1), height: 14, rx: 2, fill: r[0] === "PAR3" ? "var(--accent)" : "var(--court)" }, svg);
+      yazi(svg, X(r[1]) + 6, y + 16, tr(r[1] * 100, 2) + " puan", "g-yazi");
+    });
+  }
+  (function () {
+    const kap = document.getElementById("model-grafikler");
+    Object.keys(VERI.shap).forEach(h => {
+      const k = document.createElement("div");
+      k.className = "kutu";
+      const b = document.createElement("h3");
+      b.textContent = hedefAdi(h);
+      const e1 = document.createElement("span");
+      e1.className = "etiket";
+      e1.textContent = "Öznitelik etkisi · ortalama |SHAP|";
+      const s1 = el("svg", { class: "grafik", role: "img", "aria-label": hedefAdi(h) + " için öznitelik etkileri" });
+      const e2 = document.createElement("span");
+      e2.className = "etiket";
+      e2.textContent = "Üçlük payı (PAR3) değişirken ortalama tahmin";
+      const s2 = el("svg", { class: "grafik", role: "img", "aria-label": hedefAdi(h) + " için PAR3 kısmi bağımlılığı", id: "g-kismi-" + h });
+      k.append(b, e1, s1, e2, s2);
+      kap.appendChild(k);
+      const kv = VERI.kismi[h];
+      const xs = kv.map(r => r[0]);
+      const tik = [0, 0.2, 0.4, 0.6, 0.8, 1].filter(t => t >= xs[0] - 1e-9 && t <= xs[xs.length - 1] + 1e-9);
+      kaydet(() => shapGrafik(s1, VERI.shap[h]));
+      kaydet(() => cizgiGrafik("g-kismi-" + h, {
+        x: xs, xTik: tik, xBic: (v, uzun) => (uzun ? "PAR3 " : "") + yuzde(v, 0),
+        seriler: [{ ad: hedefAdi(h), d: kv.map(r => r[1]), renk: "var(--accent)" }],
+        yBic: (v, a, u) => u ? yuzde(v, 1) : yuzde(v, Math.max(0, ondalik(a * 100))), GH: 200,
+      }));
     });
   })();
 
-  /* ---- Oyuncu örnek tabloları (en büyük hatalar / en isabetli tahminler) ---- */
-  const isaretli = x => (x > 0 ? "+" : x < 0 ? "−" : "") + tr(Math.abs(x), 1);
-  function ornekTablosu(id, satirlar, naifSutunu, nedenBaslik) {
-    const tab = document.getElementById(id);
-    tab.innerHTML = "<thead><tr><th class='sol'>Oyuncu</th><th class='sol'>Sezon (t)</th><th>Yaş</th><th>PTS (t)</th>" +
-      "<th>Tahmin</th><th>Gerçek (t+1)</th><th>Model hatası</th>" + (naifSutunu ? "<th>Naif hata</th>" : "") +
-      `<th class='sol'>${nedenBaslik}</th></tr></thead>`;
+  /* ---- Model metrik tablosu ---- */
+  (function () {
+    const tab = document.getElementById("t-model");
+    tab.innerHTML = "<thead><tr><th class='sol'>Model</th><th>Doğrulama MAE</th><th>Doğrulama R²</th><th>Test MAE</th><th>Test R²</th></tr></thead>";
     const tb = document.createElement("tbody");
-    satirlar.forEach(r => {
+    Object.keys(VERI.modeller).forEach(h => {
+      const m = VERI.modeller[h];
+      const g = document.createElement("tr");
+      g.className = "grup";
+      g.innerHTML = "<th colspan='5'></th>";
+      g.firstChild.textContent = hedefAdi(h);
+      tb.appendChild(g);
+      const enAz = k => Math.min(...m.filter(r => r[k]).map(r => r[k].MAE));
+      const dMin = enAz("dog"), tMin = enAz("test");
+      m.forEach(r => {
+        const s = document.createElement("tr");
+        if (r.anahtar === "lightgbm") s.className = "secili";
+        const hucre = (v, sinif) => `<td class="num${sinif ? " " + sinif : ""}">${v}</td>`;
+        s.innerHTML = `<td class="sol"></td>` +
+          hucre(r.dog ? tr(r.dog.MAE * 100, 2) : "—", r.dog && r.dog.MAE === dMin ? "en-iyi" : "") +
+          hucre(r.dog ? tr(r.dog.R2, 3) : "—") +
+          hucre(r.test ? tr(r.test.MAE * 100, 2) : "—", r.test && r.test.MAE === tMin ? "en-iyi" : "") +
+          hucre(r.test ? tr(r.test.R2, 3) : "—");
+        s.firstChild.textContent = r.ad;
+        tb.appendChild(s);
+      });
+    });
+    tab.appendChild(tb);
+  })();
+
+  /* ---- Karşı-olgusal tablo ---- */
+  (function () {
+    const tab = document.getElementById("t-karsi");
+    const hedefler = [...new Set(VERI.karsi.flatMap(r => Object.keys(r.hedef)))];
+    tab.innerHTML = "<thead><tr><th class='sol'>Oyuncu</th><th class='sol'>Sezon</th><th>Üçlük payı</th>" +
+      hedefler.map(h => `<th>${h === "TS_PCT" ? "TS%" : h === "FG2_PCT" ? "2P%" : h} tahmini</th>`).join("") + "</tr></thead>";
+    const tb = document.createElement("tbody");
+    VERI.karsi.forEach(r => {
       const s = document.createElement("tr");
-      s.innerHTML = `<td class="sol"></td><td class="sol num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${tr(r[3], 1)}</td>` +
-        `<td class="num">${tr(r[4], 1)}</td><td class="num">${tr(r[5], 1)}</td>` +
-        `<td class="num"><b>${isaretli(r[4] - r[5])}</b></td>` +
-        (naifSutunu ? `<td class="num">${isaretli(r[3] - r[5])}</td>` : "") + `<td class="acikla"></td>`;
-      s.children[0].textContent = r[0];
-      s.children[0].style.fontWeight = 600;
-      s.lastChild.textContent = r[6];
+      let html = `<td class="sol oyuncu"></td><td class="sol num">${sezon(r.sezon)}</td>` +
+        `<td class="num">${yuzde(r.par3, 1)} → ${yuzde(r.par3_yeni, 1)}</td>`;
+      hedefler.forEach(h => {
+        const v = r.hedef[h];
+        html += v ? `<td class="num">${yuzde(v[0], 1)} → ${yuzde(v[1], 1)}<span class="alt">${isaretli(v[2] * 100, 1)} puan</span></td>` : "<td class='num'>—</td>";
+      });
+      s.innerHTML = html;
+      s.firstChild.textContent = r.oyuncu;
       tb.appendChild(s);
     });
     tab.appendChild(tb);
-  }
-  ornekTablosu("t-hata", VERI.hatalar, false, "Neden");
-  ornekTablosu("t-isabet", VERI.isabetler, true, "Model neyi gördü?");
+  })();
+
+  /* ---- Pencere genişliği değişince grafikleri yeniden çiz ---- */
+  let sonGenislik = window.innerWidth, bekleme = 0;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === sonGenislik) return;
+    sonGenislik = window.innerWidth;
+    clearTimeout(bekleme);
+    bekleme = setTimeout(() => cizimler.forEach(f => f()), 150);
+  });
 })();
 </script>

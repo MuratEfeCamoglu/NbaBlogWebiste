@@ -39,5 +39,4 @@ test-tam:
 lint:
 	$(PY) -m ruff check src tests mini_make.py
 
-# site hedefi Gorev 7'de yeniden yazilana kadar hepsi zincirinde degil.
-hepsi: veri notebook
+hepsi: veri notebook site

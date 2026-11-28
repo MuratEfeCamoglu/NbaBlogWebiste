@@ -1,0 +1,157 @@
+"""Web sitesi testleri: veri hazırlama, biçimlendirme, yer tutucu denetimi ve üretilen sayfa."""
+
+from __future__ import annotations
+
+import json
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+import pytest
+
+from src import web_sitesi
+from src.ayarlar import ayarlari_yukle
+
+LIG_SERILERI = ["PAR3", "FG3A_100", "TS_PCT", "PTS_100", "SUT_BASI_2", "SUT_BASI_3",
+                "FG3_PCT", "FG2_PCT"]
+HEDEFLER = ["TS_PCT", "FG2_PCT"]
+
+
+def _sentetik_girdiler() -> tuple[Any, ...]:
+    """`site_verisi` için Görev 6 rapor şemalarına uyan küçük sentetik girdiler."""
+    yillar = [2000, 2001, 2002]
+    lig = pd.DataFrame({
+        "SEZON_YIL": yillar, "PAR3": [0.17, 0.18, 0.20], "FG3A_100": [14.5, 15.0, 16.0],
+        "TS_PCT": [0.52, 0.52, 0.53], "PTS_100": [100.0, 101.0, 102.0],
+        "SUT_BASI_2": [0.92, 0.93, 0.94], "SUT_BASI_3": [1.06, 1.05, 1.07],
+        "FG3_PCT": [0.354, 0.35, 0.357], "FG2_PCT": [0.46, 0.465, 0.47], "FGA": [1.0, 2.0, 3.0],
+    })
+    hacim = pd.DataFrame({"SEZON_YIL": yillar, "ESIK_3": [58, 69, 70], "ESIK_5": [10, 13, 12],
+                          "ESIK_8": [0, 1, 0]})
+    liderler = pd.DataFrame({"DONEM": ["2000-2004", "2000-2004"], "PLAYER_NAME": ["A", "B"],
+                             "FG3A": [6.8, 6.2], "FG3_PCT": [0.40, 0.33], "SIRA": [1, 2]})
+    profil = {"PAR3": 0.03, "FTR": 0.4, "AST_PCT": 0.07, "REB_PCT": 0.15, "BLK_36": 2.0,
+              "USG_PCT": 0.16, "N": 10, "ORNEK_OYUNCULAR": "X, Y"}
+    tipler = {
+        "k": 2, "silhouette": {"2": 0.3, "3": 0.2},
+        "profil": [{"TIP": 0, "TIP_ADI": "Klasik uzun", **profil},
+                   {"TIP": 1, "TIP_ADI": "3-and-D / spot-up", **profil, "PAR3": 0.5}],
+        "paylar": {"yillar": yillar,
+                   "seriler": {"Klasik uzun": [0.6, 0.5, 0.4],
+                               "3-and-D / spot-up": [0.4, 0.5, 0.6]}},
+    }
+    m = {"MAE": 0.04, "RMSE": 0.05, "R2": 0.2}
+    metrik = {h: {"dogrulama": {"sezon_ortalamasi": m, "ridge": m, "lightgbm": m},
+                  "test": {"sezon_ortalamasi": m, "ridge": m, "lightgbm": m},
+                  "parametreler": {"num_leaves": 15}, "shap": [["SEZON_YIL", 0.02], ["PAR3", 0.01]],
+                  "kismi": [[0.0, 0.50], [0.5, 0.55]], "alarm": False} for h in HEDEFLER}
+    karsi = {h: [{"PLAYER_NAME": "A", "SEZON_YIL": 2002, "PAR3": 0.3, "PAR3_YENI": 0.4,
+                  "TAHMIN": 0.55, "TAHMIN_YENI": 0.56, "FARK": 0.01}] for h in HEDEFLER}
+    return lig, hacim, liderler, tipler, metrik, karsi
+
+
+def test_site_verisi_anahtarlari() -> None:
+    """Sentetik girdilerle tüm anahtarlar var; lig serileri yıl sayısı uzunluğunda; JSON'a döner."""
+    veri = web_sitesi.site_verisi(*_sentetik_girdiler())
+    assert set(veri) == {"lig", "hacim", "liderler", "tipler", "modeller", "shap", "kismi", "karsi"}
+    assert veri["lig"]["yillar"] == [2000, 2001, 2002]
+    for seri in LIG_SERILERI:
+        assert len(veri["lig"][seri]) == 3
+    assert set(veri["modeller"]) == set(HEDEFLER)
+    assert set(veri["shap"]) == set(HEDEFLER)
+    assert len(veri["hacim"]["yillar"]) == 3
+    json.dumps(veri, ensure_ascii=False)
+
+
+def test_bicimler() -> None:
+    """Sezon, yüzde ve sezon listesi Türkçe biçimde yazılır."""
+    assert web_sitesi._sezon(2000) == "2000-01"
+    assert web_sitesi._sezon(2009) == "2009-10"
+    assert web_sitesi._sezon(1999) == "1999-00"
+    assert web_sitesi._yuzde(0.387) == "%38,7"
+    assert web_sitesi._binlik(12810) == "12.810"
+    assert web_sitesi._virgul(14.557, 1) == "14,6"
+    assert web_sitesi._sezon_listesi([2021, 2022, 2024, 2025]) == (
+        "2021-22, 2022-23, 2024-25 ve 2025-26")
+    assert web_sitesi._sezon_listesi([2021]) == "2021-22"
+
+
+def test_sablonu_doldur_artik_yer_tutucu_hata() -> None:
+    """Doldurma sonrası `__X__` deseni kalırsa ValueError."""
+    with pytest.raises(ValueError, match="__KALAN__"):
+        web_sitesi.sablonu_doldur("<p>__A__ __KALAN__</p>", {"__A__": "1"})
+
+
+def test_sablonu_doldur_sablonda_olmayan_hata() -> None:
+    """Şablonda bulunmayan bir yer tutucu verilirse ValueError."""
+    with pytest.raises(ValueError, match="__B__"):
+        web_sitesi.sablonu_doldur("<p>__A__</p>", {"__A__": "1", "__B__": "2"})
+
+
+def test_eksik_yer_tutucu_hata(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Şablonda zorunlu bir yer tutucu yoksa site_olustur ValueError verir ve dosya yazmaz."""
+    (tmp_path / "sablon.html").write_text("<style></style><p>__PAR3_ILK__</p>", encoding="utf-8")
+    monkeypatch.setattr(web_sitesi, "SITE_DIZIN", tmp_path)
+    with pytest.raises(ValueError, match="__PAR3_SON__"):
+        web_sitesi.site_olustur()
+    assert not (tmp_path / "index.html").exists()
+
+
+def test_anlati_varsayimi_bozulursa_hata() -> None:
+    """Sayfa metninin dayandığı bulgu tersine dönerse (ör. SHAP sırası) ValueError."""
+    veri = web_sitesi.site_verisi(*_sentetik_girdiler())
+    bulgular = {"ilk_yil": 2000, "esik_ust_yil": 2000, "iki_esit_ustun_yillar": [2002]}
+    veri["shap"]["TS_PCT"] = [["PAR3", 0.03], ["SEZON_YIL", 0.01]]
+    with pytest.raises(ValueError, match="SEZON_YIL"):
+        web_sitesi.anlati_kontrol(veri, bulgular)
+
+
+class _Ayristirici(HTMLParser):
+    """Bölüm kimliklerini ve betik içeriğini toplayan basit HTML ayrıştırıcı."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.kimlikler: set[str] = set()
+        self.betikler: list[str] = []
+        self._betikte = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        for ad, deger in attrs:
+            if ad == "id" and deger:
+                self.kimlikler.add(deger)
+        self._betikte = tag == "script"
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script":
+            self._betikte = False
+
+    def handle_data(self, data: str) -> None:
+        if self._betikte:
+            self.betikler.append(data)
+
+
+@pytest.mark.rapor
+def test_site_uretildi() -> None:
+    """Üretilen sayfa: yer tutucu yok, başlık ve notebook bağlantısı var, PPG içeriği yok."""
+    yol = web_sitesi.site_yolu()
+    assert yol.exists()
+    html = yol.read_text(encoding="utf-8")
+    assert not re.search(r"__[A-Z_]+__", html)
+    assert "<title>NBA Üçlük Devrimi</title>" in html
+    assert ayarlari_yukle()["site"]["notebook_url"] in html
+    assert "Sayı Projeksiyonları" not in html
+    assert "2026-27" not in html
+    for komut in ("make kur", "make hepsi"):
+        assert komut in html
+    ayr = _Ayristirici()
+    ayr.feed(html)
+    for kimlik in ("acilis", "matematik", "lig", "oyuncular", "tipler", "model", "karsi",
+                   "nasil", "sinirlar"):
+        assert kimlik in ayr.kimlikler
+    betik = "".join(ayr.betikler)
+    eslesme = re.search(r"const VERI = (\{.*?\});\n", betik, re.S)
+    assert eslesme
+    veri = json.loads(eslesme.group(1))
+    assert len(veri["lig"]["yillar"]) == len(veri["lig"]["PAR3"])
