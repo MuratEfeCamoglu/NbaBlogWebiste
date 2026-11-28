@@ -188,7 +188,7 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
   <header class="giris" id="acilis">
     <span class="etiket ust">NBA normal sezonu · __ILK_SEZON__ → __SON_SEZON__</span>
     <h1>NBA Üçlük Devrimi</h1>
-    <p class="ozet">__ILK_SEZON__ sezonunda NBA'de atılan şutlarda üçlüğün payı __PAR3_ILK__ idi. __SON_SEZON__ sezonunda bu pay __PAR3_SON__. Bu sayfa, resmi NBA istatistiklerinden __SATIR__ oyuncu-sezon satırıyla bu değişimi lig, oyuncu ve model düzeyinde anlatıyor: neden oldu, kim değişti, verime nasıl yansıdı ve verinin neyi söyleyemediği.</p>
+    <p class="ozet">__ILK_SEZON__ sezonunda NBA'de atılan şutlarda üçlüğün payı __PAR3_ILK__ idi. __SON_SEZON__ sezonunda bu pay __PAR3_SON__. Bu sayfa, resmi NBA istatistiklerinden __SATIR__ oyuncu-sezon satırıyla bu değişimi lig, oyuncu ve model düzeyinde anlatıyor: nasıl değişti, kim değişti, verime nasıl yansıdı ve verinin neyi söyleyemediği.</p>
     <div class="serit">
       <div><span class="etiket">__ILK_SEZON__</span><span class="deger">__PAR3_ILK__</span><span class="acik">şutların üçlük payı (3PAr)</span></div>
       <div><span class="etiket">__SON_SEZON__</span><span class="deger uclu">__PAR3_SON__</span><span class="acik">şutların üçlük payı (3PAr)</span></div>
@@ -270,18 +270,18 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
       <span class="etiket">05 · Model</span>
       <h2>Model ne diyor?</h2>
       <p>Soru: kullanım, asist ve ribaund payı, serbest atış oranı, yaş, dakika ve sezon aynıyken, üçlük payı yüksek oyuncuların verimi nasıl farklı? İki hedef: TS% ve 2P%. Model LightGBM; kıyas için Ridge regresyon ve eğitim setinin ortalaması.</p>
-      <p>Doğrulama sezonlarında (__DOG_ILK__ – __DOG_SON__) LightGBM ikisini de geçti. TS% için ortalama mutlak hata LightGBM'de __TS_DOG_LGBM__ puan, Ridge'de __TS_DOG_RIDGE__, ortalamada __TS_DOG_ORT__. Test sezonlarında (__TEST_ILK__ – __TEST_SON__) ise LightGBM ile Ridge kabaca berabere ve Ridge'in hatası biraz daha düşük (TS%: Ridge __TS_TEST_RIDGE__, LightGBM __TS_TEST_LGBM__ puan). Doğrusal olmayan model, doğrulamadaki üstünlüğünü teste taşıyamadı.</p>
+      <p>Doğrulama sezonlarında (__DOG_ILK__ – __DOG_SON__) LightGBM ikisini de geçti. TS% için ortalama mutlak hata LightGBM'de __TS_DOG_LGBM__ puan, Ridge'de __TS_DOG_RIDGE__, ortalamada __TS_DOG_ORT__. Test sezonlarında (__TEST_ILK__ – __TEST_SON__) ise iki model kabaca berabere: ortalama mutlak hatada (MAE) Ridge biraz daha düşük (TS%: Ridge __TS_TEST_RIDGE__, LightGBM __TS_TEST_LGBM__ puan), büyük hataları daha çok cezalandıran RMSE'de ve R²'de ise LightGBM önde. Doğrusal olmayan model, doğrulamadaki açık üstünlüğünü teste taşıyamadı.</p>
     </header>
     <div class="izgara2" id="model-grafikler"></div>
     <div class="uyari" role="note">
       <b>Okuma notu</b>
-      <p class="not">İki hedefte de en etkili öznitelik <code>SEZON_YIL</code>: ligin zamanla değişen genel verim düzeyi. Modelin açıkladığı farkın büyük kısmı oyuncudan değil dönemden geliyor.</p>
+      <p class="not">İki hedefte de tek başına en etkili öznitelik <code>SEZON_YIL</code>: ligin zamanla değişen genel verim düzeyi. Toplam ortalama |SHAP| içindeki payı TS%'de __SHAP_TS_PAY__, 2P%'de __SHAP_FG2_PAY__; yani en büyük tek pay dönemden geliyor, geri kalanı oyuncunun rolü ve profiliyle paylaşılıyor.</p>
       <p class="not">Üçlük payı (PAR3) sıfırdan __KISMI_X_SON__ düzeyine çıkarken modelin ortalama TS% tahmini genel eğilimle artıyor (__KISMI_TS_ILK__ → __KISMI_TS_SON__), 2P% tahmini ise hafifçe düşüyor (__KISMI_FG2_ILK__ → __KISMI_FG2_SON__). Yani üçlük oranı yüksek oyuncuların verim avantajı daha isabetli ikiliklerden değil, üçlüğün aritmetiğinden geliyor. Bunlar ilişkidir, neden-sonuç değil.</p>
     </div>
     <div class="kutu">
       <span class="etiket">Tüm metrikler · MAE yüzde puanı, düşük olan iyi</span>
       <div class="tablo-kap"><table id="t-model"></table></div>
-      <p class="not">Test sezonları, ayarlar doğrulamayla seçildikten sonra bir kez kullanıldı. "Eğitim ortalaması", eğitim setindeki hedef ortalamasını herkese tahmin eden en basit kıyas modelidir.</p>
+      <p class="not">Test sezonları, ayarlar yalnızca doğrulamayla seçildikten sonra ve yalnızca bu ayarlarla kullanıldı. "Eğitim ortalaması", eğitim setindeki hedef ortalamasını herkese tahmin eden en basit kıyas modelidir.</p>
     </div>
   </section>
 
@@ -309,7 +309,7 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
       <li><h3>Filtre</h3><p>Oyuncu düzeyindeki analizler en az __MIN_GP__ maç ve maç başı __MIN_DK__ dakika oynayanlarla yapıldı: __N_FILTRELI__ oyuncu-sezon. Aynı sezonda takas edilen oyuncular tek satıra indirildi.</p></li>
       <li><h3>Lig tablosu</h3><p>Sezon toplamları oyuncu toplamlarından hesaplandı; hücum sayısı FGA − OREB + TOV + __FTA_KATSAYI__ × FTA ile tahmin edildi. Şut başına beklenen sayı ve 100 hücumdaki değerler bu toplamlardan gelir.</p></li>
       <li><h3>Oyuncu tipleri</h3><p>Standartlaştırılmış profil öznitelikleriyle KMeans. Küme sayısı k = __K_MIN__–__K_MAX__ arasında siluet skoruyla seçildi: k = __K__.</p></li>
-      <li><h3>Model ve bölme</h3><p>Zamana göre bölme: eğitim __ILK_SEZON__ – __EGITIM_SON__, doğrulama __DOG_ILK__ – __DOG_SON__, test __TEST_ILK__ – __TEST_SON__. Ayarlar yalnızca doğrulamayla seçildi; test seti bir kez kullanıldı ve kodda bir bayrak dosyası ikinci kullanımı engeller. LightGBM, Ridge ve eğitim ortalaması karşılaştırıldı; yorumlama SHAP ve kısmi bağımlılıkla.</p></li>
+      <li><h3>Model ve bölme</h3><p>Zamana göre bölme: eğitim __ILK_SEZON__ – __EGITIM_SON__, doğrulama __DOG_ILK__ – __DOG_SON__, test __TEST_ILK__ – __TEST_SON__. Ayarlar yalnızca doğrulamayla seçildi; test seti yalnızca bu seçilen ayarlarla kullanıldı; kodda bir bayrak dosyası test setinin farklı ayarlarla yeniden kullanılmasını engeller. LightGBM, Ridge ve eğitim ortalaması karşılaştırıldı; yorumlama SHAP ve kısmi bağımlılıkla.</p></li>
       <li><h3>Notebook → site</h3><p>Notebook sonuçları <code>reports/</code> altına yazar; <code>src/web_sitesi.py</code> bu dosyalardan bu sayfayı (<code>site/index.html</code>) üretir. Metnin dayandığı bulgulardan biri veride tutmazsa site üretilmez.</p></li>
     </ol>
     <div class="izgara2">
@@ -336,7 +336,7 @@ make hepsi</pre>
       <li><h3>Şut konumu yok</h3><p>Veride yalnızca ikilik/üçlük ayrımı var; köşe üçlüğü, potaya yakın şut ya da orta mesafe ayrılamaz. Bu yüzden "orta mesafenin ölümü" gibi bir iddia yok; yalnızca "ikilik şutlar" deniyor.</p></li>
       <li><h3>Erken dönem yok</h3><p>Analiz __ILK_SEZON__ sezonunda başlıyor. Üçlük çizgisinin lige girdiği ilk yıllar ve çizginin geçici olarak kısaltıldığı dönem veride yok; değişimin başlangıcı burada görünmez.</p></li>
       <li><h3>Nedensellik yok</h3><p>Model ve karşı-olgusal tablo ilişkiyi gösterir. Üçlüğün verimi artırdığını değil, üçlük oranı yüksek oyuncuların diğer etkenler sabitken nasıl farklılaştığını söyler.</p></li>
-      <li><h3>Lig toplamı yaklaşımı</h3><p>Lig değerleri oyuncu satırlarının toplamıdır ve hücum sayısı tahminidir. Resmi takım istatistiklerinden küçük farklar olabilir; eğilimler bu farklardan etkilenmez.</p></li>
+      <li><h3>Lig toplamı yaklaşımı</h3><p>Lig değerleri oyuncu satırlarının toplamıdır ve hücum sayısı tahminidir. Resmi takım istatistiklerinden küçük farklar olabilir; bu farkların sezonlar arası eğilimleri değiştirmesi beklenmez, ancak bu karşılaştırma projede yapılmadı.</p></li>
     </ul>
   </section>
 

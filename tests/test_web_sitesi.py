@@ -108,6 +108,23 @@ def test_anlati_varsayimi_bozulursa_hata() -> None:
         web_sitesi.anlati_kontrol(veri, bulgular)
 
 
+def test_shap_payi() -> None:
+    """SEZON_YIL'ın toplam ortalama |SHAP| içindeki payı doğru hesaplanır."""
+    veri = web_sitesi.site_verisi(*_sentetik_girdiler())
+    assert web_sitesi.shap_payi(veri, "TS_PCT") == pytest.approx(0.02 / 0.03)
+
+
+def test_anlati_test_rmse_yonu_bozulursa_hata() -> None:
+    """Testte RMSE'de LightGBM önde değilse ('RMSE'de LightGBM önde' cümlesi) ValueError."""
+    veri = web_sitesi.site_verisi(*_sentetik_girdiler())
+    bulgular = {"ilk_yil": 2000, "esik_ust_yil": 2000, "iki_esit_ustun_yillar": [2002]}
+    for m in veri["modeller"]["TS_PCT"]:
+        if m["anahtar"] == "lightgbm":
+            m["test"] = {**m["test"], "RMSE": 0.09}
+    with pytest.raises(ValueError, match="RMSE"):
+        web_sitesi.anlati_kontrol(veri, bulgular)
+
+
 class _Ayristirici(HTMLParser):
     """Bölüm kimliklerini ve betik içeriğini toplayan basit HTML ayrıştırıcı."""
 
@@ -143,6 +160,8 @@ def test_site_uretildi() -> None:
     assert ayarlari_yukle()["site"]["notebook_url"] in html
     assert "Sayı Projeksiyonları" not in html
     assert "2026-27" not in html
+    assert "büyük kısmı oyuncudan değil" not in html
+    assert "neden oldu" not in html
     for komut in ("make kur", "make hepsi"):
         assert komut in html
     ayr = _Ayristirici()

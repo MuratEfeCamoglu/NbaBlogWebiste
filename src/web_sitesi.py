@@ -43,6 +43,7 @@ YER_TUTUCULAR: tuple[str, ...] = (
     "__KISMI_FG2_SON__", "__KISMI_X_SON__", "__ARTIS__", "__KARSI_TS_MAKS__",
     "__MIN_GP__", "__MIN_DK__", "__FTA_KATSAYI__", "__K_MIN__", "__K_MAX__",
     "__EGITIM_SON__", "__DOG_ILK__", "__DOG_SON__", "__TEST_ILK__", "__TEST_SON__",
+    "__SHAP_TS_PAY__", "__SHAP_FG2_PAY__",
 )
 # Testte Ridge ile LightGBM "kabaca berabere" sayılırken izin verilen göreli MAE farkı.
 BERABERE_ESIK = 0.05
@@ -169,19 +170,31 @@ def site_verisi(
             "karsi": list(satirlar.values())}
 
 
-def _mae(veri: dict[str, Any], hedef: str, kume: str, anahtar: str) -> float:
-    """`site_verisi` çıktısından bir modelin MAE değerini okur."""
+def _metrik(veri: dict[str, Any], hedef: str, kume: str, anahtar: str, ad: str) -> float:
+    """`site_verisi` çıktısından bir modelin istenen metriğini (MAE, RMSE, R2) okur."""
     for m in veri["modeller"][hedef]:
         if m["anahtar"] == anahtar:
-            return float(m[kume]["MAE"])
+            return float(m[kume][ad])
     raise KeyError(f"{hedef}/{kume}/{anahtar} metriği yok")
+
+
+def _mae(veri: dict[str, Any], hedef: str, kume: str, anahtar: str) -> float:
+    """`site_verisi` çıktısından bir modelin MAE değerini okur."""
+    return _metrik(veri, hedef, kume, anahtar, "MAE")
+
+
+def shap_payi(veri: dict[str, Any], hedef: str, oznitelik: str = "SEZON_YIL") -> float:
+    """Bir özniteliğin, hedefin toplam ortalama |SHAP| değeri içindeki payını (0-1) döndürür."""
+    degerler = dict(veri["shap"][hedef])
+    return float(degerler[oznitelik]) / sum(float(d) for d in degerler.values())
 
 
 def anlati_kontrol(veri: dict[str, Any], bulgular: dict[str, Any]) -> None:
     """Sayfa metninin dayandığı bulguların verilerde hâlâ doğru olduğunu denetler.
 
     Metin sabit cümleler içerir ("2000-01'de bile", "LightGBM doğrulamada Ridge'i yener",
-    "en etkili öznitelik SEZON_YIL" gibi). Bunlardan biri tutmuyorsa yanlış bir iddia
+    "testte MAE'de Ridge, RMSE ve R²'de LightGBM önde", "tek başına en etkili öznitelik
+    SEZON_YIL" gibi). Bunlardan biri tutmuyorsa yanlış bir iddia
     yayımlamamak için tüm ihlalleri listeleyen bir ValueError fırlatılır.
     """
     ihlaller: list[str] = []
@@ -199,6 +212,12 @@ def anlati_kontrol(veri: dict[str, Any], bulgular: dict[str, Any]) -> None:
         t_ridge = _mae(veri, hedef, "test", "ridge")
         if not t_ridge <= t_lgbm <= t_ridge * (1 + BERABERE_ESIK):
             ihlaller.append(f"{hedef}: testte 'Ridge ile kabaca berabere, biraz geride' tutmuyor")
+        if not (_metrik(veri, hedef, "test", "lightgbm", "RMSE")
+                < _metrik(veri, hedef, "test", "ridge", "RMSE")):
+            ihlaller.append(f"{hedef}: testte 'RMSE'de LightGBM önde' tutmuyor")
+        if not (_metrik(veri, hedef, "test", "lightgbm", "R2")
+                > _metrik(veri, hedef, "test", "ridge", "R2")):
+            ihlaller.append(f"{hedef}: testte 'R²'de LightGBM önde' tutmuyor")
         if veri["shap"][hedef][0][0] != "SEZON_YIL":
             ihlaller.append(f"{hedef}: en etkili SHAP özniteliği SEZON_YIL değil")
     ts, fg2 = veri["kismi"]["TS_PCT"], veri["kismi"]["FG2_PCT"]
@@ -300,6 +319,8 @@ def _degerler(veri: dict[str, Any], bulgular: dict[str, Any], lig: pd.DataFrame,
         "__DOG_SON__": _sezon(int(bolme["dogrulama_yillari"][1])),
         "__TEST_ILK__": _sezon(int(bolme["test_yillari"][0])),
         "__TEST_SON__": _sezon(int(bolme["test_yillari"][1])),
+        "__SHAP_TS_PAY__": _yuzde(shap_payi(veri, "TS_PCT"), 0),
+        "__SHAP_FG2_PAY__": _yuzde(shap_payi(veri, "FG2_PCT"), 0),
     }
 
 
@@ -329,7 +350,9 @@ def site_olustur() -> Path:
     veri["iki_ustun"] = [int(y) for y in bulgular["iki_esit_ustun_yillar"]]
     degerler = _degerler(veri, bulgular, lig, hacim, tipler, ayar)
     # "</" dizisi <script> bloğunu erken kapatmasın diye kaçışlanır (JSON'da "\/" geçerlidir).
-    degerler["__VERI__"] = json.dumps(veri, ensure_ascii=False).replace("</", "<\\/")
+    # allow_nan=False: NaN geçerli JSON değildir; sayfaya sessizce yazılmak yerine hata verir.
+    veri_json = json.dumps(veri, ensure_ascii=False, allow_nan=False)
+    degerler["__VERI__"] = veri_json.replace("</", "<\\/")
     html = sablonu_doldur(html, degerler)
 
     # Tarayıcıda doğrudan açılabilsin diye tam belge iskeleti (charset olmadan Türkçe bozulur).
