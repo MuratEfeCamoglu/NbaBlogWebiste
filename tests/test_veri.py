@@ -95,3 +95,29 @@ def test_lig_sezon_makullugu(lig_tablo: pd.DataFrame, sutun: str, alt: float, us
 def test_lig_par3_artiyor(lig_tablo: pd.DataFrame) -> None:
     """Üçlük atış payı 2025'te 2000'den yüksek (üçlük devrimi)."""
     assert lig_tablo.loc[2025, "PAR3"] > lig_tablo.loc[2000, "PAR3"]
+
+
+@pytest.fixture(scope="module")
+def bolge_tablo() -> pd.DataFrame:
+    """Gerçek şut bölgesi verisinden sezon × bölge lig tablosu."""
+    from src.saha import bolge_ham_oku, bolge_sezon_tablosu
+
+    return bolge_sezon_tablosu(bolge_ham_oku())
+
+
+def test_bolge_toplamlari_lig_ile_tutarli(bolge_tablo: pd.DataFrame, lig_tablo) -> None:
+    """Bölge verisindeki şut ve üçlük denemeleri oyuncu verisinin lig toplamına %2 yakın."""
+    fga = bolge_tablo.groupby("SEZON_YIL")["FGA"].sum()
+    ucluk = bolge_tablo[bolge_tablo.BOLGE.isin(["KOSE3", "KAVIS3"])]
+    fg3a = ucluk.groupby("SEZON_YIL")["FGA"].sum()
+    assert ((fga / lig_tablo["FGA"] - 1).abs() < 0.02).all()
+    assert ((fg3a / lig_tablo["FG3A"] - 1).abs() < 0.02).all()
+
+
+def test_bolge_yil_kapsami_ve_makullugu(bolge_tablo: pd.DataFrame) -> None:
+    """Her sezonda beş bölge var; pota altı isabeti orta mesafeninkinden yüksek."""
+    assert (bolge_tablo.groupby("SEZON_YIL").size() == 5).all()
+    assert bolge_tablo.SEZON_YIL.nunique() == 26
+    p = bolge_tablo.pivot(index="SEZON_YIL", columns="BOLGE", values="FG_PCT")
+    assert (p["POTA_ALTI"] > p["ORTA"]).all()
+    assert p["ORTA"].between(0.33, 0.45).all() and p["KOSE3"].between(0.33, 0.45).all()

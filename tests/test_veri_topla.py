@@ -75,3 +75,16 @@ def test_advanced_eslesmeyen_base_satiri_korunur() -> None:
     assert len(sonuc) == 2
     assert sonuc.loc[sonuc.PLAYER_ID == 2, "USG_PCT"].isna().all()
     assert (sonuc["SEZON_YIL"] == 2010).all()
+
+
+def test_bolge_yaniti_duzlesir_kose_toplami_alinmaz() -> None:
+    """Ham bölge yanıtı uzun tabloya iner; "Corner 3" (sol + sağ toplamı) çift sayılmaz."""
+    sozluk = {"resultSets": {
+        "headers": [{"columnNames": ["Restricted Area", "Left Corner 3", "Corner 3"]}, {}],
+        "rowSet": [[1, "A", 10, 20, 0.5, 3, 9, 0.33, 3, 9, 0.33]],
+    }}
+    df = veri_topla.bolge_yanitini_duzlestir(sozluk)
+    assert df.to_dict("records") == [
+        {"TEAM_ID": 1, "BOLGE": "POTA_ALTI", "FGM": 10, "FGA": 20},
+        {"TEAM_ID": 1, "BOLGE": "SOL_KOSE3", "FGM": 3, "FGA": 9},
+    ]

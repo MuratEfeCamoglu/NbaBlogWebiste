@@ -18,6 +18,7 @@ from typing import Any
 import pandas as pd
 
 from src.ayarlar import KOK_DIZIN, ayarlari_yukle, loglama_kur, yol_al
+from src.saha import BOLGE_ADLARI, BOLGE_DEGERI, BOLGELER
 from src.verim_model import ORTALAMA_OYUNCU
 
 LOG = logging.getLogger(__name__)
@@ -45,7 +46,12 @@ YER_TUTUCULAR: tuple[str, ...] = (
     "__MIN_GP__", "__MIN_DK__", "__FTA_KATSAYI__", "__K_MIN__", "__K_MAX__",
     "__EGITIM_SON__", "__DOG_ILK__", "__DOG_SON__", "__TEST_ILK__", "__TEST_SON__",
     "__SHAP_TS_PAY__", "__SHAP_FG2_PAY__", "__KARSI_N__",
+    "__ORTA_ILK__", "__ORTA_SON__", "__UCLUK_BOLGE_ILK__", "__UCLUK_BOLGE_SON__",
+    "__POTA_ILK__", "__POTA_SON__", "__SON_DONEM__", "__ORTA_SB_SON__", "__KOSE_SB_SON__",
+    "__ORTA_IKILIK_ILK__", "__ORTA_IKILIK_SON__",
 )
+# "Pota altının payı neredeyse yerinde kaldı" cümlesi için izin verilen mutlak pay değişimi.
+POTA_SABIT_ESIK = 0.03
 # Testte Ridge ile LightGBM "kabaca berabere" sayılırken izin verilen göreli MAE farkı.
 BERABERE_ESIK = 0.05
 
@@ -169,6 +175,75 @@ def site_verisi(
     return {"lig": lig_veri, "hacim": hacim_veri, "liderler": lider_veri, "tipler": tip_veri,
             "modeller": modeller, "shap": shap, "kismi": kismi,
             "karsi": list(satirlar.values())}
+
+
+def saha_verisi(bolge_sezon: pd.DataFrame, bolge_donem: pd.DataFrame,
+                esikler: dict[str, list[float]]) -> dict[str, Any]:
+    """Şut haritası için sayfa verisini hazırlar (bolge_sezon.csv, bolge_donem.csv şeması).
+
+    Her sezon ve dönem için bölge başına [pay, isabet, şut başına sayı] üçlüsü; bölgeler
+    `BOLGELER` sırasındadır. Renk eşikleri config.yaml → saha.renk_esikleri'nden gelir.
+    """
+    def ucluler(t: pd.DataFrame) -> list[list[float]]:
+        t = t.set_index("BOLGE").loc[BOLGELER]
+        return [[round(float(r.FGA_PAYI), 4), round(float(r.FG_PCT), 4),
+                 round(float(r.SUT_BASI), 4)] for r in t.itertuples()]
+
+    yillar = sorted(int(y) for y in bolge_sezon["SEZON_YIL"].unique())
+    donemler = list(dict.fromkeys(bolge_donem["DONEM"]))
+    return {
+        "bolgeler": [{"kod": b, "ad": BOLGE_ADLARI[b], "deger": BOLGE_DEGERI[b]}
+                     for b in BOLGELER],
+        "yillar": yillar,
+        "sezonlar": [ucluler(bolge_sezon[bolge_sezon["SEZON_YIL"] == y]) for y in yillar],
+        "donemler": [{"etiket": d, "deger": ucluler(bolge_donem[bolge_donem["DONEM"] == d])}
+                     for d in donemler],
+        "esikler": {k: [float(x) for x in v] for k, v in esikler.items()},
+    }
+
+
+def saha_anlati_kontrol(saha: dict[str, Any], bulgular: dict[str, Any]) -> list[str]:
+    """Şut haritası bölümünün sabit cümlelerini verilere karşı denetler; ihlalleri döndürür.
+
+    Cümleler: orta mesafe en çok pay kaybeden bölge; üçlük bölgelerinin payı arttı; pota
+    altının payı neredeyse yerinde kaldı; son dönemde orta mesafe şut başına en az sayı
+    getiren bölge; ikiliklerin içinde orta mesafenin payı düştü.
+    """
+    ihlaller: list[str] = []
+    ilk, son = bulgular["bolge_pay_ilk"], bulgular["bolge_pay_son"]
+    fark = {b: son[b] - ilk[b] for b in BOLGELER}
+    if min(fark, key=fark.get) != "ORTA":
+        ihlaller.append("en çok pay kaybeden bölge orta mesafe değil")
+    if not (son["KOSE3"] > ilk["KOSE3"] and son["KAVIS3"] > ilk["KAVIS3"]):
+        ihlaller.append("üçlük bölgelerinin payı artmadı")
+    if abs(fark["POTA_ALTI"]) >= POTA_SABIT_ESIK:
+        ihlaller.append("pota altının payı 'neredeyse yerinde' değil")
+    sb = [u[2] for u in saha["donemler"][-1]["deger"]]
+    if BOLGELER[sb.index(min(sb))] != "ORTA":
+        ihlaller.append("son dönemde şut başına en az getiren bölge orta mesafe değil")
+    if not bulgular["orta_ikilik_son"] < bulgular["orta_ikilik_ilk"]:
+        ihlaller.append("ikiliklerin içinde orta mesafenin payı düşmedi")
+    return ihlaller
+
+
+def _saha_degerleri(saha: dict[str, Any], bulgular: dict[str, Any]) -> dict[str, str]:
+    """Şut haritası bölümünün metin yer tutucularını hesaplar."""
+    ilk, son = bulgular["bolge_pay_ilk"], bulgular["bolge_pay_son"]
+    son_donem = saha["donemler"][-1]
+    sb = dict(zip(BOLGELER, (u[2] for u in son_donem["deger"]), strict=True))
+    return {
+        "__ORTA_ILK__": _yuzde(ilk["ORTA"]),
+        "__ORTA_SON__": _yuzde(son["ORTA"]),
+        "__UCLUK_BOLGE_ILK__": _yuzde(ilk["KOSE3"] + ilk["KAVIS3"]),
+        "__UCLUK_BOLGE_SON__": _yuzde(son["KOSE3"] + son["KAVIS3"]),
+        "__POTA_ILK__": _yuzde(ilk["POTA_ALTI"]),
+        "__POTA_SON__": _yuzde(son["POTA_ALTI"]),
+        "__SON_DONEM__": str(son_donem["etiket"]),
+        "__ORTA_SB_SON__": _virgul(sb["ORTA"], 2),
+        "__KOSE_SB_SON__": _virgul(sb["KOSE3"], 2),
+        "__ORTA_IKILIK_ILK__": _yuzde(bulgular["orta_ikilik_ilk"]),
+        "__ORTA_IKILIK_SON__": _yuzde(bulgular["orta_ikilik_son"]),
+    }
 
 
 def _metrik(veri: dict[str, Any], hedef: str, kume: str, anahtar: str, ad: str) -> float:
@@ -352,10 +427,18 @@ def site_olustur() -> Path:
     karsi = json.loads((r / "karsi_olgusal.json").read_text(encoding="utf-8"))
     bulgular = json.loads((r / "bulgular.json").read_text(encoding="utf-8"))
 
+    saha = saha_verisi(pd.read_csv(r / "bolge_sezon.csv"), pd.read_csv(r / "bolge_donem.csv"),
+                       ayar["saha"]["renk_esikleri"])
+
     veri = site_verisi(lig, hacim, liderler, tipler, metrik, karsi)
     anlati_kontrol(veri, bulgular)
+    saha_ihlal = saha_anlati_kontrol(saha, bulgular)
+    if saha_ihlal:
+        raise ValueError("Sayfa metni verilerle çelişiyor: " + "; ".join(saha_ihlal))
     veri["iki_ustun"] = [int(y) for y in bulgular["iki_esit_ustun_yillar"]]
+    veri["saha"] = saha
     degerler = _degerler(veri, bulgular, lig, hacim, tipler, ayar)
+    degerler.update(_saha_degerleri(saha, bulgular))
     # "</" dizisi <script> bloğunu erken kapatmasın diye kaçışlanır (JSON'da "\/" geçerlidir).
     # allow_nan=False: NaN geçerli JSON değildir; sayfaya sessizce yazılmak yerine hata verir.
     veri_json = json.dumps(veri, ensure_ascii=False, allow_nan=False)

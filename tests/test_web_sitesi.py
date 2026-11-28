@@ -185,3 +185,46 @@ def test_site_uretildi() -> None:
     assert eslesme
     veri = json.loads(eslesme.group(1))
     assert len(veri["lig"]["yillar"]) == len(veri["lig"]["PAR3"])
+
+
+def _saha_girdileri() -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
+    """İki sezonluk sentetik bölge tabloları ve buna uyan bulgular."""
+    from src.saha import BOLGELER, bolge_donem_tablosu, bolge_sezon_tablosu
+
+    fga = {2000: [30, 15, 38, 4, 13], 2001: [29, 20, 10, 11, 30]}
+    fgm = {2000: [18, 6, 15, 2, 5], 2001: [19, 9, 4, 4, 10]}
+    ham = pd.DataFrame([
+        {"SEZON_YIL": y, "TEAM_ID": 1, "BOLGE": b, "FGM": fgm[y][i], "FGA": fga[y][i]}
+        for y in fga for i, b in enumerate(BOLGELER)
+    ])
+    sezon = bolge_sezon_tablosu(ham)
+    donem = bolge_donem_tablosu(sezon, 1)
+    pay = sezon.pivot(index="SEZON_YIL", columns="BOLGE", values="FGA_PAYI")
+    bulgular = {"bolge_pay_ilk": pay.loc[2000].to_dict(), "bolge_pay_son": pay.loc[2001].to_dict(),
+                "orta_ikilik_ilk": 0.46, "orta_ikilik_son": 0.17}
+    return sezon, donem, bulgular
+
+
+def test_saha_verisi_bicimi() -> None:
+    """Her sezon ve dönem için 5 bölge × [pay, isabet, şut başına sayı]; eşikler aktarılır."""
+    sezon, donem, _ = _saha_girdileri()
+    esik = ayarlari_yukle()["saha"]["renk_esikleri"]
+    s = web_sitesi.saha_verisi(sezon, donem, esik)
+    assert [b["kod"] for b in s["bolgeler"]] == ["POTA_ALTI", "BOYALI", "ORTA", "KOSE3", "KAVIS3"]
+    assert s["yillar"] == [2000, 2001] and len(s["sezonlar"]) == 2
+    assert [d["etiket"] for d in s["donemler"]] == ["2000", "2001"]
+    assert all(len(u) == 3 for blok in s["sezonlar"] for u in blok)
+    assert sum(u[0] for u in s["sezonlar"][0]) == pytest.approx(1.0, abs=1e-3)
+    assert s["esikler"] == esik
+    json.dumps(s, allow_nan=False)
+
+
+def test_saha_anlati_kontrol() -> None:
+    """Tutan cümlelerde ihlal yok; pota altı payı belirgin değişirse ihlal raporlanır."""
+    sezon, donem, bulgular = _saha_girdileri()
+    s = web_sitesi.saha_verisi(sezon, donem, ayarlari_yukle()["saha"]["renk_esikleri"])
+    assert web_sitesi.saha_anlati_kontrol(s, bulgular) == []
+    bozuk = dict(bulgular, bolge_pay_son=dict(bulgular["bolge_pay_son"], POTA_ALTI=0.40))
+    assert any("pota altı" in i for i in web_sitesi.saha_anlati_kontrol(s, bozuk))
+    bozuk = dict(bulgular, orta_ikilik_son=0.5)
+    assert any("ikiliklerin" in i for i in web_sitesi.saha_anlati_kontrol(s, bozuk))

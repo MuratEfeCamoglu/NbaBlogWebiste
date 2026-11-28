@@ -13,5 +13,21 @@
     2025
   ],
   "satir": 12810,
-  "oyuncu_sezon_filtreli": 9605
+  "oyuncu_sezon_filtreli": 9605,
+  "bolge_pay_ilk": {
+    "POTA_ALTI": 0.294449,
+    "BOYALI": 0.157099,
+    "ORTA": 0.379836,
+    "KOSE3": 0.042249,
+    "KAVIS3": 0.126367
+  },
+  "bolge_pay_son": {
+    "POTA_ALTI": 0.28409,
+    "BOYALI": 0.200373,
+    "ORTA": 0.100511,
+    "KOSE3": 0.107561,
+    "KAVIS3": 0.307464
+  },
+  "orta_ikilik_ilk": 0.456872,
+  "orta_ikilik_son": 0.171821
 }

@@ -15,6 +15,11 @@ verim:
   ridge_alpha: [0.1, 1, 10, 100]
   lgbm: {num_leaves: [15, 31, 63], learning_rate: [0.03, 0.1], n_estimators: 3000, early_stopping: 100}
   karsi_olgusal_artis: 0.10
+saha:                    # şut bölgesi ısı haritası (K-036); dönemler oyuncu.donem_uzunluk
+  renk_esikleri:         # 5 renk basamağı için 4 sınır; tüm dönem ve yıllarda aynı ölçek
+    FGA_PAYI: [0.08, 0.16, 0.24, 0.32]
+    FG_PCT: [0.38, 0.44, 0.50, 0.56]
+    SUT_BASI: [0.85, 0.95, 1.05, 1.15]
 site: {notebook_url: "https://github.com/MuratEfeCamoglu/Nba_PPG_Tahmin/blob/master/notebooks/ucluk_devrimi.ipynb"}
 model:
   random_state: 42

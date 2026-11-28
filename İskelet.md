@@ -28,13 +28,14 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 ├── .gitignore                 # .venv/, __pycache__/, önbellekler, .superpowers/
 ├── data/
 │   ├── raw/                   # API önbelleği: {olcum}_{yil}.csv — ASLA silinmez
-│   └── processed/             # birlesik_ham.csv (make veri)
+│   └── processed/             # birlesik_ham.csv, bolge_ham.csv (make veri)
 ├── src/
 │   ├── __init__.py
 │   ├── ayarlar.py             # config.yaml okuyucu, yollar, loglama
 │   ├── veri_topla.py          # nba_api + önbellek + takas birleştirme
 │   ├── lig.py                 # Lig geneli sezon tablosu ve şut matematiği
 │   ├── oyuncu.py              # Oyuncu öznitelikleri, hacim eşikleri, dönem liderleri
+│   ├── saha.py                # Şut bölgeleri: sezon/dönem tabloları, saha geometrisi
 │   ├── tipler.py              # KMeans oyuncu tipleri ve sezon payları
 │   ├── verim_model.py         # Bölme, baseline'lar, LightGBM, test koruması, SHAP, karşı-olgusal
 │   └── web_sitesi.py          # reports/ → site/index.html, anlati_kontrol
@@ -45,7 +46,7 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 │   └── test_*.py              # Katalog §9
 ├── reports/
 │   ├── figures/*.png          # Notebook grafikleri (README ve notebook için)
-│   ├── lig_sezon.csv, hacim.csv, donem_liderleri.csv
+│   ├── lig_sezon.csv, hacim.csv, donem_liderleri.csv, bolge_sezon.csv, bolge_donem.csv
 │   ├── tipler.json, verim_metrikler.json, karsi_olgusal.json, bulgular.json
 │   └── test_kullanildi.flag   # Test seti koruması (§7.5)
 ├── site/
@@ -72,6 +73,10 @@ girdi DataFrame'ini değiştirmez.
 | `veri_topla` | `sezon_cek(yil, olcum) -> pd.DataFrame` | Önbellek varsa oradan, yoksa API (backoff'lu) |
 | `veri_topla` | `tum_sezonlari_topla(bas, bit) -> pd.DataFrame` | Base + Advanced, takaslar GP ağırlıklı birleşik |
 | `veri_topla` | `ham_birlesik_yolu() -> Path` | `data/processed/birlesik_ham.csv` |
+| `veri_topla` | `bolge_cek(yil) -> pd.DataFrame` · `tum_bolgeleri_topla(bas, bit)` · `bolge_ham_yolu()` | Takım × bölge şut toplamları (`TEAM_ID, BOLGE, FGM, FGA`), `data/raw/Bolge_{yil}.csv` önbellekli; `data/processed/bolge_ham.csv` |
+| `saha` | `bolge_sezon_tablosu(ham) -> pd.DataFrame` | `SEZON_YIL, BOLGE, FGM, FGA, FGA_PAYI, FG_PCT, SUT_BASI` (5 bölge, köşeler birleşik, geri saha hariç) |
+| `saha` | `bolge_donem_tablosu(sezon, donem_uzunluk) -> pd.DataFrame` | Aynı sütunlar `DONEM` ile; oranlar dönem toplamlarından |
+| `saha` | `bolge_bul(x, y) -> np.ndarray` · `kose_yuksekligi()` · `SAHA` | Saha koordinatı (feet) → bölge kodu; çizim geometrisi |
 | `lig` | `lig_sezon_tablosu(df, fta_katsayi=0.44) -> pd.DataFrame` | Sezon başına bir satır (sütunlar aşağıda) |
 | `lig` | `lig_sezon_yolu() -> Path` | `reports/lig_sezon.csv` |
 | `oyuncu` | `filtrele(df, min_gp, min_dakika) -> pd.DataFrame` | GP ≥ min_gp ve MIN ≥ min_dakika |
@@ -201,12 +206,13 @@ Başlıklar bu sırayla bulunur:
 
 ### 7.1 Kapsam İçi
 Normal sezon, maç başı istatistikler, 2000-01 → 2025-26; lig geneli trendler ve şut
-matematiği; oyuncu hacmi ve dönem liderleri; KMeans oyuncu tipleri; TS% ve 2P% için açıklayıcı
+matematiği; lig geneli şut bölgesi ısı haritası (5 bölge, dönem/sezon); oyuncu hacmi ve dönem liderleri; KMeans oyuncu tipleri; TS% ve 2P% için açıklayıcı
 LightGBM (Ridge ve eğitim ortalaması kıyas), SHAP, kısmi bağımlılık, küçük karşı-olgusal;
 notebook; statik tek sayfa site.
 
 ### 7.2 Kapsam Dışı (yapılmaz, önerilmez bile — yalnızca "Sınırlar"da anılabilir)
-Gelecek sezon tahmini (PPG ya da üçlük) · şut konumu / şut haritaları · play-by-play · oyuncu
+Gelecek sezon tahmini (PPG ya da üçlük) · tek tek şut koordinatları ve oyuncu bazında şut
+haritaları (lig geneli bölge haritası kapsam içi, K-036) · play-by-play · oyuncu
 takip verisi · 2000 öncesi sezonlar · playoff · derin öğrenme · nedensel çıkarım yöntemleri
 iddiası · canlı veri · başka ligler · siteyi ajan eliyle yayınlamak.
 
@@ -281,8 +287,9 @@ testler ilgili dosya yoksa **atlanmaz, başarısız olur**.
 |---|---|
 | `test_duman.py` | Tüm `src` modülleri import ediliyor; config okunuyor; sentetik veri sözleşmeye uyuyor |
 | `test_veri_topla.py` | Sezon dizgesi, önbellek varsa API çağrılmaz, geri çekilme, takas birleştirme |
-| `test_veri.py` (veri) | Benzersiz anahtar, zorunlu sütunlar, değer aralıkları, 26 yıl, satır sayısı; lig makullük aralıkları; PAR3 2025 > 2000 |
+| `test_veri.py` (veri) | Benzersiz anahtar, zorunlu sütunlar, değer aralıkları, 26 yıl, satır sayısı; lig makullük aralıkları; PAR3 2025 > 2000; bölge toplamları oyuncu toplamına %2 yakın, bölge isabet makullüğü |
 | `test_lig.py` | Toplamlar = maç başı × GP, hücum ve oran formülleri, girdi değişmez, sıralı sezonlar |
+| `test_saha.py` | Takımlar toplanır, köşeler birleşir, geri saha alınmaz, paylar 1'e toplanır, FGA 0 → NaN, dönemler toplamlardan, saha geometrisi |
 | `test_oyuncu.py` | PAR3/FTR/FG2_PCT, payda 0 → NaN, filtre eşikleri, hacim eşikleri, GP ağırlıklı dönem liderleri |
 | `test_tipler.py` | Determinizm, k aralığı, belirgin kümeler bulunur, paylar toplamı 1, NaN satırlar atılır, adlandırma kuralları |
 | `test_verim_model.py` | Bölme ayrık, hedef NaN atılır, Ridge NaN'la çalışır, LightGBM sentetik ilişkiyi öğrenir, bayrak farklı ayarı reddeder, karşı-olgusal kırpılır, kısmi bağımlılık, yasak öznitelik, alarm |

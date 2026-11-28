@@ -1,8 +1,9 @@
 """nba_api üzerinden sezon bazlı oyuncu istatistiklerini toplar, önbelleğe alır ve birleştirir.
 
-Kaynak: `LeagueDashPlayerStats` (Normal Sezon, PerGame), `Base` ve `Advanced` ölçümleri.
-Önbellek: `data/raw/{olcum}_{yil}.csv`. Önbellekte dosya varsa API'ye gidilmez;
-önbellek hiçbir koşulda silinmez (İskelet.md §7.3).
+Kaynak: `LeagueDashPlayerStats` (Normal Sezon, PerGame), `Base` ve `Advanced` ölçümleri;
+şut bölgeleri için `LeagueDashTeamShotLocations` (By Zone, Totals; K-036).
+Önbellek: `data/raw/{olcum}_{yil}.csv` ve `data/raw/Bolge_{yil}.csv`. Önbellekte dosya
+varsa API'ye gidilmez; önbellek hiçbir koşulda silinmez (İskelet.md §7.3).
 """
 
 from __future__ import annotations
@@ -62,34 +63,126 @@ def _api_istegi(yil: int, olcum: str, timeout: float) -> pd.DataFrame:
     return df
 
 
-def sezon_cek(yil: int, olcum: str) -> pd.DataFrame:
-    """Bir sezonun ölçüm tablosunu döndürür: önbellek varsa oradan, yoksa API'den (backoff'lu).
+def _onbellekli_cek(yol: Path, istek, etiket: str) -> pd.DataFrame:
+    """Önbellek varsa okur; yoksa `istek(timeout)` ile üstel geri çekilmeli çeker ve yazar.
 
-    API'den başarıyla gelen veri önbelleğe yazılır. `max_deneme` deneme sonunda hâlâ
-    başarısızsa son hata yeniden fırlatılır.
+    `max_deneme` deneme sonunda hâlâ başarısızsa son hata yeniden fırlatılır.
     """
-    yol = onbellek_yolu(yil, olcum)
     if yol.exists():
         return pd.read_csv(yol)
     ayar = ayarlari_yukle()["veri"]
     son_hata: Exception | None = None
     for deneme in range(1, int(ayar["max_deneme"]) + 1):
         try:
-            df = _api_istegi(yil, olcum, float(ayar["timeout_sn"]))
+            df = istek(float(ayar["timeout_sn"]))
             df.to_csv(yol, index=False)
-            LOG.info("%s %s: %d satır API'den çekildi", sezon_dizgesi(yil), olcum, len(df))
+            LOG.info("%s: %d satır API'den çekildi", etiket, len(df))
             time.sleep(float(ayar["bekleme_sn"]))
             return df
         except Exception as hata:  # noqa: BLE001 — her hata loglanır ve yeniden denenir
             son_hata = hata
             bekleme = 2**deneme
             LOG.warning(
-                "%s %s deneme %d başarısız (%s: %s); %d sn bekleniyor",
-                sezon_dizgesi(yil), olcum, deneme, type(hata).__name__, hata, bekleme,
+                "%s deneme %d başarısız (%s: %s); %d sn bekleniyor",
+                etiket, deneme, type(hata).__name__, hata, bekleme,
             )
             time.sleep(bekleme)
     assert son_hata is not None
     raise son_hata
+
+
+def sezon_cek(yil: int, olcum: str) -> pd.DataFrame:
+    """Bir sezonun ölçüm tablosunu döndürür: önbellek varsa oradan, yoksa API'den (backoff'lu).
+
+    API'den başarıyla gelen veri önbelleğe yazılır. `max_deneme` deneme sonunda hâlâ
+    başarısızsa son hata yeniden fırlatılır.
+    """
+    return _onbellekli_cek(
+        onbellek_yolu(yil, olcum),
+        lambda timeout: _api_istegi(yil, olcum, timeout),
+        f"{sezon_dizgesi(yil)} {olcum}",
+    )
+
+
+# --- Şut bölgeleri (K-036) -------------------------------------------------------------
+
+# API bölge adı → proje kodu. "Corner 3" sol + sağ köşenin toplamıdır; çift sayımı önlemek
+# için alınmaz. "Backcourt" (yarı saha gerisi) bölge haritasına girmez ama saklanır.
+BOLGE_ESLEME: dict[str, str] = {
+    "Restricted Area": "POTA_ALTI",
+    "In The Paint (Non-RA)": "BOYALI",
+    "Mid-Range": "ORTA",
+    "Left Corner 3": "SOL_KOSE3",
+    "Right Corner 3": "SAG_KOSE3",
+    "Above the Break 3": "KAVIS3",
+    "Backcourt": "GERI_SAHA",
+}
+
+
+def bolge_onbellek_yolu(yil: int) -> Path:
+    """Bir sezonun takım şut bölgesi önbellek dosya yolunu döndürür."""
+    return yol_al("ham") / f"Bolge_{yil}.csv"
+
+
+def bolge_yanitini_duzlestir(sozluk: dict) -> pd.DataFrame:
+    """`LeagueDashTeamShotLocations` ham yanıtını uzun tabloya çevirir.
+
+    Çıktı sütunları: TEAM_ID, BOLGE, FGM, FGA (her takım × bölge bir satır).
+    """
+    sonuc = sozluk["resultSets"]
+    kategoriler = sonuc["headers"][0]["columnNames"]
+    satirlar = []
+    for satir in sonuc["rowSet"]:
+        takim = satir[0]
+        for i, ad in enumerate(kategoriler):
+            if ad not in BOLGE_ESLEME:
+                continue
+            fgm, fga = satir[2 + 3 * i], satir[3 + 3 * i]
+            satirlar.append(
+                {"TEAM_ID": takim, "BOLGE": BOLGE_ESLEME[ad], "FGM": fgm or 0, "FGA": fga or 0}
+            )
+    df = pd.DataFrame(satirlar)
+    if df.empty:
+        raise ValueError("Şut bölgesi yanıtı boş")
+    return df
+
+
+def _bolge_istegi(yil: int, timeout: float) -> pd.DataFrame:
+    """Tek sezonun takım şut bölgesi toplamlarını API'den çeker."""
+    from nba_api.stats.endpoints import leaguedashteamshotlocations
+
+    yanit = leaguedashteamshotlocations.LeagueDashTeamShotLocations(
+        season=sezon_dizgesi(yil),
+        season_type_all_star="Regular Season",
+        distance_range="By Zone",
+        per_mode_detailed="Totals",
+        timeout=timeout,
+    )
+    return bolge_yanitini_duzlestir(yanit.get_dict())
+
+
+def bolge_cek(yil: int) -> pd.DataFrame:
+    """Bir sezonun takım × bölge şut tablosunu döndürür (önbellek öncelikli)."""
+    return _onbellekli_cek(
+        bolge_onbellek_yolu(yil),
+        lambda timeout: _bolge_istegi(yil, timeout),
+        f"{sezon_dizgesi(yil)} Bolge",
+    )
+
+
+def tum_bolgeleri_topla(bas: int, bit: int) -> pd.DataFrame:
+    """`bas`..`bit` sezonlarının takım × bölge tablolarını SEZON_YIL ile birleştirir."""
+    parcalar = []
+    for yil in range(bas, bit + 1):
+        df = bolge_cek(yil).copy()
+        df.insert(0, "SEZON_YIL", yil)
+        parcalar.append(df)
+    return pd.concat(parcalar, ignore_index=True)
+
+
+def bolge_ham_yolu() -> Path:
+    """Birleşik şut bölgesi tablosunun ara dosya yolunu döndürür."""
+    return yol_al("islenmis") / "bolge_ham.csv"
 
 
 def takaslari_birlestir(df: pd.DataFrame) -> pd.DataFrame:
@@ -187,6 +280,9 @@ def main(argumanlar: list[str] | None = None) -> None:
     if secenek.bas == ayar["baslangic_yil"] and secenek.bit == ayar["bitis_yil"]:
         df.to_csv(ham_birlesik_yolu(), index=False)
         LOG.info("Yazıldı: %s", ham_birlesik_yolu())
+        bolge = tum_bolgeleri_topla(secenek.bas, secenek.bit)
+        bolge.to_csv(bolge_ham_yolu(), index=False)
+        LOG.info("Yazıldı: %s (%d satır)", bolge_ham_yolu(), len(bolge))
 
 
 if __name__ == "__main__":

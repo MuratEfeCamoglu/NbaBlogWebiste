@@ -30,3 +30,6 @@ Yapılan: src/web_sitesi.py + site/sablon.html → site/index.html (9 bölüm, J
 
 ## 2026-11-28 — Üçlük devrimi, Görev 8 (belgeler ve son doğrulama)
 Yapılan: CLAUDE.md, İskelet.md, .claude/agents/Agent.md, README.md yeni projeye göre baştan yazıldı; KARARLAR.md K-026…K-034; logs/DURUM.md ve FINAL_RAPOR.md yenilendi; Makefile ve src/__init__.py başlık satırları güncellendi · Kapılar: temiz durumdan (reports/, site/index.html, data/processed/ silinmiş; data/raw dokunulmadı) ./make hepsi exit 0 (56 sn) · reports/ ve site/index.html bayt düzeyinde aynı, notebook'ta yalnızca zaman damgaları · ./make test-tam 71 passed · ./make test 52 · ./make test-veri 17 · ./make lint ✅ · yerel yol taraması temiz · PROJE TAMAMLANDI.
+
+## 2026-11-28 — Ek: şut haritası (K-036)
+Yapılan: `LeagueDashTeamShotLocations` ile 26 sezonun takım × bölge şut toplamları önbelleğe alındı; `src/saha.py` (sezon/dönem bölge tabloları, saha geometrisi); notebook bölüm 3.1 (dönem small multiples, şut başına sayı haritası, bölge payları); site 03 · Saha bölümü (ölçü, dönem, tek sezon seçimi; `saha_anlati_kontrol`). · Kapılar: `make veri`, `make notebook`, `make site` exit 0; `make test-tam` 85 passed; `make lint` temiz; tarayıcıda masaüstü ve 375 px kontrol, konsol hatası yok; yerel yol taraması temiz. Model sonuçları ve test bayrağı değişmedi. · Sonraki: kullanıcı push + Vercel.

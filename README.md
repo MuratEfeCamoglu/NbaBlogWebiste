@@ -31,6 +31,20 @@ değildir**. Aşağıdaki her sayı `reports/` altındaki bir dosyadan gelir.
 
 ![Şutların üçlük payı](reports/figures/lig_par3.png)
 
+**Saha** — kaynak: `reports/bulgular.json`, `reports/bolge_sezon.csv`, `reports/bolge_donem.csv`
+
+- Orta mesafenin şut payı 2000-01'de **%38,0**, 2025-26'da **%10,1**. Üçlük bölgelerinin (köşe +
+  kavis) payı **%16,9** → **%41,5**. Pota altının payı neredeyse yerinde kaldı: **%29,4** → **%28,4**.
+  Üçlüğe giden pay potaya yakın şutlardan değil, orta mesafeden eksildi.
+- İkiliklerin içinde orta mesafenin payı **%45,7** → **%17,2**. Bu bileşim değişikliği 2P%
+  artışıyla uyumlu, ama artışın ne kadarının bileşimden geldiğini bu veri ayırmaz.
+- 2025-26'da şut başına sayı: pota altı **1,34**, köşe üçlük **1,16**, kavis üçlük **1,05**,
+  boyalı alan **0,89**, orta mesafe **0,83** (en az getiren bölge).
+- Veri takım × bölge toplamlarıdır (`LeagueDashTeamShotLocations`): bölge içi dağılım ve oyuncu
+  bazında bölge yok.
+
+![Dönemlere göre şut bölgeleri](reports/figures/saha_pay.png)
+
 **Oyuncular** — kaynak: `reports/hacim.csv`, `reports/donem_liderleri.csv`, `reports/tipler.json`
 
 - Maç başı en az 5 üçlük deneyen oyuncu sayısı 2000-01'de **10**, 2025-26'da **101** (GP ≥ 20,
@@ -133,8 +147,9 @@ Windows'ta Git Bash'te `./make <hedef>` veya `make.bat <hedef>` kullanın; GNU m
   nedensellik) ve rol seçimi model ilişkilerinin içindedir.
 - **TS% üçlüğü mekanik olarak ödüllendirir.** 3PAr–TS% ilişkisinin bir kısmı tanım gereğidir;
   2P% hedefi bunu dengelemek için var.
-- **Şut konumu yok.** Veride yalnızca 2'lik / 3'lük ayrımı var; köşe üçlüğü, pota altı ve orta
-  mesafe ayrılamaz, 2P% artışının nedeni ayrıştırılamaz.
+- **Şut bölgeleri kaba ve lig genelidir.** Beş bölge takım toplamlarından gelir; tek tek şut
+  koordinatı, bölge içi dağılım ve oyuncu bazında bölge yok. Oyuncu analizleri ve model yalnızca
+  2'lik / 3'lük ayrımını görür; 2P% artışının nedeni ayrıştırılamaz.
 - **2000 öncesi yok.** Üçlük çizgisi 1979-80'de geldi; bu veri 2000-01'de başlar.
 - **Lig toplamı bir yaklaşımdır.** Oyuncu satırlarından toplanır; hücum formülü yaklaşıktır,
   tempo gösterilmez.
@@ -148,6 +163,7 @@ src/                  # test edilen hesaplama modülleri
   veri_topla.py       #   nba_api + önbellek + takas birleştirme
   lig.py              #   lig sezon tablosu, hücum, şut matematiği
   oyuncu.py           #   oyuncu oranları, hacim eşikleri, dönem liderleri
+  saha.py             #   şut bölgeleri: sezon/dönem tabloları, saha geometrisi
   tipler.py           #   KMeans oyuncu tipleri
   verim_model.py      #   bölme, baseline'lar, LightGBM, test koruması, SHAP, karşı-olgusal
   web_sitesi.py       #   reports/ → site/index.html
