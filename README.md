@@ -1,190 +1,158 @@
-# NBA Oyuncu Sayı Tahmini (2026-27)
+# NBA Üçlük Devrimi (2000-01 → 2025-26)
 
-Bir NBA oyuncusunun bu sezon ve önceki sezonlardaki istatistiklerinden **bir sonraki sezondaki
-maç başı sayı ortalamasını** tahmin eden, sızıntısız ve uçtan uca tekrar üretilebilir bir
-regresyon pipeline'ı. Tüm sayılar `reports/` altındaki dosyalardan gelir.
+2000-01 sezonunda NBA'de atılan şutların yaklaşık altıda biri üçlüktü; 2025-26'da bu oran
+beşte ikiyi geçti. Bu proje, 26 sezonluk oyuncu istatistiklerinden bu değişimin oyunun
+matematiğini, ligin yapısını ve oyuncu verimini nasıl değiştirdiğini anlatıyor: önce şut başına
+beklenen sayı ve lig geneli trendler, sonra üçlüğün kimin işi haline geldiği ve oyuncu tipleri
+(KMeans), son olarak da şut profilinin oyuncu verimiyle ilişkisini açıklayan bir LightGBM modeli
+(SHAP, kısmi bağımlılık, küçük bir karşı-olgusal bölüm). Analiz bir Jupyter notebook'ta adım adım
+yürür, bulgular statik bir web sitesinde sunulur. Model sonuçları **ilişkiseldir, nedensel
+değildir**. Aşağıdaki her sayı `reports/` altındaki bir dosyadan gelir.
 
-**Kısa özet:** Doğrulamada seçilen Ridge modeli, **test** kümesinde (2023-24 ve 2024-25 →
-hedefler 2024-25 ve 2025-26) MAE **2.402** ile naif baseline'ı (2.568) ve Marcel baseline'ını
-(2.565) yendi. 2025-26 verisiyle 406 oyuncu için 2026-27 tahmini ve %80 tahmin aralığı üretildi.
+> Not: Depo adı (`Nba_PPG_Tahmin`) projenin önceki hâlinden, yani gelecek sezon sayı ortalaması
+> tahmininden kalmıştır. O amaç tamamen kaldırıldı (bkz. `KARARLAR.md` K-026); eski hâl git
+> geçmişinde duruyor.
 
-## Problem
+## Ana bulgular
 
-Gözlem birimi bir **oyuncu-sezon** satırıdır (`PLAYER_ID`, `SEZON_YIL`). Hedef `HEDEF_PTS`,
-aynı oyuncunun **bir sonraki ardışık sezondaki** maç başı sayısıdır (oyuncu ertesi sezon
-oynamadıysa ya da sezon atladıysa hedef yoktur). Altın kural: t+1 sezonuna ait hiçbir bilgi
-öznitelik olamaz. Amaç, 2025-26 sezonu verisiyle **2026-27** sezonu için tahmin ve %80
-tahmin aralığı üretmektir.
+**Lig geneli** — kaynak: `reports/bulgular.json`, `reports/lig_sezon.csv`
 
-## Veri ve Filtreler
+- Şutların üçlük payı (3PAr) 2000-01'de **%17,0** iken 2025-26'da **%41,5**. 100 hücumda üçlük
+  denemesi **14,6**'dan **36,3**'e çıktı.
+- Lig üçlük isabeti tüm dönem boyunca **%34,7-%36,7** bandında kaldı. Devrim üçlüğün daha
+  isabetli hale gelmesinden değil, zaten daha verimli olan şutun çok daha sık seçilmesinden geldi.
+- **2000-01'de bile** üçlük şut başına ikilikten fazla getiriyordu (**1,064** sayıya karşı
+  **0,922**).
+- Üçlük payı arttıkça ikiliklerin isabeti de yükseldi (2P% **%46,1** → **%55,0**). **2021-22,
+  2022-23, 2024-25 ve 2025-26**'da ikilik, şut başına getiride üçlüğü yakaladı ya da geçti
+  (2025-26: ikilik **1,101**, üçlük **1,079**).
+- Aynı dönemde lig TS% **0,518** → **0,582**, 100 hücumda sayı **100,9** → **113,6**. İki eğri
+  birlikte hareket ediyor; bu tek başına nedensellik göstermez.
 
-- **Kaynak:** yalnızca [`nba_api`](https://github.com/swar/nba_api) — `LeagueDashPlayerStats`,
-  Normal Sezon, `PerGame`, `Base` + `Advanced` ölçümleri. Her sezon/ölçüm `data/raw/` altına
-  önbelleğe alınır (52 dosya); önbellek varsa API'ye gidilmez.
-- **Kapsam:** 2000-01 → 2025-26 (26 sezon), `data/processed/oyuncu_sezon.csv`: **12.810**
-  oyuncu-sezon satırı (yıl başına 428-605).
-- **Filtreler:** t sezonunda **GP ≥ 20** ve **MIN ≥ 10**; eğitim/doğrulama/test satırlarında
-  ayrıca hedef dolu ve t+1 sezonunda **GP ≥ 20**.
-- **Seçim etkisi:** Değerlendirme yalnızca ertesi sezon en az 20 maç oynayanlarla yapıldığından
-  model aslında *"oyuncu anlamlı süre alırsa kaç sayı atar?"* sorusunu cevaplar. Ciddi
-  sakatlık ya da ligden çıkış tahmin edilmez.
+![Şutların üçlük payı](reports/figures/lig_par3.png)
 
-## EDA Bulguları
+**Oyuncular** — kaynak: `reports/hacim.csv`, `reports/donem_liderleri.csv`, `reports/tipler.json`
 
-![Yaş eğrisi](reports/figures/yas_egrisi.png)
+- Maç başı en az 5 üçlük deneyen oyuncu sayısı 2000-01'de **10**, 2025-26'da **101** (GP ≥ 20,
+  MIN ≥ 10). Artış birkaç uzmana değil, rotasyonun geneline yayıldı.
+- Dönem liderleri: 2000-2004'te Ray Allen (maç başı **6,8** deneme); 2015-2019 ve 2020-2024'te
+  Stephen Curry (**10,7** ve **11,8**).
+- KMeans (k = **4**, 4-8 aralığında silüetle seçildi; skor **0,234**) dört tip buldu.
+  "3-and-D / spot-up" tipinin payı **%20,1** → **%51,7**; "Rol oyuncusu" **%35,0** → **%12,6**,
+  "Klasik uzun" **%15,3** → **%8,6**; "Top taşıyan yaratıcı" görece sabit (**%29,6** → **%27,1**).
+  Ayrı bir "üçlük atan uzun" kümesi **çıkmadı**; silüet skorları düşük, kümeler betimseldir.
 
-- **Yaş eğrisi (delta yöntemi):** ardışık iki sezonda da filtreyi geçen 7.398 çiftte ortalama
-  sayı değişimi 26 yaşına kadar pozitif, sonra negatif; **tepe yaş 27**.
-- **Sezondan sezona korelasyonlar:** PTS **0.865**, MIN **0.758**, 36 dakika başına sayı
-  (PTS_36) **0.857**. Skor üretme hızı dakikadan daha istikrarlı; dakika (rol) daha oynak.
-- **Ortalamaya dönüş:** önceki yıl değişimi ile sonraki değişim arasında eğim **−0.086**
-  (büyük sıçramaları kısmi gerileme izler) → tek sezon yerine çok sezonlu ağırlıklı ortalama.
-- **Hayatta kalma yanlılığı:** ertesi sezon veride olmayan oyuncu oranı ≤23 yaşta %5.0'ten 34+
-  yaşta %26.0'ya çıkıyor ve çıkanların sayı ortalaması kalanlardan düşük. Delta yöntemi yalnızca
-  ligde kalanları gördüğü için yaşlanma düşüşü olduğundan **hafif** görünür.
+![Oyuncu tiplerinin payı](reports/figures/tip_paylari.png)
 
-Ayrıntılar: [`reports/eda_bulgular.md`](reports/eda_bulgular.md).
+**Verim modeli** — kaynak: `reports/verim_metrikler.json`, `reports/karsi_olgusal.json`
+
+İki hedef: **TS%** (genel şut verimi; formül gereği üçlüğü ödüllendirir) ve **2P%** (üçlükle
+mekanik bağı olmayan kontrol hedefi).
+
+| Hedef | Küme | Eğitim ortalaması MAE | Ridge MAE | LightGBM MAE | Ridge RMSE / R² | LightGBM RMSE / R² |
+|---|---|---|---|---|---|---|
+| TS% | Doğrulama (2020-22) | 0,0536 | 0,0388 | **0,0353** | 0,0512 / 0,173 | **0,0453 / 0,352** |
+| TS% | Test (2023-25) | 0,0556 | **0,0377** | 0,0379 | 0,0499 / 0,128 | **0,0479 / 0,195** |
+| 2P% | Doğrulama (2020-22) | 0,0731 | 0,0525 | **0,0476** | 0,0703 / 0,172 | **0,0637 / 0,321** |
+| 2P% | Test (2023-25) | 0,0780 | **0,0519** | 0,0530 | 0,0703 / 0,126 | **0,0699 / 0,134** |
+
+- LightGBM doğrulamada her iki kıyas modelini de yeniyor. Testte Ridge ile başa baş: MAE'de
+  Ridge biraz önde, RMSE ve R²'de LightGBM önde. Testte LightGBM'in Ridge'i yendiği söylenemez.
+- Tek başına en büyük SHAP payı **sezon yılı**nda (ortalama |SHAP| içinde TS% için **%28**,
+  2P% için **%36**): ligin tamamının verimi yıllar içinde arttı. Ağaç modelleri eğitim yıllarının
+  dışına ekstrapolasyon yapamadığı için test R² düşük kalıyor.
+- Kısmi bağımlılıkta 3PAr arttıkça tahmini TS% yükseliyor (3PAr 0 → 0,8: **0,539** → **0,576**),
+  tahmini 2P% hafifçe düşüyor (**0,504** → **0,478**). Modele göre yüksek üçlük payıyla gelen
+  verim, daha iyi ikiliklerden değil üçlüğün aritmetiğinden geliyor.
+- Karşı-olgusal (3PAr + 0,10, 2025-26): tahmini TS% değişimi oyuncuya göre **−0,0052** ile
+  **+0,0071** arasında (ortalama oyuncu **+0,0045**); tahmini 2P% değişimi tüm seçilmiş oyuncularda
+  negatif (ortalama oyuncu **−0,0067**). Bu, "daha çok üçlük atsaydı verimi böyle olurdu" demek
+  değildir; modelin ilişkisel tahminidir.
+
+![TS% ve 2P% için 3PAr kısmi bağımlılığı](reports/figures/kismi_par3.png)
 
 ## Yöntem
 
-- **Öznitelikler (26, yalnızca t ve öncesi):** ham t istatistikleri (AGE, GP, MIN, PTS, FGA,
-  FTA, AST, REB, TOV, USG_PCT, TS_PCT); hız (PTS_36, FGA_36, FTA_36, FG3A_ORAN); geçmiş
-  (PTS_L1, PTS_L2, MIN_L1, PTS_36_L1, GP_L1 — **ardışık sezon kontrollü**, sezon boşluğunda NaN);
-  5-4-3 ağırlıklı sayı ortalaması; trendler; AGE_KARE, GECMIS_SEZON; TAKIM_DEGISTI (t−1 → t,
-  `TEAM_ID` ile; taşınmalar değişim sayılmaz).
-- **Sızıntı testi:** t sezonunun öznitelikleri, t sonrası tüm veri silindiğinde aynı kalmalı
-  (`tests/test_sizinti.py`); sızdıran bir sütunun bu testi kırdığı ayrıca doğrulandı.
-- **Zamansal bölme (rastgele bölme yok):**
+- **Veri:** NBA'in resmi istatistik servisi, [`nba_api`](https://github.com/swar/nba_api)
+  `LeagueDashPlayerStats` (normal sezon, maç başı, `Base` + `Advanced`). Her sezon `data/raw/`
+  altına önbelleğe alınır; önbellek varsa API'ye gidilmez. Aynı sezonda takas edilen oyuncular GP
+  ağırlıklı tek satırda birleştirilir: `data/processed/birlesik_ham.csv`, **12.810** oyuncu-sezon.
+- **Lig toplamları:** Σ(maç başı değer × GP), filtresiz. Takım maç sayısı veride olmadığı için
+  payda hücumdur: `HUCUM = FGA − OREB + TOV + 0,44 × FTA`. Şut başına beklenen sayı: `2P% × 2` ve
+  `3P% × 3` (%33,3'lük üçlük = %50'lik ikilik).
+- **Oyuncu analizleri:** GP ≥ 20 ve MIN ≥ 10 (**9.605** oyuncu-sezon). Hacim eşikleri (3 / 5 / 8
+  deneme), 5 yıllık dönem liderleri.
+- **Oyuncu tipleri:** 3PAr, FTr, AST%, REB%, 36 dakikada blok, USG% standartlaştırılır; tüm
+  sezonlar birlikte KMeans; k silüetle; adlar profillerden kural tabanlı ve deterministik.
+- **Verim modeli:** öznitelikler 3PAr, FTr, USG%, AST%, REB%, yaş, dakika, sezon yılı. Yıl bazlı
+  bölme: eğitim ≤ 2019-20, doğrulama 2020-21 … 2022-23, test 2023-24 … 2025-26 (rastgele bölme
+  aynı sezonu iki tarafa dağıtırdı). Hiperparametreler ve erken durdurma yalnızca doğrulamayla;
+  test bir kez, seçilen LightGBM ayarlarıyla kullanıldı ve `reports/test_kullanildi.flag` ile
+  korunur. Yorumlama (SHAP, kısmi bağımlılık, karşı-olgusal) için LightGBM aynı ayarlarla
+  2000-2025'in tamamında yeniden eğitildi. `OFF_RATING` hedef değil: oyuncunun değil, o sahadayken
+  takımının verimidir.
+- **Tekrar üretilebilirlik:** her yerde `random_state = 42`; temiz durumdan `make hepsi` tüm
+  `reports/` dosyalarını ve siteyi bayt düzeyinde aynı üretir.
 
-  | Küme | t sezonları | Hedef sezonları | Satır |
-  |---|---|---|---|
-  | Eğitim | 2000-01 … 2019-20 | … 2020-21 | 6066 |
-  | Doğrulama | 2020-21 … 2022-23 | 2021-22 … 2023-24 | 1009 |
-  | Test | 2023-24, 2024-25 | 2024-25, 2025-26 | 665 |
-  | Tahmin | 2025-26 | 2026-27 | 406 |
+## Notebook
 
-  Rastgele bölme, aynı oyuncunun komşu sezonlarını eğitim ve teste dağıtır ve "geleceği
-  bilerek" ölçüm yapar; gerçek kullanımda geçmişten geleceği tahmin ettiğimiz için değerlendirme
-  de zamana göre yapılmalıdır.
-- **Modeller:** naif (PTS_t), Marcel (5-4-3 ağırlıklı ort. + yalnız eğitimden hesaplanan yaş
-  eğrisi), Ridge ve RandomForest (medyan doldurma + eksiklik göstergesi, sklearn Pipeline),
-  LightGBM (NaN doğal, doğrulamada erken durdurma). Izgara araması yalnızca eğitim +
-  doğrulama ile; seçim doğrulama MAE'siyle, fark < 0,02 ise daha basit model.
-- **Test seti koruması:** test kümesi seçimden sonra **bir kez** kullanıldı;
-  `reports/test_kullanildi.flag` farklı bir modelle test değerlendirmesini reddeder.
-- **Aralık:** LightGBM quantile (α = 0,1 ve 0,9) → %80 tahmin aralığı.
+Analizin tamamı, çıktılarıyla birlikte: [`notebooks/ucluk_devrimi.ipynb`](notebooks/ucluk_devrimi.ipynb)
 
-## Sonuçlar
+Sekiz bölüm: giriş ve veri · oyunun matematiği · lig geneli değişim · oyuncular · oyuncu tipleri ·
+verim modeli · karşı-olgusal · sonuç ve sınırlar. Kod hücreleri yalnızca `src/` altındaki test
+edilmiş fonksiyonları çağırır ve grafik çizer; `make notebook` notebook'u baştan, yerinde çalıştırır.
 
-| Model | Doğrulama MAE | Test MAE | Test R² |
-|---|---|---|---|
-| Naif (PTS_t) | 2.381 | 2.568 | 0.755 |
-| Marcel (5-4-3 + yaş) | 2.471 | 2.565 | 0.752 |
-| **Ridge (α = 0,1) — seçilen** | **2.244** | **2.402** | **0.783** |
-| RandomForest | 2.270 | — | — |
-| LightGBM | 2.233 | — | — |
+## Web sitesi
 
-- LightGBM doğrulamada en düşük MAE'yi verdi ama Ridge'den farkı 0,011 (< 0,02) olduğundan
-  daha basit ve yorumlanabilir Ridge seçildi. Test sütunları yalnızca seçilen model ve iki
-  baseline için doldurulur.
-- Ridge testte naiften **0.166**, Marcel'den **0.163** sayı daha düşük MAE verdi.
-- Marcel doğrulamada naiften kötü çıktı: 5-4-3 ortalaması yükselen oyuncuların son sezonunu
-  geride bırakıyor; bu spesifikasyonda lig ortalamasına çekme bileşeni yok.
-- **Aralık kalibrasyonu:** yalnız eğitimde eğitilen quantile modelleri doğrulamada gerçek
-  değerlerin **%78.7**'sini kapsadı (hedef %80; ortalama genişlik 7.1 sayı).
+`site/index.html`, `reports/` çıktılarından `make site` ile üretilen tek sayfalık statik sitedir;
+Vercel `site/` klasörünü olduğu gibi sunar (`vercel.json`, derleme adımı yok). Grafikler
+tarayıcıda JSON'dan SVG olarak çizilir ve koyu temayı destekler.
 
-Ayrıntılar: [`reports/model_karsilastirma.md`](reports/model_karsilastirma.md),
-[`reports/metrikler.json`](reports/metrikler.json).
+- Yayın adresi: _(dağıtımdan sonra buraya eklenecek)_
+- Sayfadaki her sayı bir dosyadan gelir. Metindeki sabit iddialar ("LightGBM doğrulamada Ridge'i
+  yener", "2000-01'de bile" gibi) `anlati_kontrol` tarafından verilere karşı denetlenir; biri
+  tutmazsa `make site` başarısız olur.
 
-## Hata Analizi
-
-![Yaş kısmi bağımlılığı](reports/figures/yas_kismi_bagimlilik.png)
-
-- Modelin yaş kısmi etkisi EDA eğrisiyle aynı yönde: ≤23 yaşta pozitif (19 yaşta +2.71),
-  31+ yaşta negatif (31 yaşta −1.27). En etkili öznitelikler (SHAP): PTS, AGE,
-  PTS_AGIRLIKLI, AGE_KARE, FGA.
-- Doğrulamada ortalama tahmin 11.74, gerçek 11.25 (+0.49 hafif fazla tahmin); yanlılık en çok
-  çaylaklarda ve t sezonunda az maç oynayanlarda.
-- Hata en çok genç oyuncularda (≤23 yaş MAE 2.607), en az 34+ yaşta (1.417).
-- Kısa sezonlar (2011-12, 2019-20, 2020-21) için 2005-2022 ileriye dönük geriye testte MAE
-  normal sezonlara yakın (2.02-2.41 vs 2.22).
-- **En büyük hatalar** modelin t anında göremediği rol değişikliklerinden geliyor: Lauri
-  Markkanen 2022-23 (CLE → UTA, 14.8 → 25.6), Cam Thomas 2023-24 (dakika 16.6 → 31.4),
-  Christian Wood 2023-24 (dakika düşüşü, 16.6 → 6.9).
-
-Ayrıntılar: [`reports/hata_analizi.md`](reports/hata_analizi.md).
-
-## 2026-27 Tahminleri
-
-Model eğitim + doğrulama + test verisinin tamamıyla (7.740 satır) yeniden eğitildi. İlk 20
-oyuncu (tam liste: [`reports/tahmin_2026_27.csv`](reports/tahmin_2026_27.csv); PDF sunumu:
-[`reports/tahmin_2026_27.pdf`](reports/tahmin_2026_27.pdf)):
-
-| # | Oyuncu | Takım | Yaş (25-26) | PTS 2025-26 | Tahmin 2026-27 | %80 aralık |
-|---|---|---|---|---|---|---|
-| 1 | Luka Dončić | LAL | 27 | 33.5 | 33.2 | 23.9 – 33.3 |
-| 2 | Shai Gilgeous-Alexander | OKC | 27 | 31.1 | 31.8 | 23.8 – 32.9 |
-| 3 | Anthony Edwards | MIN | 24 | 28.8 | 28.4 | 23.7 – 30.1 |
-| 4 | Nikola Jokić | DEN | 31 | 27.7 | 28.3 | 23.9 – 30.4 |
-| 5 | Tyrese Maxey | PHI | 25 | 28.3 | 27.9 | 23.0 – 29.2 |
-| 6 | Giannis Antetokounmpo | MIL | 31 | 27.6 | 27.1 | 23.1 – 31.9 |
-| 7 | Donovan Mitchell | CLE | 29 | 27.9 | 26.3 | 22.6 – 29.1 |
-| 8 | Victor Wembanyama | SAS | 22 | 25.0 | 26.2 | 20.4 – 28.3 |
-| 9 | Jaylen Brown | BOS | 29 | 28.7 | 25.8 | 21.8 – 28.2 |
-| 10 | Jalen Brunson | NYK | 29 | 26.0 | 25.2 | 22.1 – 29.6 |
-| 11 | Joel Embiid | PHI | 32 | 26.9 | 25.0 | 22.8 – 28.7 |
-| 12 | Kawhi Leonard | LAC | 35 | 27.9 | 24.7 | 21.4 – 26.8 |
-| 13 | Cade Cunningham | DET | 24 | 23.9 | 24.6 | 20.9 – 27.8 |
-| 14 | Devin Booker | PHX | 29 | 26.1 | 24.4 | 21.5 – 29.4 |
-| 15 | Jamal Murray | DEN | 29 | 25.4 | 24.1 | 20.2 – 27.0 |
-| 16 | Paolo Banchero | ORL | 23 | 22.2 | 23.4 | 18.5 – 26.1 |
-| 17 | Lauri Markkanen | UTA | 29 | 26.7 | 23.4 | 20.6 – 27.1 |
-| 18 | Kevin Durant | HOU | 37 | 26.0 | 23.1 | 22.2 – 26.4 |
-| 19 | Stephen Curry | GSW | 38 | 26.6 | 23.1 | 22.0 – 28.4 |
-| 20 | Cooper Flagg | DAL | 19 | 21.0 | 23.0 | 17.2 – 25.9 |
-
-Genç oyuncular (Wembanyama, Flagg, Banchero) için artış, 35+ yaştakiler (Leonard, Durant,
-Curry) için düşüş öngörülüyor — yaş eğrisiyle tutarlı. Takım, 2025-26 sezonundaki (son) takımdır.
-
-## Sınırlamalar
-
-- **Seçim etkisi:** yalnızca ertesi sezon ≥ 20 maç oynayanlar değerlendirildi; sakatlık ve
-  ligden çıkış tahmin edilmez.
-- **Görülemeyen t+1 bilgisi:** takas, rol/dakika değişikliği, sakatlık ve takım arkadaşı
-  değişimleri modelin dışında; en büyük hatalar buradan geliyor.
-- **Geçmişin eksikliği:** 2000 öncesi sezonlar veride olmadığından 2000-2002 satırlarında
-  `GECMIS_SEZON` ve gecikmeli öznitelikler eksik sayar.
-- **Aralığın üst ucu:** ağaç tabanlı quantile modeller eğitimde görülen değerlerin ötesine
-  uzanamaz; en iyi skorerlerde üst sınır nokta tahmine çok yakın (ör. Dončić 33.2 / 33.3).
-- **Hayatta kalma yanlılığı:** yaş eğrisi yaşlanma düşüşünü olduğundan hafif gösterir.
-- Doğrulamada hafif sistematik fazla tahmin (+0.49) var; LightGBM erken durdurması doğrulama
-  kümesini kullandığından doğrulama MAE'si LightGBM lehine hafif iyimserdir.
-- Python 3.11 yerine 3.12 ile geliştirildi (bkz. `KARARLAR.md` K-001).
-
-**Gelecek çalışmalar:** iki aşamalı (dakika × hız) model, sakatlık verisi, play-by-play ve
-oyuncu takip verisi.
-
-## Nasıl Çalıştırılır
+## Nasıl çalıştırılır
 
 ```bash
-make kur && make hepsi
+make kur     # .venv + sabit sürümlü bağımlılıklar
+make hepsi   # veri → notebook → site (~1 dakika; data/raw önbelleğiyle ağ gerekmez)
+make test-tam && make lint
 ```
 
-- `make kur` sanal ortamı (`.venv`) kurar ve sabitlenmiş bağımlılıkları yükler.
-- `make hepsi` = `veri → eda → oznitelik → egit → test-degerlendir → yorumla → tahmin → pdf → site`.
-- `make kadro` güncel takım bilgisini nba_api'den çeker (ağ gerekir, günlük tarihli görüntü `data/raw/kadro_*.csv`); `make site` tahmin sitesini `site/index.html` olarak üretir. Takım bilgisi yalnızca gösterim içindir, modele girmez.
-  `data/raw/` önbelleği depoda olduğundan API'ye gidilmez (veri toplama hariç birkaç dakika).
-- Testler: `make test` (birim, sentetik veri), `make test-veri`, `make test-tam`; lint: `make lint`.
-- **GNU make yoksa (ör. Windows):** aynı `Makefile`'ı çalıştıran sarmalayıcıyı kullanın —
-  Git Bash'te `./make kur && ./make hepsi`, cmd/PowerShell'de `make.bat kur` ve `make.bat hepsi`
-  (`mini_make.py`, yalnızca standart kütüphane).
-- Yerel uygulama: `.venv/Scripts/python.exe -m streamlit run app/streamlit_app.py`
-  (Linux/macOS: `.venv/bin/python -m streamlit run app/streamlit_app.py`).
+Windows'ta Git Bash'te `./make <hedef>` veya `make.bat <hedef>` kullanın; GNU make yoksa aynı
+`Makefile` `mini_make.py` ile çalıştırılır.
 
-Her önemli karar ve gerekçesi [`KARARLAR.md`](KARARLAR.md) dosyasındadır.
+## Sınırlar
 
-## Sonuç Takibi
+- **İlişkisel, nedensel değil.** İyi şutörlerin daha çok üçlüğe yönlendirilmesi (ters
+  nedensellik) ve rol seçimi model ilişkilerinin içindedir.
+- **TS% üçlüğü mekanik olarak ödüllendirir.** 3PAr–TS% ilişkisinin bir kısmı tanım gereğidir;
+  2P% hedefi bunu dengelemek için var.
+- **Şut konumu yok.** Veride yalnızca 2'lik / 3'lük ayrımı var; köşe üçlüğü, pota altı ve orta
+  mesafe ayrılamaz, 2P% artışının nedeni ayrıştırılamaz.
+- **2000 öncesi yok.** Üçlük çizgisi 1979-80'de geldi; bu veri 2000-01'de başlar.
+- **Lig toplamı bir yaklaşımdır.** Oyuncu satırlarından toplanır; hücum formülü yaklaşıktır,
+  tempo gösterilmez.
+- **Seçim etkisi.** Oyuncu analizleri ve model GP ≥ 20, MIN ≥ 10 olan oyuncu-sezonlarla sınırlı.
+- **Kümeler betimsel.** Silüet skorları düşük; tipler sürekli bir yelpazenin kaba bölümlemesidir.
 
-2026-27 sezonu sürüyor. **Nisan 2027'de gerçek sonuçlarla güncellenecek:** normal sezon
-bittiğinde `reports/tahmin_2026_27.csv` gerçek maç başı sayılarla karşılaştırılıp MAE ve %80
-aralık kapsaması bu bölüme eklenecek.
+## Klasör yapısı
+
+```
+src/                  # test edilen hesaplama modülleri
+  veri_topla.py       #   nba_api + önbellek + takas birleştirme
+  lig.py              #   lig sezon tablosu, hücum, şut matematiği
+  oyuncu.py           #   oyuncu oranları, hacim eşikleri, dönem liderleri
+  tipler.py           #   KMeans oyuncu tipleri
+  verim_model.py      #   bölme, baseline'lar, LightGBM, test koruması, SHAP, karşı-olgusal
+  web_sitesi.py       #   reports/ → site/index.html
+notebooks/ucluk_devrimi.ipynb
+reports/              # CSV/JSON bulgular, figures/*.png, test_kullanildi.flag
+site/                 # sablon.html → index.html (Vercel)
+tests/                # pytest (sentetik birim testleri + gerçek veri + çıktı testleri)
+data/raw/             # API önbelleği (silinmez) · data/processed/ birleşik tablo
+CLAUDE.md, İskelet.md, .claude/agents/Agent.md   # proje rehberi ve otonom ajan tanımı
+KARARLAR.md           # her kararın gerekçesi
+```

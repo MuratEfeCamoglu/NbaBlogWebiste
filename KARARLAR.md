@@ -133,3 +133,50 @@ Durum: `make notebook` (`$(PY) -m jupyter nbconvert`) PATH'teki sistem Python 3.
 Karar: Makefile `notebook` hedefi `$(PY) -m nbconvert ...` olarak değiştirildi (nbconvert ve çekirdek doğrudan venv Python'unda çalışır).
 Gerekçe: `jupyter` başlatıcısı alt komutu PATH'te arar; `-m nbconvert` PATH'ten bağımsızdır, tekrar üretilebilirlik artar.
 Alternatifler: kernelspec'i mutlak yola sabitlemek (yalnız yerel .venv'i düzeltir, temiz klonda tekrar eder; reddedildi).
+
+## K-026 · Üçlük devrimi · 2026-11-22
+Durum: Proje gelecek sezon sayı ortalaması (PPG) tahmini yapıyordu; kullanıcı amacı değiştirmek istedi.
+Karar: Kullanıcı kararıyla PPG tahmini tamamen kaldırıldı. Yeni soru: 2000-01 → 2025-26 arasında artan üçlük sayısı oyunun verimliliğini, ligin yapısını ve oyunun matematiğini lig geneli ve oyuncular üzerinden nasıl değiştirdi? Yaklaşım: lig matematiği + KMeans oyuncu tipleri + açıklayıcı LightGBM/SHAP + küçük bir karşı-olgusal bölüm; ML bir notebook'ta, bulgular statik sitede. Eski modüller, testler, raporlar ve `models/` silindi (Görev 1); `data/raw/` önbelleği ve `veri_topla.py` korundu. Ana tablo `data/processed/birlesik_ham.csv` (hedef sütunu yok).
+Gerekçe: Kullanıcının kararı (spec `docs/superpowers/specs/2026-11-22-ucluk-devrimi-design.md` §5). Git geçmişi eski hâli saklar.
+Alternatifler: Gelecek sezon üçlük denemesi tahmini (reddedildi: "nasıl etkiledi" sorusunu cevaplamaz).
+
+## K-027 · Üçlük devrimi Görev 5 · 2026-11-28
+Durum: Spec'in ilk hâli ikinci model hedefi olarak hücum reytingini (`OFF_RATING`) öneriyordu.
+Karar: `OFF_RATING` hedeften çıkarıldı; ikinci hedef 2'lik isabet yüzdesi (`FG2_PCT`). `OFF_RATING`, `DEF_RATING`, `PACE`, `PIE` tabloda durur, analizde kullanılmaz.
+Gerekçe: Advanced tablosundaki `OFF_RATING` oyuncunun kendi verimi değil, o sahadayken takımının 100 hücumda attığı sayıdır; oyuncu verimi modelinin hedefi olamaz. `FG2_PCT`'nin üçlükle mekanik bağı yoktur, bu yüzden TS%'nin üçlüğü tanım gereği ödüllendirmesini dengeler.
+
+## K-028 · Üçlük devrimi Görev 2 · 2026-11-28
+Durum: Lig oranları ("takım başına maç başı üçlük" vb.) için payda; veride takım maç sayısı yok.
+Karar: Payda hücum: `HUCUM = FGA − OREB + TOV + 0,44 × FTA`, oyuncu toplamlarından (Σ maç başı × GP). Tüm lig oranları (FG3A_100, PTS_100) bu toplamlardan türetilir; elle yazılmış maç veya takım sayısı yok. Tempo (maç başı hücum) gösterilmez. Katsayı `config.yaml` `lig.hucum_fta_katsayi`.
+Gerekçe: Takım sayısını (29/30) ve sezon maç sayısını (kısa sezonlar dahil) elle yazmak hem sabit gömmek hem hata kaynağı olurdu. Hücum tahmini standart ama yaklaşık bir formüldür; sitede ve README'de sınır olarak belirtildi.
+
+## K-029 · Üçlük devrimi Görev 5 · 2026-11-28
+Durum: Hangi model yorumlanacak; SHAP/kısmi bağımlılık hangi eğitim verisiyle yapılacak?
+Karar: Yorumlama modeli sabit olarak LightGBM; Ridge ve eğitim ortalaması yalnızca kıyas (baseline). Hiperparametreler ve erken durdurma doğrulamayla seçilir, test bir kez bu ayarlarla kullanılır. Ardından SHAP, PAR3 kısmi bağımlılığı ve karşı-olgusal için LightGBM aynı ayarlarla (`n_estimators = best_iteration`) 2000-2025'in tamamında yeniden eğitilir.
+Gerekçe: Soru açıklayıcıdır, en iyi tahminciyi seçmek değil; modeli sonuca göre değiştirmek seçim yanlılığı yaratırdı. Sezon yılı en büyük SHAP payına sahip ve ağaçlar eğitim yıllarının dışına ekstrapolasyon yapamaz; yalnız ≤ 2019'la eğitilmiş model 2020 sonrasını 2019 gibi görürdü.
+Sonuç: Doğrulamada LightGBM < Ridge < ortalama (TS% MAE 0,0353 / 0,0388 / 0,0536; 2P% 0,0476 / 0,0525 / 0,0731). Testte MAE'de Ridge biraz önde, RMSE ve R²'de LightGBM önde; notebook, site ve README bunu açıkça yazar.
+
+## K-030 · Üçlük devrimi Görev 7 · 2026-11-28
+Durum: Spec §6.3 notebook grafiklerinin PNG olarak `site/figures/`'a kopyalanmasını öngörüyordu.
+Karar: Site grafikleri `reports/` verisinden JSON olarak sayfaya gömülür ve tarayıcıda SVG olarak çizilir; PNG'ler yalnızca notebook ve README içindir.
+Gerekçe: Mevcut site açık/koyu temayı destekliyordu; PNG'ler koyu temada okunmaz ve sayfayı ağırlaştırır. Sayılar tek kaynaktan (reports/) gelmeye devam eder.
+
+## K-031 · Üçlük devrimi Görev 4 · 2026-11-28
+Durum: Silüet skoru k = 4'ü seçti (4-8 aralığının alt sınırı, skor 0,234); beklenen "üçlük atan uzun" kümesi çıkmadı.
+Karar: k = 4 kabul edildi; adlandırma kuralı belirli bir tipi üretmek için zorlanmadı. Tipler: Klasik uzun, 3-and-D / spot-up, Rol oyuncusu, Top taşıyan yaratıcı. Notebook, site ve README kümelerin betimsel olduğunu ve ayrı bir "üçlük atan uzun" tipi olmadığını yazar.
+Gerekçe: Aralık ve öznitelikler spec'te sabitti; sonucu beklentiye göre ayarlamak (k'yi elle seçmek, öznitelik değiştirmek) veriye uydurma olurdu. Düşük silüet, profillerin ayrık gruplardan çok sürekli bir yelpaze olduğunu gösterir; bu da bir bulgudur.
+
+## K-032 · Üçlük devrimi Görev 6 · 2026-11-28
+Durum: Notebook'taki `src` logger'ları INFO düzeyinde dosya yazarken mutlak yerel yolu (`C:\Users\...`) basıyordu; notebook çıktılarıyla birlikte GitHub'a gidiyor.
+Karar: Notebook'ta `src` logger'ları WARNING düzeyine alındı. Commit edilen notebook çıktılarında ve diğer dosyalarda yerel mutlak yol olmaması Agent.md K9 kapısının parçası yapıldı.
+Gerekçe: Gizlilik (İskelet §7.6); INFO satırları okura bilgi katmıyordu. Uyarılar (ör. sızıntı alarmı) görünür kalır.
+
+## K-033 · Üçlük devrimi Görev 5 · 2026-11-28
+Durum: Görev 5 geliştirmesi sırasında `verim_calistir` gerçek veride, resmi notebook çalıştırmasından önce bir kez geçici bir dizinde çalıştırıldı; bu çalıştırma test metriklerini de hesapladı.
+Karar: Dürüstlük için kayda geçirildi. Bu çalıştırmadan sonra hiçbir model, öznitelik, ızgara veya parametre değişikliği yapılmadı; resmi çalıştırma aynı ayarları (TS%: num_leaves 31, lr 0,1, 102 iterasyon; 2P%: num_leaves 15, lr 0,03, 397 iterasyon) seçti ve bayrağa yazdı. Test sonuçları (LightGBM'in testte Ridge'i MAE'de yenememesi dahil) olduğu gibi raporlandı.
+Gerekçe: İskelet §7.5 "test sonucuna bakıp geri dönülmez" kuralı korundu; ancak test metriklerinin resmi çalıştırmadan önce bir kez görüldüğü gizlenmemeli.
+
+## K-034 · Üçlük devrimi Görev 8 · 2026-11-28
+Durum: Son doğrulamada "temiz durum" tanımı; K-018 test bayrağını silmiyordu.
+Karar: Temiz durum = `reports/` (figures ve `test_kullanildi.flag` dahil), `site/index.html` ve `data/processed/` silinmiş hal; `data/raw/` asla silinmez. Bayrak aynı veri, aynı ızgara ve `random_state = 42` ile deterministik olarak yeniden yazılır; bu çalıştırmada içeriğinin commit edilmiş sürümle aynı çıkması, hiçbir ayarın değişmediğinin kanıtıdır. Bayrağı silip farklı ayarla test değerlendirmesi yapmak yine yasaktır (İskelet §7.5). Ardından `make hepsi`, `make test-tam`, `make lint` çalıştırıldı.
+Sonuç: `make hepsi` exit 0 (56 sn); `reports/` (PNG'ler ve bayrak dahil) ve `site/index.html` commit edilmiş sürümle bayt düzeyinde aynı; notebook'ta yalnızca hücre çalıştırma zaman damgaları değişti. `make test-tam` 71 passed, `make lint` temiz.

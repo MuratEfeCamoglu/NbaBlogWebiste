@@ -1,57 +1,63 @@
-# FINAL RAPOR — NBA Oyuncu Sayı Tahmini
+# FINAL RAPOR — NBA Üçlük Devrimi
 
-Tarih: 2026-10-04
+Tarih: 2026-11-28
 
 ## 1. Özet
 
-nba_api'den 2000-01 → 2025-26 arası 12.810 oyuncu-sezon satırı toplandı, sızıntısız 26
-öznitelik üretildi ve yıl bazlı bölmeyle naif, Marcel, Ridge, RandomForest ve LightGBM
-karşılaştırıldı. Doğrulama MAE'sine göre (eşitlik kuralıyla) **Ridge (α = 0,1)** seçildi:
-doğrulama MAE **2.244** (naif 2.381, Marcel 2.471), tek seferlik test MAE **2.402** (naif
-2.568, Marcel 2.565) — naiften 0.166, Marcel'den 0.163 sayı daha iyi. Model tüm etiketli
-veriyle yeniden eğitilip 406 oyuncu için 2026-27 tahmini ve LightGBM quantile ile %80 aralık
-üretildi (doğrulamada gerçek kapsama %78,7).
+Proje, PPG tahmininden (K-026) 2000-01 → 2025-26 NBA üçlük devrimini anlatan bir analize
+dönüştürüldü: `data/raw/` önbelleğindeki 12.810 oyuncu-sezondan lig geneli şut matematiği,
+oyuncu hacmi, KMeans oyuncu tipleri ve TS% / 2P% için açıklayıcı LightGBM + SHAP; hepsi
+`notebooks/ucluk_devrimi.ipynb`'de anlatılıyor ve `site/index.html`'de sunuluyor. Ana bulgular:
+şutların üçlük payı %17,0 → %41,5, lig üçlük isabeti %34,7-%36,7 bandında kaldı, 2021-22,
+2022-23, 2024-25 ve 2025-26'da ikilik şut başına getiride üçlüğü yakaladı ya da geçti;
+"3-and-D / spot-up" tipi %20,1 → %51,7. LightGBM doğrulamada Ridge'i ve eğitim ortalamasını
+yeniyor (TS% MAE 0,0353 / 0,0388 / 0,0536; 2P% 0,0476 / 0,0525 / 0,0731); tek seferlik testte
+MAE'de Ridge biraz önde (TS% 0,0377 / 0,0379; 2P% 0,0519 / 0,0530), RMSE ve R²'de LightGBM önde.
+Sezon yılı en büyük SHAP payını taşıyor (TS% %28, 2P% %36); 3PAr modele göre TS% ile pozitif,
+2P% ile hafif negatif ilişkili. Sonuçlar ilişkisel, nedensel değil.
 
-## 2. Kapı kanıtları (son iterasyon, 2026-10-04)
+## 2. Kapı kanıtları (son iterasyon, 2026-11-28)
 
-- **Temiz durumdan `make hepsi`** (`data/raw` ve test bayrağı hariç tüm üretilen dosyalar
-  silindikten sonra, `./make hepsi` → mini_make): exit 0, 60 sn. `veri → eda → oznitelik →
-  egit → test-degerlendir ("Bayrak mevcut ve model aynı: yeniden üretim") → yorumla → tahmin`.
-  Ardından `git status` boş: tüm çıktılar commit edilmiş sürümlerle bayt düzeyinde aynı.
-- **`make test-tam`**: 86 passed / 86 (0 başarısız, 0 hata).
-- `make test` 57 passed · `make test-veri` 13 passed · `pytest -m rapor` 16 passed.
-- `make lint` (ruff): All checks passed.
-- `python -c "import app.streamlit_app"`: exit 0; Streamlit AppTest ile uygulama istisnasız çizildi.
-- README §6 başlıkları sıralı ve tam (`test_rapor.py`); README sayıları `reports/` ile birebir.
-- Tahmin tablosu: alt ≤ tahmin ≤ üst oranı 0,998 (≥ 0,95); tahminler [0, 40] içinde.
-- Önceki fazlar: K4 veri sözleşmesi ✅, tepe yaş 27 ✅, K5 sızıntı ✅ (mutasyonla doğrulandı),
-  K6 bölme ✅, K7 ✅ (doğrulama MAE < naif ve < Marcel), K8 bayrak tek modelle ✅, makullük 4/4 ✅,
-  K9 ✅ (git push yok, kapsam dışı iş yok).
+- **Temiz durum:** `reports/` (figures ve `test_kullanildi.flag` dahil), `site/index.html` ve
+  `data/processed/` silindi; `data/raw/` (53 dosya) dokunulmadı (K-034).
+- **`./make hepsi`** → exit 0, 56 sn: `veri` (12.810 satır birleştirildi) → `notebook`
+  (nbconvert, yerinde) → `site` ("26 sezon, 4 tip"; `anlati_kontrol` geçti).
+- **Çıktı karşılaştırması:** `git diff` → `reports/` altındaki tüm CSV/JSON/PNG ve bayrak ile
+  `site/index.html` commit edilmiş sürümle **bayt düzeyinde aynı**; notebook'ta yalnızca 21 kod
+  hücresinin çalıştırma zaman damgaları değişti; `data/processed/birlesik_ham.csv` yalnızca
+  çalışma kopyası satır sonu (CRLF) farkı, içerik aynı.
+- **`./make test-tam`**: 71 passed / 71 (0 başarısız, 0 hata), 43 sn.
+- `./make test` 52 passed (19 deselected) · `./make test-veri` 17 passed.
+- **`./make lint`** (ruff): All checks passed.
+- **K5:** her iki hedefte `"alarm": false` (doğrulama R² 0,352 ve 0,321).
+- **K8:** bayrak her hedef için tek parametre kümesi içeriyor; test yalnızca
+  `test_degerlendir` ile kullanıldı (geliştirme sırasındaki tek geçici çalıştırma K-033'te açıklandı).
+- **K9:** commit edilen dosyalarda ve notebook çıktılarında `C:\Users` / `C:/Users` yok;
+  `git push` yapılmadı; proje dışı dosya değiştirilmedi (geçici dosyalar oturum scratchpad'inde).
 
 ## 3. KISMİ maddeler
 
-Yok. Not: gerçek bir "temiz klon" testi proje klasörü dışında dosya oluşturmayı gerektirdiğinden
-yapılmadı; yerine Agent.md §6'daki "üretilen her dosya silinmiş" temiz durum tanımı uygulandı
-(K-018).
+Yok. Not: K7'nin hedefi (LightGBM baseline'ları yener) doğrulamada sağlandı; testte MAE'de Ridge
+biraz önde. Bu bir bulgu olarak notebook, site ve README'de açıkça yazıldı; yorumlama modeli
+K-029 gereği LightGBM kaldı.
 
 ## 4. Önemli kararlar (KARARLAR.md)
 
-1. **K-002 — make yok:** gerçek TAB girintili `Makefile` tek doğruluk kaynağı; GNU make
-   olmayan makinede `./make` / `make.bat` sarmalayıcıları aynı Makefile'ı stdlib tabanlı
-   `mini_make.py` ile çalıştırır (GNU make varsa doğrudan onu kullanır).
-2. **K-001 — Python 3.12:** 3.11 yüklü değildi ve global kurulum yasaktı; venv 3.12 ile kuruldu,
-   kod 3.11 uyumlu (ruff target py311), bağımlılıklar sürüm sabitli (K-004).
-3. **K-011 — lag'ler birleştirmeyle:** (PLAYER_ID, SEZON_YIL−k) birleştirmesi sezon
-   boşluklarında yanlış değeri imkânsız kılar; sızıntı kesme testi birden çok yılda uygulanır.
-4. **K-013/K-015 — seçim ve test:** fark < 0,02 kuralıyla Ridge seçildi; seçim test öncesi
-   commit edildi (2fd599b), test bir kez ve doğrulanan modelin aynısıyla kullanıldı.
-5. **K-014 — determinizm:** RandomForest paralel tahmindeki 1e-16 düzeyindeki toplama sırası
-   farkı giderildi; böylece bayrak kimliği ve tüm çıktılar bayt düzeyinde tekrar üretilebilir.
+1. **K-026 — Pivot:** PPG tahmini kullanıcı kararıyla kaldırıldı; soru üçlük devriminin verime,
+   lige ve oyunun matematiğine etkisi oldu. `data/raw/` ve veri toplama korundu.
+2. **K-027 — OFF_RATING hedef değil:** sahadaki takım reytingi oyuncu verimi değildir; ikinci
+   hedef üçlükle mekanik bağı olmayan 2P% oldu (TS%'nin üçlüğü tanım gereği ödüllendirmesini dengeler).
+3. **K-028 — Hücum paydası:** takım maç sayısı veride olmadığı için oranlar
+   `FGA − OREB + TOV + 0,44 × FTA` hücum tahminine bölünür; tempo gösterilmez.
+4. **K-029 — Sabit yorumlama modeli:** LightGBM sonuca göre değiştirilmez; test bir kez, sonra
+   SHAP / kısmi bağımlılık / karşı-olgusal için tüm yıllarda yeniden eğitim (sezon yılı kayması).
+5. **K-031 — k = 4 kabul:** silüetin seçtiği k aralığın alt sınırında ve beklenen "üçlük atan uzun"
+   tipi yok; sonuç zorlanmadı, kümelerin betimsel olduğu raporlandı.
 
 ## 5. Kullanıcının yapacakları
 
-- README ve `reports/` altındaki raporları (özellikle `hata_analizi.md`) gözden geçirmek.
-- (İsteğe bağlı) Streamlit uygulamasını Hugging Face Spaces'e yüklemek
-  (`.venv/Scripts/python.exe -m streamlit run app/streamlit_app.py` ile yerelde deneyin).
-- Uzak depo oluşturup `git push` yapmak (ajan push yapmadı).
-- Nisan 2027'de gerçek 2026-27 sonuçlarıyla README'deki "Sonuç Takibi" bölümünü güncellemek.
+- README, notebook (`notebooks/ucluk_devrimi.ipynb`) ve siteyi (`site/index.html`) gözden geçirmek.
+- (İsteğe bağlı) GitHub deposunu yeniden adlandırmak; o zaman `config.yaml` → `site.notebook_url`
+  güncellenip `make site` çalıştırılmalı.
+- `git push` yapıp Vercel'de yeniden dağıtmak ve yayın adresini README'deki "Web sitesi"
+  bölümüne yazmak (ajan push yapmadı).

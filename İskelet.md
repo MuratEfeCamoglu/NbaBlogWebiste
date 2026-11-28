@@ -10,224 +10,237 @@
 ## 1. Klasör Yapısı
 
 ```
-nba-sayi-tahmini/
+Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma kullanıcıda
 ├── CLAUDE.md                  # Proje rehberi (otomatik okunur)
 ├── İskelet.md                 # Bu dosya
 ├── .claude/
 │   ├── agents/Agent.md        # Otonom ajan tanımı
 │   └── settings.json          # İzin verilen komutlar
-├── KARARLAR.md                # Ajanın verdiği her karar + gerekçe
-├── README.md                  # Faz 6'da yazılır (şablon §6)
-├── requirements.txt
-├── Makefile
+├── KARARLAR.md                # Her karar + gerekçe (yalnızca eklenir)
+├── README.md                  # Şablon §6
+├── requirements.txt           # Sürüm sabitli (K-004)
+├── Makefile                   # Tek doğruluk kaynağı olan komutlar (TAB girintili)
+├── make, make.bat, mini_make.py  # GNU make yoksa aynı Makefile'ı çalıştıran sarmalayıcılar (K-002)
 ├── config.yaml                # Tüm sabitler (§5)
 ├── pytest.ini                 # Test işaretleri: veri, rapor (§9)
-├── .gitignore                 # .venv/, __pycache__/, models/*.joblib
+├── ruff.toml
+├── vercel.json                # Vercel: derleme yok, çıktı dizini site/ (K-024)
+├── .gitignore                 # .venv/, __pycache__/, önbellekler, .superpowers/
 ├── data/
 │   ├── raw/                   # API önbelleği: {olcum}_{yil}.csv — ASLA silinmez
-│   └── processed/             # oyuncu_sezon.csv, oznitelikler.csv
+│   └── processed/             # birlesik_ham.csv (make veri)
 ├── src/
 │   ├── __init__.py
-│   ├── ayarlar.py             # config.yaml okuyucu
-│   ├── veri_topla.py          # nba_api + önbellek + birleştirme
-│   ├── hedef.py               # HEDEF_PTS üretimi
-│   ├── eda.py                 # Faz 2 grafikleri ve bulgular
-│   ├── oznitelik.py           # Faz 3
-│   ├── bolme.py               # Zamansal bölme
-│   ├── baseline.py            # Naif + Marcel
-│   ├── model.py               # Ridge, RF, LightGBM, quantile
-│   ├── degerlendir.py         # Metrikler + test seti koruması
-│   ├── yorumla.py             # SHAP, kısmi bağımlılık, hata analizi
-│   └── tahmin.py              # 2026-27 tahmini
+│   ├── ayarlar.py             # config.yaml okuyucu, yollar, loglama
+│   ├── veri_topla.py          # nba_api + önbellek + takas birleştirme
+│   ├── lig.py                 # Lig geneli sezon tablosu ve şut matematiği
+│   ├── oyuncu.py              # Oyuncu öznitelikleri, hacim eşikleri, dönem liderleri
+│   ├── tipler.py              # KMeans oyuncu tipleri ve sezon payları
+│   ├── verim_model.py         # Bölme, baseline'lar, LightGBM, test koruması, SHAP, karşı-olgusal
+│   └── web_sitesi.py          # reports/ → site/index.html, anlati_kontrol
+├── notebooks/
+│   └── ucluk_devrimi.ipynb    # Hikâye + ML; make notebook ile yerinde, çıktılarıyla çalışır
 ├── tests/
-│   ├── conftest.py            # Sentetik veri fixture'ları (ağ gerektirmez)
+│   ├── conftest.py            # Sentetik veri (ağ gerektirmez)
 │   └── test_*.py              # Katalog §9
-├── models/                    # en_iyi_model.joblib, quantile modelleri
 ├── reports/
-│   ├── figures/
-│   ├── eda_bulgular.md
-│   ├── metrikler.json
-│   ├── model_karsilastirma.md
-│   ├── hata_analizi.md
-│   ├── tahmin_2026_27.csv
-│   └── test_kullanildi.flag
-├── app/streamlit_app.py
-├── notebooks/                 # Yalnızca keşif, pipeline'a dahil değil
+│   ├── figures/*.png          # Notebook grafikleri (README ve notebook için)
+│   ├── lig_sezon.csv, hacim.csv, donem_liderleri.csv
+│   ├── tipler.json, verim_metrikler.json, karsi_olgusal.json, bulgular.json
+│   └── test_kullanildi.flag   # Test seti koruması (§7.5)
+├── site/
+│   ├── sablon.html            # Yer tutuculu şablon (elle düzenlenir)
+│   └── index.html             # Üretilir (make site), commit edilir; Vercel bunu sunar
+├── docs/superpowers/          # Tasarım spec'i ve uygulama planı (tarihsel kayıt, değiştirilmez)
 └── logs/
-    ├── DURUM.md               # Anlık durum (ajan her iterasyonda günceller)
-    └── ilerleme.md            # Kronolojik günlük
+    ├── DURUM.md               # Anlık durum
+    ├── ilerleme.md            # Kronolojik günlük (yalnızca eklenir)
+    └── FINAL_RAPOR.md
 ```
 
 ---
 
 ## 2. Modül Arayüzleri
 
-Fonksiyon adları ve imzaları sabittir; modüller arası tutarlılık bunlara dayanır.
+Fonksiyon adları ve imzaları sabittir; modüller ve notebook bunlara dayanır. Tüm fonksiyonlar
+girdi DataFrame'ini değiştirmez.
 
 | Modül | Fonksiyon | Girdi → Çıktı |
 |---|---|---|
 | `ayarlar` | `ayarlari_yukle(yol="config.yaml") -> dict` | YAML → sözlük |
-| `veri_topla` | `sezon_cek(yil: int, olcum: str) -> pd.DataFrame` | Önbellek varsa oradan, yoksa API (backoff'lu) |
-| `veri_topla` | `tum_sezonlari_topla(bas: int, bit: int) -> pd.DataFrame` | Base + Advanced birleşik tablo |
-| `hedef` | `hedef_olustur(df) -> pd.DataFrame` | `HEDEF_PTS` sütunu eklenmiş kopya |
-| `oznitelik` | `oznitelik_uret(df) -> pd.DataFrame` | §4'teki sütunlar eklenmiş kopya |
-| `oznitelik` | `OZNITELIKLER: list[str]` | Modelin kullanacağı sütun listesi |
-| `bolme` | `zamansal_bol(df, ayar) -> dict[str, pd.DataFrame]` | `{"egitim","dogrulama","test","tahmin"}` |
-| `baseline` | `naif_tahmin(df) -> pd.Series` | `PTS` |
-| `baseline` | `yas_egrisi_hesapla(egitim_df) -> pd.Series` | Yaş → beklenen değişim (yalnız eğitimden) |
-| `baseline` | `marcel_tahmin(df, yas_egrisi, agirliklar) -> pd.Series` | Ağırlıklı ort. + yaş düzeltmesi |
-| `model` | `modelleri_egit(egitim, dogrulama, ayar) -> dict` | Ad → eğitilmiş model |
-| `model` | `quantile_egit(df, alpha: float, ayar)` | LightGBM quantile modeli |
-| `degerlendir` | `metrikler(y, tahmin) -> dict` | `{"MAE","RMSE","R2"}` |
-| `degerlendir` | `test_seti_degerlendir(model, test, ...) -> dict` | Koruma bayrağını kontrol eder (§7.5) |
-| `yorumla` | `shap_ozet(model, X) / kismi_bagimlilik(model, X, "AGE") / hata_tablosu(df)` | Grafik + markdown |
-| `tahmin` | `sezon_tahmini(model, alt_model, ust_model, df_2025) -> pd.DataFrame` | Oyuncu, tahmin, alt, üst |
+| `ayarlar` | `yol_al(anahtar, ayar=None) -> Path` · `loglama_kur() -> None` | `yollar` anahtarı → mutlak yol |
+| `veri_topla` | `sezon_cek(yil, olcum) -> pd.DataFrame` | Önbellek varsa oradan, yoksa API (backoff'lu) |
+| `veri_topla` | `tum_sezonlari_topla(bas, bit) -> pd.DataFrame` | Base + Advanced, takaslar GP ağırlıklı birleşik |
+| `veri_topla` | `ham_birlesik_yolu() -> Path` | `data/processed/birlesik_ham.csv` |
+| `lig` | `lig_sezon_tablosu(df, fta_katsayi=0.44) -> pd.DataFrame` | Sezon başına bir satır (sütunlar aşağıda) |
+| `lig` | `lig_sezon_yolu() -> Path` | `reports/lig_sezon.csv` |
+| `oyuncu` | `filtrele(df, min_gp, min_dakika) -> pd.DataFrame` | GP ≥ min_gp ve MIN ≥ min_dakika |
+| `oyuncu` | `oyuncu_oznitelikleri(df) -> pd.DataFrame` | + `PAR3, FTR, FG2_PCT, BLK_36` (payda 0 → NaN) |
+| `oyuncu` | `hacim_esikleri(df, esikler) -> pd.DataFrame` | `SEZON_YIL, ESIK_3, ESIK_5, ESIK_8` |
+| `oyuncu` | `donem_liderleri(df, donem_uzunluk, n) -> pd.DataFrame` | `DONEM, PLAYER_NAME, FG3A, FG3_PCT, SIRA` |
+| `tipler` | `TIP_OZNITELIKLERI` | `PAR3, FTR, AST_PCT, REB_PCT, BLK_36, USG_PCT` |
+| `tipler` | `k_sec(X, k_araligi, random_state) -> (int, dict[int, float])` | Silüet skoruyla k |
+| `tipler` | `tipleri_bul(df, k_araligi, random_state) -> (df, profil)` | `TIP`, `TIP_ADI` + profil tablosu |
+| `tipler` | `tip_adi_ver(profil) -> dict[int, str]` | Kural tabanlı, deterministik adlar |
+| `tipler` | `tip_paylari(df) -> pd.DataFrame` · `tipler_kaydet(profil, paylar, skorlar, yol)` | Sezon × tip payı → `reports/tipler.json` |
+| `verim_model` | `zamansal_bol(df, bolme) -> (egitim, dogrulama, test)` | Yıl bazlı, ayrık |
+| `verim_model` | `model_verisi(df, hedef, oznitelikler) -> (X, y)` | Hedefi NaN satırlar atılır |
+| `verim_model` | `baseline_tahminleri(egitim, degerlendirme, hedef, oznitelikler, alphalar, random_state) -> dict` | `sezon_ortalamasi` (eğitim ortalaması), `ridge` |
+| `verim_model` | `lgbm_ayarla(egitim, dogrulama, hedef, oznitelikler, izgara, random_state) -> (model, parametreler)` | Izgara + erken durdurma, doğrulama MAE'si |
+| `verim_model` | `metrikler(y, tahmin) -> dict` | `MAE, RMSE, R2` |
+| `verim_model` | `test_degerlendir(model, parametreler, test, hedef, oznitelikler, bayrak_yolu) -> dict` | Bayrakla korumalı tek test (§7.5) |
+| `verim_model` | `tum_veride_egit(df, hedef, oznitelikler, parametreler, random_state)` | 2000-2025 tamamında, `n_estimators = best_iteration` |
+| `verim_model` | `shap_onemleri(model, X, n=2000, random_state=42)` · `kismi_bagimlilik(model, X, sutun, izgara)` | `OZNITELIK, ORT_ABS_SHAP` · `DEGER, ORT_TAHMIN` |
+| `verim_model` | `karsi_olgusal(model, satirlar, oznitelikler, artis)` · `karsi_olgusal_satirlari(df, oznitelikler, yil, oyuncular=None)` | PAR3 + artış, [0, 1]'e kırpılır |
+| `verim_model` | `verim_calistir(df, ayar, oyuncular=None, rapor_dizini=None) -> dict` | Tüm zincir → `verim_metrikler.json`, `karsi_olgusal.json` |
+| `web_sitesi` | `site_verisi(lig, hacim, liderler, tipler, metrik, karsi) -> dict` | Sayfaya gömülen JSON |
+| `web_sitesi` | `anlati_kontrol(veri, bulgular) -> None` | Sabit metin iddiası tutmuyorsa `ValueError` |
+| `web_sitesi` | `sablonu_doldur(html, degerler) -> str` · `site_olustur() -> Path` | Eksik/artık yer tutucu → `ValueError` |
 
-Her modül `python -m src.<modul>` ile çalıştırılabilir olmalı (`if __name__ == "__main__":`).
+`lig_sezon_tablosu` sütunları: toplamlar `FGA, FGM, FG3A, FG3M, FTA, FTM, OREB, TOV, PTS`;
+türetilmiş `FG2A, FG2M, FG2_PCT, FG3_PCT, PAR3 (= FG3A/FGA), HUCUM (= FGA − OREB + TOV +
+0,44·FTA), FG3A_100, PTS_100, TS_PCT, SUT_BASI_2 (= 2·FG2_PCT), SUT_BASI_3 (= 3·FG3_PCT),
+SUT_BASI`.
+
+`veri_topla`, `lig` ve `web_sitesi` `python -m src.<modul>` ile çalıştırılabilir.
 
 ---
 
-## 3. Veri Sözleşmesi (`data/processed/oyuncu_sezon.csv`)
+## 3. Veri Sözleşmesi (`data/processed/birlesik_ham.csv`)
 
 - **Benzersiz anahtar:** (`PLAYER_ID`, `SEZON_YIL`) — tekrar eden satır yok.
-- **Zorunlu sütunlar:** `PLAYER_ID, PLAYER_NAME, TEAM_ABBREVIATION, SEZON_YIL, AGE, GP, MIN,
-  PTS, FGA, FG3A, FTA, AST, REB, TOV, USG_PCT, TS_PCT, HEDEF_PTS`
-- **Değer aralıkları:** `AGE` 18-45 · `GP` 1-85 · `MIN` 0-48 · `PTS` ≥ 0 · `USG_PCT` 0-1 · `TS_PCT` 0-1.5 (az şutlu oyuncularda uç değer olabilir)
-- **`HEDEF_PTS`:** Sonraki satır `SEZON_YIL + 1` değilse NaN. Son sezonda (2025) her zaman NaN.
-- **Kapsam:** `SEZON_YIL` 2000-2025 aralığındaki 26 yılın her biri en az 350 satır içerir.
+- **Sütunlar:** `PLAYER_ID, PLAYER_NAME, TEAM_ID, SEZON_YIL, TEAM_ABBREVIATION, AGE, GP, MIN,
+  FGM, FGA, FG3M, FG3A, FTM, FTA, OREB, DREB, REB, AST, TOV, STL, BLK, PF, PTS, PLUS_MINUS,
+  USG_PCT, TS_PCT, EFG_PCT, AST_PCT, REB_PCT, PIE, PACE, OFF_RATING, DEF_RATING`.
+- **Zorunlu ve kontrol edilen:** `PLAYER_ID, PLAYER_NAME, TEAM_ABBREVIATION, SEZON_YIL, AGE, GP,
+  MIN, PTS, FGM, FGA, FG3M, FG3A, FTM, FTA, AST, REB, TOV, USG_PCT, TS_PCT`.
+- **Değer aralıkları:** `AGE` 18-45 · `GP` 1-85 · `MIN` 0-48 · `PTS` ≥ 0 ve < 40 (PerGame
+  ölçeği) · `USG_PCT` 0-1 · `TS_PCT` 0-1,5.
+- **Kapsam:** 2000-2025 aralığındaki 26 yılın her biri ≥ 350 satır; toplam 10.000-15.000 satır.
+- **Takaslar:** GP ağırlıklı birleştirilir, `TEAM_ABBREVIATION` = son takım.
+- `PACE`, `OFF_RATING`, `DEF_RATING`, `PIE` tabloda durur ama analizde kullanılmaz (K-027).
+- `data/raw/kadro_2026-27_*.csv` eski projeden kalan kadro görüntüsüdür; kullanılmaz,
+  silinmez (`data/raw/` dokunulmazdır).
 
 ---
 
-## 4. Öznitelik Listesi
+## 4. Analiz Tanımları
 
-Tümü yalnızca t ve öncesine aittir. Gecikmeli sütunlarda ardışık sezon kontrolü zorunlu
-(t-1 satırı gerçekten `SEZON_YIL - 1` değilse NaN).
-
-| Grup | Sütunlar |
+| Grup | Tanım |
 |---|---|
-| Ham (t) | `AGE, GP, MIN, PTS, FGA, FTA, AST, REB, TOV, USG_PCT, TS_PCT` |
-| Hız (t) | `PTS_36, FGA_36, FTA_36` (= değer / MIN × 36; MIN = 0 ise NaN), `FG3A_ORAN` (= FG3A / FGA; FGA = 0 ise NaN) |
-| Geçmiş | `PTS_L1, PTS_L2, MIN_L1, PTS_36_L1, GP_L1` |
-| Ağırlıklı | `PTS_AGIRLIKLI` = 5·PTS + 4·PTS_L1 + 3·PTS_L2, mevcut sezonların ağırlık toplamına bölünür |
-| Trend | `PTS_TREND = PTS - PTS_L1`, `MIN_TREND = MIN - MIN_L1` |
-| Yaş / kariyer | `AGE_KARE`, `GECMIS_SEZON` (veri setindeki önceki sezon sayısı) |
-| Bağlam | `TAKIM_DEGISTI` (t-1 → t arasında takım değişti mi; t+1 takımı KULLANILMAZ) |
-
-**Bilinen sınırlama:** 2000 öncesi sezonlar veride olmadığı için 2000-2002 satırlarında
-`GECMIS_SEZON` eksik sayar. README'de belirt.
+| Filtre (oyuncu analizleri, model, tipler) | `GP ≥ 20`, `MIN ≥ 10`. Lig toplamlarında filtre yok. |
+| Oyuncu oranları | `PAR3 = FG3A/FGA`, `FTR = FTA/FGA`, `FG2_PCT = (FGM−FG3M)/(FGA−FG3A)`, `BLK_36 = 36·BLK/MIN`; payda 0 → NaN |
+| Dönemler | 5 yıllık dilimler (2000-2004 …); 2025 tek başına son dilim |
+| Tipler | Standartlaştırılmış `TIP_OZNITELIKLERI`, `KMeans(n_init=10, random_state=42)`, k ∈ [4, 8] silüetle; tüm sezonlar birlikte |
+| Model hedefleri | `TS_PCT`, `FG2_PCT` |
+| Model öznitelikleri | `PAR3, FTR, USG_PCT, AST_PCT, REB_PCT, AGE, MIN, SEZON_YIL`; yasak: `EFG_PCT, PTS, FGM, FG3M, FG_PCT` |
+| Bölme | Eğitim ≤ 2019 · doğrulama 2020-2022 · test 2023-2025 |
+| Karşı-olgusal | 2025 sezonu, seçilmiş oyuncular + "Ortalama oyuncu" (2025 medyanları); `PAR3 + 0,10`, [0, 1]'e kırpılır |
+| `bulgular.json` | `par3_ilk/son`, `fg3a100_ilk/son`, `ilk_yil`, `son_yil`, `esik_ust_yil` (lig `SUT_BASI_3 > SUT_BASI_2` olan ilk sezon), `iki_esit_ustun_yillar` (`SUT_BASI_2 ≥ SUT_BASI_3` olan sezonlar), `satir`, `oyuncu_sezon_filtreli` |
 
 ---
 
 ## 5. Yapılandırma
 
-**config.yaml**
+**config.yaml** (gerçek dosya)
 ```yaml
 veri:
   baslangic_yil: 2000
   bitis_yil: 2025
   bekleme_sn: 1.0
   max_deneme: 5          # üstel geri çekilme: 2, 4, 8, 16, 32 sn
-filtre:
-  min_gp: 20
-  min_dakika: 10
-bolme:
-  egitim_son_yil: 2019
-  dogrulama_yillari: [2020, 2022]   # kapalı aralık
-  test_yillari: [2023, 2024]        # hedefleri 2024-25 ve 2025-26
-  tahmin_yil: 2025                  # → 2026-27 tahmini
-marcel:
-  agirliklar: [5, 4, 3]
+  timeout_sn: 60
+filtre: {min_gp: 20, min_dakika: 10}
+bolme: {egitim_son_yil: 2019, dogrulama_yillari: [2020, 2022], test_yillari: [2023, 2025]}
+lig: {hucum_fta_katsayi: 0.44}
+oyuncu: {hacim_esikleri: [3, 5, 8], donem_uzunluk: 5, donem_lider_sayisi: 5}
+tipler: {k_araligi: [4, 8]}
+verim:
+  hedefler: [TS_PCT, FG2_PCT]
+  oznitelikler: [PAR3, FTR, USG_PCT, AST_PCT, REB_PCT, AGE, MIN, SEZON_YIL]
+  ridge_alpha: [0.1, 1, 10, 100]
+  lgbm: {num_leaves: [15, 31, 63], learning_rate: [0.03, 0.1], n_estimators: 3000, early_stopping: 100}
+  karsi_olgusal_artis: 0.10
+site: {notebook_url: "https://github.com/MuratEfeCamoglu/Nba_PPG_Tahmin/blob/master/notebooks/ucluk_devrimi.ipynb"}
 model:
   random_state: 42
-  ridge_alpha: [0.1, 1, 10, 100]
-  rf: {n_estimators: 500, min_samples_leaf: [5, 20]}
-  lgbm:
-    num_leaves: [15, 31, 63]
-    learning_rate: [0.03, 0.1]
-    n_estimators: 3000
-    early_stopping: 100
-aralik: {alt: 0.1, ust: 0.9}
+yollar: {ham: data/raw, islenmis: data/processed, modeller: models, raporlar: reports, sekiller: reports/figures}
+kisa_sezonlar: [2011, 2019, 2020]
 ```
+`yollar.modeller` ve `kisa_sezonlar` eski projeden kalmıştır, kodda okunmaz. `site.notebook_url`
+depo adı değişirse güncellenir.
 
-**requirements.txt:** `pandas, numpy, scikit-learn, lightgbm, shap, matplotlib, seaborn,
-nba_api, pyyaml, joblib, streamlit, pytest, ruff`
+**requirements.txt:** `pandas, numpy, scikit-learn, lightgbm, shap, matplotlib, seaborn, nba_api,
+pyyaml, joblib, pytest, ruff, jupyter, nbformat, ipykernel` (sürüm sabitli).
 
-**Makefile hedefleri:** `kur, veri, eda, oznitelik, egit, test-degerlendir, yorumla, tahmin,
-test, test-veri, test-tam, lint, hepsi`. `hepsi` = `veri eda oznitelik egit test-degerlendir yorumla tahmin`.
-(Makefile girintileri TAB karakteri olmalı.)
+**Makefile hedefleri:** `kur, veri, notebook, site, test, test-veri, test-tam, lint, hepsi`.
+`hepsi` = `veri notebook site`. `notebook` = `$(PY) -m nbconvert --to notebook --execute
+--inplace notebooks/ucluk_devrimi.ipynb` (K-025).
 
-**.claude/settings.json** — otonom çalışma için izin verilen komutlar:
-```json
-{
-  "permissions": {
-    "allow": [
-      "Bash(make:*)", "Bash(python:*)", "Bash(python3:*)", "Bash(.venv/bin/python:*)",
-      "Bash(.venv/bin/pip:*)", "Bash(pytest:*)", "Bash(ruff:*)",
-      "Bash(git init)", "Bash(git add:*)", "Bash(git commit:*)", "Bash(git status)",
-      "Bash(git diff:*)", "Bash(git log:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(cat:*)",
-      "Edit", "Write"
-    ],
-    "deny": ["Bash(git push:*)", "Bash(sudo:*)", "Bash(rm -rf:*)"]
-  }
-}
-```
+**.claude/settings.json** — otonom çalışma için izin verilen komutlar (`make`, `python`, `pytest`,
+`ruff`, `git add/commit/status/diff/log`, `Edit`, `Write`); `git push`, `sudo`, `rm -rf` yasak.
 
 ---
 
-## 6. README Şablonu (Faz 6)
+## 6. README Şablonu
 
-Başlıklar bu sırayla ve bu adlarla bulunmalı (`tests/test_rapor.py` kontrol eder):
+Başlıklar bu sırayla bulunur:
 
-1. `## Problem` — tek paragraf, gözlem birimi ve hedef
-2. `## Veri ve Filtreler` — kaynak, sezon aralığı, filtreler ve seçim etkisi notu
-3. `## EDA Bulguları` — yaş eğrisi grafiği, korelasyonlar, hayatta kalma yanlılığı
-4. `## Yöntem` — öznitelikler, zamansal bölme şeması, neden rastgele bölme kullanılmadığı
-5. `## Sonuçlar` — naif / Marcel / Ridge / RF / LightGBM tablosu (doğrulama ve test MAE)
-6. `## Hata Analizi` — en büyük hatalar ve nedenleri
-7. `## 2026-27 Tahminleri` — ilk 20 oyuncu, aralıklarıyla
-8. `## Sınırlamalar`
-9. `## Nasıl Çalıştırılır` — `make kur && make hepsi`
-10. `## Sonuç Takibi` — "Nisan 2027'de gerçek sonuçlarla güncellenecek" notu
+1. Başlık + tek paragraf hikâye
+2. `## Ana bulgular` — her grup için kaynak dosya (`reports/...`) yazılır; sayılar dosyayla aynı
+3. `## Yöntem` — veri, lig toplamı ve hücum, oyuncu analizleri, tipler, model ve bölme
+4. `## Notebook` — `notebooks/ucluk_devrimi.ipynb` bağlantısı
+5. `## Web sitesi` — Vercel adresi (kullanıcı doldurur), `anlati_kontrol` notu
+6. `## Nasıl çalıştırılır` — `make kur`, `make hepsi`, Windows notu
+7. `## Sınırlar`
+8. `## Klasör yapısı`
 
 ---
 
 ## 7. Proje Sınırları
 
 ### 7.1 Kapsam İçi
-Normal sezon, maç başı istatistikler, 2000-01 → 2025-26 verisi, tek hedef (`HEDEF_PTS`),
-klasik ML modelleri (Ridge, RandomForest, LightGBM), SHAP ile yorumlama, quantile aralıklar,
-yerel Streamlit uygulaması.
+Normal sezon, maç başı istatistikler, 2000-01 → 2025-26; lig geneli trendler ve şut
+matematiği; oyuncu hacmi ve dönem liderleri; KMeans oyuncu tipleri; TS% ve 2P% için açıklayıcı
+LightGBM (Ridge ve eğitim ortalaması kıyas), SHAP, kısmi bağımlılık, küçük karşı-olgusal;
+notebook; statik tek sayfa site.
 
-### 7.2 Kapsam Dışı (yapılmaz, önerilmez bile — yalnızca README "Gelecek Çalışmalar"da anılabilir)
-Playoff verisi · play-by-play · şut haritaları · oyuncu takip verisi · sakatlık verisi ·
-maaş/kontrat · draft bilgisi · derin öğrenme · canlı veri · bahis · başka ligler ·
-iki aşamalı (dakika × hız) model · uygulamayı internete yayınlamak.
+### 7.2 Kapsam Dışı (yapılmaz, önerilmez bile — yalnızca "Sınırlar"da anılabilir)
+Gelecek sezon tahmini (PPG ya da üçlük) · şut konumu / şut haritaları · play-by-play · oyuncu
+takip verisi · 2000 öncesi sezonlar · playoff · derin öğrenme · nedensel çıkarım yöntemleri
+iddiası · canlı veri · başka ligler · siteyi ajan eliyle yayınlamak.
 
 ### 7.3 Veri Kaynağı Sınırları
 - Tek kaynak: `nba_api`. Başka site kazınmaz (Basketball-Reference dahil).
-- İstekler arası en az `bekleme_sn`, en fazla `max_deneme` deneme, üstel geri çekilme.
 - Önbellekte dosya varsa API'ye gidilmez. `data/raw/` hiçbir koşulda silinmez.
+- İstekler arası en az `bekleme_sn`, en fazla `max_deneme` deneme, üstel geri çekilme.
 
 ### 7.4 Teknik Sınırlar
-- Python 3.11, yalnızca CPU.
+- Python 3.11 uyumlu kod, yalnızca CPU.
 - `requirements.txt` dışına paket eklemek ancak zorunluysa ve `KARARLAR.md`'ye gerekçeyle.
-- `make hepsi` veri toplama hariç 30 dakikadan kısa sürmeli.
+- `make hepsi` 30 dakikadan kısa sürmeli (ölçülen: ~1 dk).
+- Site derleme ve ağ erişimi gerektirmez; dış betik yüklemez (yalnızca Google Fonts yazı
+  tipleri; yüklenemezse sistem yazı tipine düşer).
 
 ### 7.5 Metodolojik Sınırlar (ihlali = proje geçersiz)
 - Rastgele train/test bölmesi yasak; yalnızca §5'teki yıl bazlı bölme.
-- Test seti yalnızca `make test-degerlendir` ile kullanılır. İlk çalıştırmada
-  `reports/test_kullanildi.flag` dosyasına seçilen modelin adı ve parametre özeti yazılır.
-  Bayrak varken **farklı** bir modelle test değerlendirmesi reddedilir; aynı modelle
-  yeniden üretim serbesttir.
+- Hiperparametre seçimi ve erken durdurma yalnızca doğrulama setiyle.
+- Test seti yalnızca `verim_model.test_degerlendir` ile kullanılır. İlk kullanımda
+  `reports/test_kullanildi.flag` dosyasına her hedef için seçilen LightGBM parametreleri yazılır;
+  bayrak varken **farklı** parametreyle test değerlendirmesi `RuntimeError` ile reddedilir; aynı
+  ayarla yeniden üretim serbesttir.
 - Test sonuçlarına bakıp modele, özniteliklere veya hiperparametrelere geri dönülmez.
-- `config.yaml`'daki filtre ve bölme değerleri değiştirilmez.
-- Yaş eğrisi ve her türlü "öğrenilen" düzeltme yalnızca eğitim setinden hesaplanır.
+- `config.yaml`'daki filtre, bölme ve öznitelik listeleri değiştirilmez.
+- Model sonuçları "etki", "neden olur" diliyle sunulmaz; "ilişkili", "modele göre" denir.
+  Karşı-olgusal bölüm her yerde "ilişkisel, nedensel değil" uyarısı taşır.
+- Sitede, README'de ve notebook metninde elle yazılmış sayı olmaz.
 
 ### 7.6 Dosya Sistemi ve Güvenlik Sınırları
-- Yalnızca proje klasörü içinde çalışılır; dışarıda dosya oluşturulmaz/değiştirilmez.
+- Yalnızca proje klasörü içinde çalışılır; geçici betikler oturumun scratchpad dizininde (K-019).
 - `sudo`, `rm -rf`, `git push`, global paket kurulumu yasak.
-- Ağ erişimi yalnızca PyPI (paket kurulumu) ve NBA istatistik API'si için.
-- Hiçbir gizli anahtar, token veya kişisel bilgi dosyaya yazılmaz.
+- Ağ erişimi yalnızca PyPI ve NBA istatistik API'si için.
+- Gizli anahtar, token, kişisel bilgi veya yerel mutlak yol commit edilen dosyalara yazılmaz
+  (notebook çıktıları dahil).
 
 ### 7.7 Otonomi Sınırları
 İterasyon ve deneme limitleri Agent.md §5'te. Limitler aşıldığında ajan durur ya da
@@ -241,11 +254,15 @@ belgelenmiş kısmi sonuçla ilerler; sonsuz döngüye girmez.
 |---|---|
 | Aynı oyuncu-sezon için birden fazla satır | GP ağırlıklı ortalama ile birleştir, `TEAM_ABBREVIATION` = son takım |
 | Advanced tabloda eşleşmeyen oyuncu | Base satırını tut, advanced sütunlar NaN |
-| Eksik geçmiş (çaylak vb.) | LightGBM: NaN bırak · Ridge/RF: medyan doldurma + eksiklik göstergesi (sklearn Pipeline, yalnız eğitimde fit) |
+| Öznitelikte NaN | LightGBM: NaN bırak · Ridge: eğitimde fit edilen medyanla doldur (sklearn Pipeline) |
+| Payda 0 (FGA, FGA−FG3A, MIN) | NaN; inf asla |
+| Hedef NaN | Satır o hedefin modelinden atılır |
 | Hiperparametre arama | Yalnızca §5'teki ızgara; doğrulama MAE'si ile seç |
-| Modeller eşit (MAE farkı < 0,02) | Daha basit olanı seç (Ridge > RF > LightGBM) |
-| LightGBM Marcel'i yenemiyor | En fazla 3 iyileştirme denemesi (Agent.md §5), sonra dürüstçe raporla |
-| Grafik stili | seaborn `whitegrid`, 150 dpi, Türkçe eksen etiketleri |
+| LightGBM doğrulamada veya testte baseline'ı yenemiyor | Yorumlama modeli yine LightGBM (K-029); sonuç dürüstçe raporlanır |
+| Silüet k aralığın sınırında | Kabul et, "kümeler betimsel" notuyla raporla (K-031) |
+| Beklenen bir tip (ör. üçlük atan uzun) çıkmıyor | Adlandırma kuralını zorlama; yokluğu raporla |
+| Site metni bir bulguya dayanıyor | `anlati_kontrol`'e koşul ekle; tutmazsa `make site` başarısız olsun |
+| Grafik stili | Notebook: seaborn `whitegrid`, Türkçe etiketler · Site: JSON → SVG, açık/koyu tema |
 | Belirsiz isimlendirme | Bu dosyadaki tabloya uy; yoksa Türkçe, küçük harf, alt çizgi |
 
 ---
@@ -253,36 +270,21 @@ belgelenmiş kısmi sonuçla ilerler; sonsuz döngüye girmez.
 ## 9. Test Kataloğu
 
 Birim testleri `conftest.py`'deki **sentetik** verilerle çalışır (ağ yok, hızlı). Gerçek veri
-üzerindeki testler `@pytest.mark.veri`, final çıktı testleri `@pytest.mark.rapor` ile işaretlenir.
-Bu işaretli testler ilgili dosya yoksa **atlanmaz, başarısız olur**; bu yüzden fazlara göre
-çalıştırılır:
+testleri `@pytest.mark.veri`, final çıktı testleri `@pytest.mark.rapor` ile işaretlenir. İşaretli
+testler ilgili dosya yoksa **atlanmaz, başarısız olur**.
 
-- `make test` → `pytest -m "not veri and not rapor"` (her fazda)
-- `make test-veri` → `pytest -m veri` (Faz 1 ve sonrası)
-- `make test-tam` → `pytest` (Faz 6 ve son kontrol)
-
-İşaretler `pytest.ini` (veya `pyproject.toml`) içinde tanımlanır.
+- `make test` → `pytest -m "not veri and not rapor"`
+- `make test-veri` → `pytest -m veri` (`make veri` sonrası)
+- `make test-tam` → `pytest` (`make hepsi` sonrası)
 
 | Dosya | Doğruladığı şey |
 |---|---|
-| `test_duman.py` | Tüm `src` modülleri import ediliyor |
-| `test_veri.py` | Benzersiz anahtar, zorunlu sütunlar, değer aralıkları, 26 yıl kapsamı (§3) |
-| `test_hedef.py` | Ardışık olmayan sezonda `HEDEF_PTS` NaN; ardışıkta doğru değer |
-| `test_oznitelik.py` | `PTS_36` hesabı, MIN = 0 → NaN, ağırlıklı ortalamada eksik sezon normalizasyonu, lag ardışıklık kontrolü |
-| `test_sizinti.py` | Kesme testi (aşağıda) |
-| `test_bolme.py` | Yıl kümeleri ayrık ve sıralı; eğitim ⊂ ≤2019; tahmin kümesinde hedef yok |
-| `test_model.py` | Tahmin uzunluğu doğru, [0, 40] aralığında, aynı seed ile deterministik |
-| `test_koruma.py` | Bayrak varken farklı modelle test değerlendirmesi hata fırlatıyor |
-| `test_rapor.py` | README başlıkları (§6), rapor ve grafik dosyalarının varlığı (Faz 6) |
-
-**Sızıntı kesme testi (zorunlu, aynen uygulanır):**
-```python
-def test_oznitelikler_gelecekten_bagimsiz(sentetik_veri):
-    t = 2015
-    tam = oznitelik_uret(sentetik_veri)
-    kesik = oznitelik_uret(sentetik_veri[sentetik_veri.SEZON_YIL <= t])
-    sec = lambda d: (d[d.SEZON_YIL == t].drop(columns=["HEDEF_PTS"], errors="ignore")
-                     .sort_values("PLAYER_ID").reset_index(drop=True))
-    pd.testing.assert_frame_equal(sec(tam), sec(kesik))
-```
-Mantık: t sezonunun öznitelikleri, t sonrası veri silindiğinde değişiyorsa gelecekten bilgi sızıyor demektir.
+| `test_duman.py` | Tüm `src` modülleri import ediliyor; config okunuyor; sentetik veri sözleşmeye uyuyor |
+| `test_veri_topla.py` | Sezon dizgesi, önbellek varsa API çağrılmaz, geri çekilme, takas birleştirme |
+| `test_veri.py` (veri) | Benzersiz anahtar, zorunlu sütunlar, değer aralıkları, 26 yıl, satır sayısı; lig makullük aralıkları; PAR3 2025 > 2000 |
+| `test_lig.py` | Toplamlar = maç başı × GP, hücum ve oran formülleri, girdi değişmez, sıralı sezonlar |
+| `test_oyuncu.py` | PAR3/FTR/FG2_PCT, payda 0 → NaN, filtre eşikleri, hacim eşikleri, GP ağırlıklı dönem liderleri |
+| `test_tipler.py` | Determinizm, k aralığı, belirgin kümeler bulunur, paylar toplamı 1, NaN satırlar atılır, adlandırma kuralları |
+| `test_verim_model.py` | Bölme ayrık, hedef NaN atılır, Ridge NaN'la çalışır, LightGBM sentetik ilişkiyi öğrenir, bayrak farklı ayarı reddeder, karşı-olgusal kırpılır, kısmi bağımlılık, yasak öznitelik, alarm |
+| `test_notebook.py` (rapor) | Rapor dosyaları dolu, notebook hatasız çalışmış, PAR3 artmış |
+| `test_web_sitesi.py` | Site verisi, biçimler, yer tutucu denetimi, `anlati_kontrol` ihlalleri; (rapor) üretilen sayfa |

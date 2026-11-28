@@ -1,4 +1,4 @@
-# CLAUDE.md — NBA Oyuncu Sayı Tahmini Projesi
+# CLAUDE.md — NBA Üçlük Devrimi Projesi
 
 > Bu dosya Claude Code tarafından her oturumda otomatik okunur.
 > Klasör yapısı, modül arayüzleri ve proje sınırları: **İskelet.md**
@@ -11,25 +11,33 @@
 
 ## 1. Proje Özeti
 
-**Amaç:** Bir NBA oyuncusunun t sezonundaki ve önceki sezonlardaki istatistiklerini kullanarak
-t+1 sezonundaki **maç başı sayı ortalamasını (PTS)** tahmin eden bir regresyon sistemi kurmak.
+**Soru:** 2000'lerden bu yana artan üçlük sayısı oyunun verimliliğini, ligin yapısını ve oyunun
+matematiğini nasıl değiştirdi? Hem lig geneli hem oyuncular üzerinden.
 
-- **Gözlem birimi:** oyuncu-sezon satırı (`PLAYER_ID`, `SEZON_YIL`)
-- **Hedef değişken:** `HEDEF_PTS` = aynı oyuncunun bir sonraki ardışık sezondaki maç başı sayısı
-- **Altın kural:** t+1 sezonuna ait hiçbir bilgi öznitelik olamaz. Şüphedeysen kullanma.
-- **Veri aralığı:** 2000-01 sezonundan 2025-26 sezonuna kadar (`SEZON_YIL` = 2000 … 2025)
-- **Nihai tahmin:** 2025-26 verisiyle **2026-27 sezonu** için tahmin + %80 tahmin aralığı
+- **Veri:** 2000-01 → 2025-26 normal sezonları (`SEZON_YIL` = 2000 … 2025), nba_api
+  `LeagueDashPlayerStats` (`Base` + `Advanced`, PerGame), `data/raw/` önbelleğinden.
+- **Gözlem birimi:** oyuncu-sezon satırı (`PLAYER_ID`, `SEZON_YIL`); lig analizleri bu
+  satırların toplamından türetilen sezon tablosudur.
+- **Çıktılar:** `notebooks/ucluk_devrimi.ipynb` (hikâye + ML, çıktılarıyla commit edilir),
+  `reports/` (sayılar ve grafikler), `site/index.html` (Vercel'de statik sunulan tek sayfa).
+- **Altın kural:** Sitede, README'de veya notebook metninde bir proje dosyasından gelmeyen,
+  elle yazılmış sayı olmaz. Model sonuçları **ilişkiseldir, nedensel değildir**; öyle sunulur.
+- **Geçmiş:** Proje önce gelecek sezon sayı ortalaması (PPG) tahmini yapıyordu; 2026-11-22'de
+  kullanıcı kararıyla bu amaç tamamen kaldırıldı (K-026). Git geçmişi eski hâli saklar. Depo adı
+  hâlâ `Nba_PPG_Tahmin`; yeniden adlandırmak kullanıcının kararıdır.
 
 **Proje sahibi:** Bilgisayar mühendisliği son sınıf öğrencisi. Bu bir portföy projesi:
-kod okunaklı olmalı, her önemli karar gerekçesiyle belgelenmeli, README bir işe alımcının
-5 dakikada anlayacağı netlikte olmalı.
+kod okunaklı olmalı, her önemli karar gerekçesiyle belgelenmeli, README ve site bir işe
+alımcının 5 dakikada anlayacağı netlikte olmalı.
 
 **Başarı tanımı (öncelik sırasıyla):**
-1. Uçtan uca tekrar üretilebilir pipeline (`make hepsi` tek komutla çalışır)
-2. Sızıntısız, zamana göre doğru bölünmüş değerlendirme
-3. Naif baseline'ı doğrulama setinde yenen model
-4. Dürüst hata analizi ve yorumlama
-5. Marcel baseline'ını yenmek (hedef, zorunlu değil — yenemezse dürüstçe raporla)
+1. Uçtan uca tekrar üretilebilir pipeline (`make hepsi` tek komutla veri → notebook → site)
+2. Zamana göre doğru bölünmüş, test setini bir kez kullanan değerlendirme
+3. Dürüst anlatım: nedensellik iddiası yok, TS%'nin üçlükle mekanik bağı açıkça anlatılıyor,
+   her sayı `reports/` dosyalarından geliyor
+4. LightGBM doğrulamada baseline'ları (Ridge, eğitim ortalaması) yeniyor (hedef; yenemezse
+   ya da testte yenemezse dürüstçe raporla)
+5. Okunur notebook ve site: her bölüm bir soru, bir grafik, bir yorum
 
 ---
 
@@ -45,135 +53,144 @@ kod okunaklı olmalı, her önemli karar gerekçesiyle belgelenmeli, README bir 
 
 ---
 
-## 3. Alan Bilgisi (Modelin ve Kontrollerin Dayandığı Basketbol Gerçekleri)
+## 3. Alan Bilgisi (Analizin ve Kontrollerin Dayandığı Basketbol Gerçekleri)
 
-Bu bilgiler hem öznitelik tasarımını hem de "sonuç mantıklı mı?" kontrollerini yönlendirir.
+Bu bilgiler hem analiz tasarımını hem de "sonuç mantıklı mı?" kontrollerini yönlendirir.
 
-1. **Yaş eğrisi:** Oyuncular genelde ~26-28 yaşına kadar gelişir, 30'lu yaşlardan sonra düşer.
-   Delta yöntemiyle hesapla: ardışık iki sezon oynayan oyuncular için `HEDEF_PTS - PTS`
-   değişiminin yaşa göre ortalaması. **Öznitelik olarak kullanılacaksa sadece eğitim setinden
-   hesapla** (aksi halde sızıntı).
-2. **Hayatta kalma yanlılığı:** Performansı çok düşen yaşlı oyuncular ligden çıkar ve veride
-   görünmez. Hesaplanan yaş eğrisi düşüşü olduğundan hafif gösterir. EDA raporunda belirt.
-3. **Ortalamaya dönüş:** Olağanüstü bir sezonun ardından gerileme, çok kötü bir sezonun ardından
-   toparlanma beklenir. Tek sezon yerine çok sezonlu ağırlıklı ortalama kullan.
-4. **Sayının ayrıştırılması:** `PTS = MIN × (PTS / MIN)`. Dakika (rol, rotasyon, sakatlık)
-   oynaktır; 36 dakika başına sayı (skor üretme hızı) daha istikrarlıdır. İkisinin sezondan
-   sezona korelasyonunu EDA'da ayrı ayrı raporla.
-5. **Kısa sezonlar:** 2011-12 (lokavt, 66 maç), 2019-20 (pandemi kesintisi), 2020-21 (72 maç).
-   Maç başı istatistik kullandığımız için ölçek sorunu yok; hata analizinde bu sezonlara ayrıca bak.
-6. **Takas edilen oyuncular:** Aynı sezonda birden fazla takımda oynayanlar. Veri sözleşmesi
-   (`PLAYER_ID`, `SEZON_YIL`) benzersizliğini şart koşar; ihlal varsa GP ağırlıklı birleştir.
-7. **Seçim etkisi:** Değerlendirme kümesi t+1'de de en az 20 maç oynayanlarla sınırlı. Model
-   aslında "oyuncu anlamlı süre alırsa kaç sayı atar?" sorusunu cevaplar. README'de açıkça yaz.
-8. **Makullük sınırları:** Maç başı sayı tahminleri [0, 40] aralığında olmalı. Tahmin
-   ortalaması, gerçek hedef ortalamasından ±1 sayıdan fazla sapmamalı. Yaşın kısmi etkisi
-   genç oyuncularda pozitif, 31+ yaşta negatif olmalı.
+1. **Şut matematiği:** Şut başına beklenen sayı = isabet × değer: 2'lik için `2P% × 2`, 3'lük
+   için `3P% × 3`. %33,3 isabetli üçlük (1,0 sayı) %50 isabetli ikilikle aynı getiriyi sağlar.
+   Lig 3P%'si 2000'den beri ~%35-37 bandında; devrim isabetten değil, zaten verimli olan şutun
+   çok daha sık seçilmesinden geldi.
+2. **TS% mekaniği:** `TS% = PTS / (2 × (FGA + 0,44 × FTA))`. Üçlük 3 sayı olduğu için formül
+   üçlüğü tanım gereği ödüllendirir; 3PAr ile TS% arasındaki pozitif ilişkinin bir kısmı
+   mekaniktir. Bu yüzden ikinci model hedefi **2P%**'dir (üçlükle mekanik bağı yok).
+   `EFG_PCT`, `PTS`, `FGM`, `FG3M`, `FG_PCT` hedefi doğrudan içerdiği için öznitelik olamaz.
+3. **OFF_RATING oyuncu verimi değildir:** Advanced tablosundaki `OFF_RATING`, oyuncu sahadayken
+   takımın 100 hücumda attığı sayıdır. Model hedefi olarak kullanılmaz (K-027).
+4. **Lig toplamı yaklaşımı:** Lig toplamı = Σ(maç başı değer × GP), filtre uygulanmadan.
+   LeagueDashPlayerStats tüm oyuncuları içerdiği için gerçek lig toplamına yakındır ama
+   yaklaşıktır. Takım maç sayısı veride olmadığından payda hücumdur:
+   `HUCUM = FGA − OREB + TOV + 0,44 × FTA`. Tempo (maç başı hücum) bu yüzden gösterilmez (K-028).
+5. **Şut konumu yok:** Veride yalnızca 2'lik / 3'lük ayrımı var. "Mid-range'in ölümü",
+   köşe üçlüğü veya pota altı hakkında iddia kurulmaz; yalnızca "2'lik şutlar" denir.
+6. **Seçim ve ters nedensellik:** Oyuncu analizleri GP ≥ 20 ve MIN ≥ 10 ile sınırlı; sonuçlar
+   anlamlı süre alan oyuncular için geçerlidir. İyi şutörler daha çok üçlüğe yönlendirilir:
+   3PAr ile verim arasındaki ilişki rol seçimini ve ters nedenselliği içerir.
+7. **Lig geneli kayma:** Ligin tamamının verimi yıllar içinde arttı; `SEZON_YIL` bu bağlamı
+   taşır ve modelin tek başına en büyük SHAP payına sahiptir. Ağaç modelleri eğitim yıllarının
+   dışına ekstrapolasyon yapamaz; bu yüzden yorumlama (SHAP, kısmi bağımlılık, karşı-olgusal)
+   tüm yıllarda yeniden eğitilmiş modelle yapılır (K-029).
+8. **Kısa sezonlar:** 2011-12 (lokavt), 2019-20 (pandemi kesintisi), 2020-21 (72 maç). Oranlar
+   toplamlardan hesaplandığı için ölçek sorunu yok; yorumlarda anılır.
+9. **Takas edilen oyuncular:** Aynı sezonda birden fazla takımda oynayanlar GP ağırlıklı tek
+   satırda birleştirilir; (`PLAYER_ID`, `SEZON_YIL`) benzersizdir.
+10. **Makullük sınırları:** Her sezon için lig 3P% 0,30-0,40 · lig TS% 0,50-0,60 · şut başına
+    sayı 0,9-1,2 · 100 hücumda sayı 95-120. 3PAr 2000'de ~0,15-0,20, 2025'te ~0,38-0,45.
+    Dönem liderlerinde son dönemlerde bilinen şutörler (Curry, Harden, Lillard…) görünmeli.
+    Model doğrulama R² > 0,90 ise sızıntı şüphesi (Agent.md §6).
 
 ---
 
 ## 4. Fazlar
 
 Her faz için: **Görevler → Çıktılar → Bitti Tanımı (DoD)**. DoD'deki her madde bir komutla
-doğrulanır. Komut çalıştırılıp çıktı okunmadan madde "tamam" işaretlenmez.
+doğrulanır. Komut çalıştırılıp çıktı okunmadan madde "tamam" işaretlenmez. Fazlar uygulama
+planının görevleriyle birebir eşleşir (`docs/superpowers/plans/2026-11-22-ucluk-devrimi.md`).
 
-### Faz 0 — Kurulum
-- **Görevler:** İskelet.md'deki klasör yapısını oluştur; `requirements.txt`, `Makefile`,
-  `config.yaml`, `.gitignore` yaz; sanal ortam kur; `git init`; `logs/DURUM.md`,
-  `logs/ilerleme.md`, `KARARLAR.md` dosyalarını başlat.
-- **Çıktılar:** Çalışan iskelet, boş ama import edilebilir `src/` modülleri.
-- **DoD:** `make kur` exit 0 · `make test` exit 0 (en az bir duman testi) · `make lint` 0 hata.
+### Faz 0 — PPG'yi kaldır, iskeleti kur (Görev 1)
+- **Görevler:** Eski PPG modüllerini, testlerini, raporlarını ve `models/`'ı sil; `config.yaml`,
+  `requirements.txt` (jupyter, nbformat, ipykernel; streamlit yok), `Makefile` hedeflerini yeni
+  projeye göre güncelle; sentetik `conftest.py` yeni sözleşmeye uysun.
+- **Çıktılar:** `data/processed/birlesik_ham.csv` üreten `make veri`, import edilebilir `src/`.
+- **DoD:** `make test` · `make test-veri` · `make lint` exit 0.
 
-### Faz 1 — Veri Toplama ve Hedef
-- **Görevler:** `src/veri_topla.py` ile nba_api `LeagueDashPlayerStats` üzerinden her sezon için
-  `Base` ve `Advanced` ölçümleri (PerGame) çek, `data/raw/` altına sezon sezon önbelleğe al
-  (önbellek varsa API'ye gitme). İkisini birleştir. `src/hedef.py` ile ardışık sezon kontrolüyle
-  `HEDEF_PTS` oluştur.
-- **Çıktılar:** `data/processed/oyuncu_sezon.csv`
-- **DoD:** `make test` ve `make test-veri` 0 hata · satır sayısı 10.000-15.000
-  aralığında · `SEZON_YIL` 2000-2025 aralığının tamamını kapsıyor.
+### Faz 1 — Lig geneli tablo ve şut matematiği (Görev 2)
+- **Görevler:** `src/lig.py`: Σ(maç başı × GP) toplamları, hücum, PAR3, FG3A_100, PTS_100, TS%,
+  şut başına beklenen sayı (2'lik, 3'lük, genel).
+- **Çıktılar:** `lig_sezon_tablosu()`, `reports/lig_sezon.csv` (notebook yazar).
+- **DoD:** `tests/test_lig.py` geçer · gerçek veri makullük testleri (`test_veri.py`) geçer.
 
-### Faz 2 — Keşifsel Analiz (EDA)
-- **Görevler:** `src/eda.py` ile yaş eğrisi (delta yöntemi), ortalamaya dönüş grafiği,
-  PTS / MIN / PTS_36 için sezondan sezona korelasyonları üret.
-- **Çıktılar:** `reports/figures/yas_egrisi.png`, `ortalamaya_donus.png`,
-  `ardisik_korelasyon.png`; `reports/eda_bulgular.md` (tepe yaş, korelasyon değerleri,
-  hayatta kalma yanlılığı notu — sayılarla).
-- **DoD:** Üç grafik dosyası mevcut · `eda_bulgular.md` sayısal tepe yaşı ve üç korelasyonu
-  içeriyor · tepe yaş 24-30 aralığında (değilse kodu hatalı kabul et ve incele).
+### Faz 2 — Oyuncu düzeyi öznitelikler (Görev 3)
+- **Görevler:** `src/oyuncu.py`: filtre, PAR3 / FTR / FG2_PCT / BLK_36 (payda 0 → NaN, inf yok),
+  hacim eşikleri, GP ağırlıklı dönem liderleri.
+- **DoD:** `tests/test_oyuncu.py` geçer · lint 0.
 
-### Faz 3 — Öznitelik Mühendisliği
-- **Görevler:** `src/oznitelik.py` ile İskelet.md §4'teki öznitelik listesini üret. Gecikmeli
-  (lag) özniteliklerde ardışık sezon kontrolü uygula. Eksik geçmişi NaN bırak + `GECMIS_SEZON`.
-- **Çıktılar:** `data/processed/oznitelikler.csv`
-- **DoD:** `pytest tests/test_sizinti.py tests/test_oznitelik.py` 0 hata.
+### Faz 3 — Oyuncu tipleri (Görev 4)
+- **Görevler:** `src/tipler.py`: standartlaştırılmış 6 öznitelikle KMeans, k ∈ [4, 8] silüetle,
+  kural tabanlı deterministik adlandırma, sezon başına tip payları.
+- **Çıktılar:** `reports/tipler.json`.
+- **DoD:** `tests/test_tipler.py` geçer (determinizm, k aralığı, paylar toplamı 1, benzersiz ad).
 
-### Faz 4 — Baseline'lar, Bölme ve Modelleme
-- **Görevler:** `src/bolme.py` (zamansal bölme), `src/baseline.py` (naif + Marcel),
-  `src/model.py` (Ridge, RandomForest, LightGBM), `src/degerlendir.py` (MAE, RMSE, R²).
-  Hiperparametre ayarı yalnızca eğitim + doğrulama setiyle. En iyi modeli doğrulama MAE'sine
-  göre seç. **Test seti bu fazın sonunda yalnızca bir kez**, seçilen model ve iki baseline için
-  kullanılır.
-- **Çıktılar:** `models/en_iyi_model.joblib`, `reports/metrikler.json`,
-  `reports/model_karsilastirma.md`
-- **DoD:** `pytest tests/test_bolme.py tests/test_model.py` 0 hata · doğrulama MAE'si naif
-  baseline'dan düşük · `reports/test_kullanildi.flag` tam bir kez oluşturulmuş.
+### Faz 4 — Verim modeli (Görev 5)
+- **Görevler:** `src/verim_model.py`: TS_PCT ve FG2_PCT için zamansal bölme (eğitim ≤ 2019,
+  doğrulama 2020-2022, test 2023-2025), baseline'lar (eğitim ortalaması, Ridge), LightGBM ızgara +
+  erken durdurma (yalnız doğrulamayla), test bir kez ve bayrakla korumalı, tüm yıllarda yeniden
+  eğitim, SHAP, PAR3 kısmi bağımlılığı, karşı-olgusal (PAR3 + 0,10, [0, 1]'e kırpılır).
+- **Çıktılar:** `reports/verim_metrikler.json`, `reports/karsi_olgusal.json`,
+  `reports/test_kullanildi.flag`.
+- **DoD:** `tests/test_verim_model.py` geçer · bayrak farklı parametreyi reddediyor · alarm yok.
 
-### Faz 5 — Hata Analizi ve Yorumlama
-- **Görevler:** `src/yorumla.py` ile SHAP özet grafiği, yaş için kısmi bağımlılık grafiği
-  (EDA'daki yaş eğrisiyle karşılaştır), hata dağılımı (yaş grubu, önceki GP, takım değişikliği,
-  kısa sezonlar), en büyük 10 hata (isimleriyle, birer cümlelik açıklama).
-- **Çıktılar:** `reports/figures/shap_ozet.png`, `yas_kismi_bagimlilik.png`,
-  `reports/hata_analizi.md`
-- **DoD:** Dosyalar mevcut · Makullük sınırları (§3.8) sağlanıyor · yaş kısmi etkisinin
-  işaretleri beklentiyle uyumlu (uyumsuzsa nedenini `hata_analizi.md`'de açıkla).
+### Faz 5 — Notebook (Görev 6)
+- **Görevler:** `notebooks/ucluk_devrimi.ipynb`: 8 bölüm (giriş, matematik, lig, oyuncular,
+  tipler, model, karşı-olgusal, sonuç ve sınırlar). Kod hücreleri yalnızca `src/` çağırır ve
+  grafik çizer. `make notebook` yerinde, çıktılarıyla çalıştırır.
+- **Çıktılar:** `reports/` altındaki tüm CSV/JSON'lar, `reports/bulgular.json`,
+  `reports/figures/*.png`.
+- **DoD:** `make notebook` exit 0 · `tests/test_notebook.py` geçer · hata çıktısı yok · çıktılarda
+  yerel mutlak yol yok · makullük soruları (Agent.md §10).
 
-### Faz 6 — 2026-27 Tahmini ve Sunum
-- **Görevler:** En iyi modeli eğitim + doğrulama + test verisiyle yeniden eğit. LightGBM
-  quantile (alpha 0.1 ve 0.9) ile %80 tahmin aralığı üret. 2025-26 satırlarından
-  (GP ≥ 20, MIN ≥ 10) 2026-27 tahminlerini yaz. `app/streamlit_app.py` hazırla (yalnızca
-  yerelde; yayınlama kullanıcıya ait). README'yi İskelet.md §6'daki şablonla yaz.
-- **Çıktılar:** `reports/tahmin_2026_27.csv` (oyuncu, tahmin, alt, üst), `README.md`,
-  `app/streamlit_app.py`
-- **DoD:** `make hepsi` temiz klonda baştan sona exit 0 · `make test-tam` 0 hata ·
-  `python -c "import app.streamlit_app"` exit 0 · README tüm başlıkları içeriyor ·
-  aralıkların ≥%95'inde alt ≤ tahmin ≤ üst.
+### Faz 6 — Web sitesi (Görev 7)
+- **Görevler:** `src/web_sitesi.py` + `site/sablon.html` → `site/index.html`: 9 bölüm, grafikler
+  JSON'dan tarayıcıda SVG (koyu tema), sayılar yer tutuculardan, `anlati_kontrol` sabit metin
+  iddialarını verilere karşı denetler.
+- **DoD:** `make site` exit 0 · `tests/test_web_sitesi.py` geçer · tarayıcıda grafikler çizili,
+  375 px'te yatay kaydırma yok, konsol hatası yok.
+
+### Faz 7 — Belgeler ve son doğrulama (Görev 8)
+- **Görevler:** CLAUDE.md, İskelet.md, Agent.md, README yeni projeye göre; `KARARLAR.md`'ye
+  kararlar; temiz durumdan tam çalışma.
+- **DoD:** `reports/`, `site/index.html`, `data/processed/` silinmiş halden `make hepsi` exit 0 ·
+  `make test-tam` 0 başarısız · `make lint` 0 · sayılar commit edilmiş sürümle aynı ·
+  `logs/FINAL_RAPOR.md` yazıldı.
 
 ---
 
 ## 5. Kod Standartları
 
-- Python 3.11, tip ipuçları zorunlu, her public fonksiyonda Türkçe docstring.
-- Değişken ve sütun adları Türkçe karakter içermez (`SEZON_YIL`, `HEDEF_PTS`, `yas_egrisi`).
+- Python 3.11 uyumlu (venv 3.12, K-001), tip ipuçları zorunlu, her public fonksiyonda Türkçe docstring.
+- Değişken ve sütun adları Türkçe karakter içermez (`SEZON_YIL`, `PAR3`, `tip_paylari`).
 - Sabit değerler koda gömülmez; `config.yaml`'dan okunur (`src/ayarlar.py`).
 - Rastgelelik: her yerde `random_state = 42`.
 - `print` yerine `logging`. Hata yutma (`except: pass`) yasak.
 - Fonksiyonlar mümkün olduğunca saf: DataFrame alır, yeni DataFrame döndürür, girdiyi değiştirmez.
-- Notebook'lar yalnızca keşif içindir (`notebooks/`); doğruluğun kaynağı `src/` ve `make`'tir.
-- Her fazın sonunda yerel git commit'i: `git commit -m "faz-N: <özet>"`.
+- Hesaplama mantığı `src/`'de yaşar ve test edilir; notebook anlatır, çağırır ve çizer.
+  Doğruluğun kaynağı `src/` + `make`'tir.
+- Notebook'ta `src` logger'ları WARNING düzeyinde: yayımlanan çıktılarda yerel yol olmaz (K-032).
+- Her faz sonunda yerel git commit'i; `git push` yok.
 
 ## 6. Komutlar
 
+Windows'ta Git Bash'te `./make <hedef>` veya `make.bat <hedef>`; GNU make yoksa aynı Makefile
+`mini_make.py` ile çalışır (K-002).
+
 ```
-make kur         # sanal ortam + bağımlılıklar
-make veri        # Faz 1
-make eda         # Faz 2
-make oznitelik   # Faz 3
-make egit        # Faz 4 (doğrulama)
-make test-degerlendir  # Faz 4 sonu, test setini bir kez kullanır
-make yorumla     # Faz 5
-make tahmin      # Faz 6
-make test        # birim testleri (sentetik veri)
-make test-veri   # gerçek veri testleri (Faz 1+)
-make test-tam    # tüm testler (Faz 6 ve son kontrol)
-make lint        # ruff
-make hepsi       # veri → tahmin, tüm zincir
+make kur        # sanal ortam + bağımlılıklar
+make veri       # data/raw önbelleği → data/processed/birlesik_ham.csv
+make notebook   # notebooks/ucluk_devrimi.ipynb'yi yerinde çalıştırır → reports/
+make site       # reports/ → site/index.html
+make test       # birim testleri (sentetik veri)
+make test-veri  # gerçek veri testleri
+make test-tam   # tüm testler (veri + rapor dahil)
+make lint       # ruff (src, tests, mini_make.py)
+make hepsi      # veri → notebook → site
 ```
 
 ## 7. Kesin Yasaklar (özet — tam liste İskelet.md §7)
 
 - Testi geçirmek için testi zayıflatmak veya silmek.
-- Test setini hiperparametre ayarı, model seçimi veya öznitelik seçimi için kullanmak.
-- t+1 bilgisini öznitelik yapmak; yaş eğrisini tüm veriden hesaplayıp öznitelik yapmak.
+- Test setini hiperparametre ayarı, model seçimi veya öznitelik seçimi için kullanmak; test
+  sonucuna bakıp modele geri dönmek.
+- Model sonuçlarını, kısmi bağımlılığı veya karşı-olgusalı nedensellik gibi sunmak.
+- Sitede, README'de veya notebook metninde dosyadan gelmeyen sayı yazmak.
 - `data/raw/` önbelleğini silmek; proje klasörü dışında dosya değiştirmek; `git push`.
 - Kullanıcıya soru sormak veya onay beklemek.

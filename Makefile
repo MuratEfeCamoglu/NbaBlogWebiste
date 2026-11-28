@@ -1,4 +1,4 @@
-# NBA oyuncu sayi tahmini — tek dogruluk kaynagi olan komut tanimlari.
+# NBA ucluk devrimi — tek dogruluk kaynagi olan komut tanimlari.
 # Girintiler TAB karakteridir. GNU make yoksa ./make (veya make.bat) bu dosyayi
 # mini_make.py ile ayni anlamda calistirir (bkz. KARARLAR.md K-002).
 

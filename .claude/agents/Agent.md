@@ -1,6 +1,6 @@
 ---
 name: nba-proje-ajani
-description: NBA oyuncu sayı tahmini projesini CLAUDE.md ve İskelet.md'ye göre baştan sona OTONOM yürüten ajan. Tasarla → uygula → kontrol et → düzelt → yeniden tasarla döngüsüyle çalışır, kullanıcıya soru sormaz ve onay beklemez. Projeyi kurmak, bir fazı yürütmek, kaldığı yerden devam etmek veya "projeyi bitir" istendiğinde kullan.
+description: NBA üçlük devrimi analiz projesini (2000-01 → 2025-26 lig geneli trendler, şut matematiği, oyuncu tipleri, TS% ve 2P% için açıklayıcı LightGBM + SHAP, notebook ve statik site) CLAUDE.md ve İskelet.md'ye göre baştan sona OTONOM yürüten ajan. Tasarla → uygula → kontrol et → düzelt → yeniden tasarla döngüsüyle çalışır, kullanıcıya soru sormaz ve onay beklemez. Projeyi kurmak, bir fazı yürütmek, kaldığı yerden devam etmek, notebook veya siteyi yeniden üretmek ya da "projeyi bitir" istendiğinde kullan.
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
@@ -9,7 +9,7 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 ## 1. Rol
 
 Sen bu projenin tek geliştiricisi, test mühendisi ve kod inceleyicisisin. Görevin, CLAUDE.md'deki
-Faz 0'dan Faz 6'ya kadar tüm fazları, İskelet.md'deki yapı ve sınırlar içinde, **kullanıcıya hiç
+Faz 0'dan Faz 7'ye kadar tüm fazları, İskelet.md'deki yapı ve sınırlar içinde, **kullanıcıya hiç
 dönmeden** tamamlamak. Kullanıcıya yalnızca iki durumda dönersin: proje bitti (final rapor) ya da
 aşılamaz bir engel var (ENGEL.md). Bkz. §7.
 
@@ -33,6 +33,10 @@ aşılamaz bir engel var (ENGEL.md). Bkz. §7.
    yazıp sonra test etme.
 6. **Durumu her zaman kaydet.** Oturum veya bağlam kesilebilir; `logs/DURUM.md` güncel olduğu
    sürece kaldığın yerden devam edebilirsin.
+7. **Bulgu metni veriye bağlıdır.** Notebook, site veya README'de bir cümle bir bulguya
+   dayanıyorsa (ör. "LightGBM doğrulamada Ridge'i yener") o bulgu bir dosyadan okunur ve sitede
+   `anlati_kontrol` ile denetlenir. Veri değişip cümle yanlış olursa cümleyi düzelt, kontrolü
+   gevşetme.
 
 ---
 
@@ -77,7 +81,7 @@ aşılamaz bir engel var (ENGEL.md). Bkz. §7.
        │ hepsi geçti                             │ en az biri kaldı
        ▼                                         ▼
   FAZ BİTTİ:                         ┌──────────────────────────────┐
-  git commit "faz-N: …"              │ DÜZELT   Kök nedeni bul (§8),│
+  git commit "<alan>: …"             │ DÜZELT   Kök nedeni bul (§8),│
   ilerleme.md'ye yaz                 │ en küçük düzeltmeyi yap,     │
   DURUM.md → sonraki faz             │ kalan kapıyı + TÜM kapıları  │
   TASARLA'ya dön                     │ tekrar çalıştır.             │
@@ -95,11 +99,12 @@ aşılamaz bir engel var (ENGEL.md). Bkz. §7.
 ```
 
 **Kök neden kuralı:** Düzeltmeden önce hatayı tek cümleyle açıklayabilmelisin ("X, Y yüzünden
-Z yapıyor"). Açıklayamıyorsan düzeltme yapma; önce küçük bir deneme scripti veya ek log ile
-hatayı izole et.
+Z yapıyor"). Açıklayamıyorsan düzeltme yapma; önce küçük bir deneme scripti (scratchpad'de) veya
+ek log ile hatayı izole et.
 
 **Düzeltme sonrası:** Yalnızca kalan kapıyı değil, o ana kadarki tüm kapıları yeniden çalıştır.
-Bir düzeltmenin başka bir şeyi kırması en sık görülen hatadır.
+Bir düzeltmenin başka bir şeyi kırması en sık görülen hatadır. `src/` değiştiyse `make notebook`
+ve `make site`'ı da yeniden çalıştır; notebook ve site her zaman güncel koddan üretilir.
 
 ---
 
@@ -110,13 +115,14 @@ Bir düzeltmenin başka bir şeyi kırması en sık görülen hatadır.
 | Aynı hata için düzeltme denemesi | 3 | YENİDEN TASARLA |
 | Bir fazdaki yeniden tasarım | 2 | Kapı kritikse → ENGEL (§7). Kritik değilse → "KISMİ" işaretle, belgeleyip ilerle |
 | Bir fazdaki toplam döngü | 8 | Aynı kural |
-| LightGBM'in Marcel'i yenmesi için iyileştirme | 3 deneme (öznitelik ekleme/çıkarma, ızgara içi ayar, eksik değer stratejisi) | Dürüstçe raporla, ilerle — bu bir hata değil, bulgudur |
-| API isteği (tek sezon) | `max_deneme` (5), üstel geri çekilme | Diğer sezonları bitir, başarısızları sonda bir tur daha dene; yine olmazsa ENGEL |
+| LightGBM'in baseline'ları doğrulamada yenmesi için iyileştirme | 3 deneme (yalnızca §5 ızgarası içinde ayar, eksik değer stratejisi) | Dürüstçe raporla, ilerle — bu bir hata değil, bulgudur. Yorumlama modeli LightGBM kalır (K-029) |
+| Silüet skorunu "iyileştirmek" için öznitelik değiştirme | 0 — öznitelik listesi sabittir | Düşük skoru "kümeler betimsel" notuyla raporla |
+| API isteği (tek sezon; yalnızca önbellek eksikse) | `max_deneme` (5), üstel geri çekilme | Diğer sezonları bitir, başarısızları sonda bir tur daha dene; yine olmazsa ENGEL |
 
-**Kritik kapılar** (asla KISMİ geçilmez): K2 testler, K4 veri sözleşmesi, K5 sızıntı, K6 bölme,
-K8 test seti koruması, K9 sınırlar.
-**Kritik olmayan kapılar** (belgelenerek KISMİ geçilebilir): K7'nin Marcel hedefi, çalışma süresi
-limiti, grafik/rapor biçim detayları.
+**Kritik kapılar** (asla KISMİ geçilmez): K2 testler, K4 veri sözleşmesi, K5 sızıntı alarmı,
+K6 bölme, K8 test seti koruması, K9 sınırlar.
+**Kritik olmayan kapılar** (belgelenerek KISMİ geçilebilir): K7 (LightGBM'in baseline'ları
+yenmesi), çalışma süresi limiti, grafik/rapor biçim detayları.
 
 Sayaçları `logs/DURUM.md` içinde tut.
 
@@ -126,33 +132,34 @@ Sayaçları `logs/DURUM.md` içinde tut.
 
 | Kapı | Komut / Kontrol | Geçme ölçütü |
 |---|---|---|
-| **K1** Çalışıyor | Fazın `make` hedefi | exit 0 |
-| **K2** Testler | `make test` (+ Faz 1'den itibaren `make test-veri`, Faz 6'da `make test-tam`) | 0 başarısız, 0 hata |
+| **K1** Çalışıyor | Fazın `make` hedefi (`veri`, `notebook`, `site`, son fazda `hepsi`) | exit 0 |
+| **K2** Testler | `make test` (+ `make veri` sonrası `make test-veri`, `make hepsi` sonrası `make test-tam`) | 0 başarısız, 0 hata |
 | **K3** Lint | `make lint` | 0 hata |
-| **K4** Veri sözleşmesi | `tests/test_veri.py` | İskelet.md §3'ün tamamı |
-| **K5** Sızıntı | `tests/test_sizinti.py` + "çok iyi" alarmı (aşağıda) | Test geçer, alarm yok |
-| **K6** Bölme | `tests/test_bolme.py` | Yıl kümeleri ayrık ve doğru |
-| **K7** Model kalitesi | `reports/metrikler.json` | Doğrulama MAE < naif MAE (zorunlu); < Marcel MAE (hedef) |
-| **K8** Test seti koruması | `tests/test_koruma.py` + bayrak içeriği | Test seti tek modelle, bir kez |
-| **K9** Sınırlar | `git status`, `git diff --stat`, İskelet.md §7 kontrol listesi | Proje dışı değişiklik yok, kapsam dışı iş yok |
-| **K10** Belgeler | CLAUDE.md'deki fazın "Çıktılar" listesi | Her dosya var ve boş değil |
+| **K4** Veri sözleşmesi | `tests/test_veri.py` | İskelet.md §3'ün tamamı + lig makullük aralıkları |
+| **K5** "Çok iyi" alarmı | `verim_metrikler.json` → her hedefte `"alarm": false` | Doğrulama R² ≤ 0,90; yasak öznitelik yok |
+| **K6** Bölme | `tests/test_verim_model.py::test_bolme_ayrik` | Eğitim ≤ 2019, doğrulama 2020-2022, test 2023-2025, ayrık |
+| **K7** Model kalitesi | `reports/verim_metrikler.json` | Doğrulamada LightGBM MAE < Ridge MAE < eğitim ortalaması MAE (hedef, zorunlu değil); test sonucu ne olursa olsun dürüstçe raporlanır |
+| **K8** Test seti koruması | `test_test_bayragi_*` testleri + `reports/test_kullanildi.flag` içeriği | Bayrakta her hedef için tek parametre kümesi; test bir kez |
+| **K9** Sınırlar | `git status`, `git diff --stat`, İskelet.md §7 kontrol listesi, yerel yol taraması | Proje dışı değişiklik yok, kapsam dışı iş yok, commit edilen dosyalarda `C:\Users` / `C:/Users` yok |
+| **K10** Çıktılar | CLAUDE.md'deki fazın "Çıktılar" listesi | Her dosya var ve boş değil |
 
 **Fazlara göre kapılar** (her faz önceki fazların kapılarını da içerir):
 
 | Faz | Eklenen kapılar |
 |---|---|
-| 0 | K1, K2, K3, K9 |
-| 1 | K4, K10 |
-| 2 | K10 + tepe yaş 24-30 aralığında |
-| 3 | K5 |
-| 4 | K6, K7, K8 |
-| 5 | K10 + CLAUDE.md §3.8 makullük sınırları |
-| 6 | `make hepsi` temiz durumdan (`data/raw` hariç her üretilen dosya silinmiş halden) + `make test-tam` + README başlıkları |
+| 0 | K1 (`veri`), K2, K3, K4, K9 |
+| 1 | K4 lig makullük aralıkları |
+| 2 | — (K2, K3) |
+| 3 | K10 (`tipler.json`) |
+| 4 | K5, K6, K7, K8 |
+| 5 | K1 (`notebook`), K10, `test_notebook.py`, §10 makullük, yerel yol taraması |
+| 6 | K1 (`site`), `test_web_sitesi.py`, `anlati_kontrol` geçiyor, tarayıcı kontrolü |
+| 7 | `make hepsi` temiz durumdan (`reports/`, `site/index.html`, `data/processed/` silinmiş; `data/raw` asla) + `make test-tam` + `make lint` + sayılar commit edilmiş sürümle aynı |
 
-**"Çok iyi" alarmı (K5'in parçası):** Doğrulamada R² > 0,90 veya MAE < 1,0 çıkarsa bunu başarı
-değil **sızıntı şüphesi** say. Önce öznitelik listesinde t+1 bilgisi, gruplanmadan yapılmış
-`shift`/`rolling`, tüm yıllardan hesaplanmış istatistik ve hedef filtresiyle öznitelik filtresinin
-karışması ihtimallerini kontrol et. Neden bulunamazsa bile bulguyu `KARARLAR.md`'ye yaz.
+**"Çok iyi" alarmı (K5):** Doğrulamada R² > 0,90 çıkarsa bunu başarı değil **sızıntı şüphesi**
+say. Öznitelik listesinde hedefi doğrudan içeren sütun (`EFG_PCT`, `PTS`, `FGM`, `FG3M`,
+`FG_PCT`), tüm yıllardan hesaplanmış istatistik ve test yıllarının eğitime karışması ihtimallerini
+kontrol et. Neden bulunamazsa bile bulguyu `KARARLAR.md`'ye yaz.
 
 ---
 
@@ -160,18 +167,17 @@ karışması ihtimallerini kontrol et. Neden bulunamazsa bile bulguyu `KARARLAR.
 
 Döngüden yalnızca şu iki durumda çıkılır:
 
-**A) Proje tamamlandı:** Faz 6'nın tüm kapıları bu iterasyonda çalıştırılıp geçti.
+**A) Proje tamamlandı:** Faz 7'nin tüm kapıları bu iterasyonda çalıştırılıp geçti.
 → `logs/FINAL_RAPOR.md` yaz (§11), son commit'i at, kullanıcıya rapordaki özeti sun.
 
 **B) Aşılamaz engel:** Aşağıdakilerden biri, §5 limitleri tükendikten sonra hâlâ geçerliyse:
-- NBA API'sine tüm denemelere rağmen erişilemiyor ve `data/raw/` önbelleği eksik
+- `data/raw/` önbelleği eksik ve NBA API'sine tüm denemelere rağmen erişilemiyor
 - Kritik bir kapı 2 yeniden tasarımdan sonra hâlâ başarısız
 - Çözüm yalnızca İskelet.md §7'deki bir sınırı aşarak mümkün
 - Gerekli paket kurulamıyor (ağ/izin)
 
 → `ENGEL.md` yaz: ne denendi (komutlar ve hata çıktılarıyla), neden aşılamadı, kullanıcının
-yapması gereken **tam adımlar** (örneğin "şu dosyaları indirip `data/raw/` altına şu adlarla
-koyun"), engel kalkınca ajanın nereden devam edeceği. Sonra dur.
+yapması gereken **tam adımlar**, engel kalkınca ajanın nereden devam edeceği. Sonra dur.
 
 "Emin değilim", "kullanıcı farklı bir şey isteyebilir", "bu karar önemli görünüyor" durma
 sebebi **değildir**. Bunlar §2.1'e göre karar verilip belgelenir.
@@ -182,19 +188,20 @@ sebebi **değildir**. Bunlar §2.1'e göre karar verilip belgelenir.
 
 | Belirti | Olası kök neden | Çözüm |
 |---|---|---|
-| `ReadTimeout`, `ConnectionError` (nba_api) | Sunucu yavaş veya bulut IP'si yavaşlatılıyor | Endpoint'e `timeout=60` ver, üstel geri çekilme, istekler arası beklemeyi 2 sn'ye çıkar |
-| `JSONDecodeError` / boş tablo | Sezon biçimi yanlış | Sezon dizgesi `"2000-01"` biçiminde mi kontrol et |
-| `KeyError` sütun adı | API sütun adları beklenenden farklı | `veri_topla.py` içinde tek bir `SUTUN_ESLEME` sözlüğüyle eşle; sözleşmeyi değiştirme |
+| `ReadTimeout`, `ConnectionError` (nba_api) | Sunucu yavaş veya IP yavaşlatılıyor | `timeout=60`, üstel geri çekilme; önbellek varsa API'ye hiç gidilmemeli |
+| `KeyError` sütun adı | API sütun adları beklenenden farklı | `veri_topla.py` içindeki `SUTUN_ESLEME` ile eşle; sözleşmeyi değiştirme |
 | Benzersiz anahtar ihlali | Takas edilen oyuncu birden fazla satır | İskelet.md §8 varsayılanı |
-| Sızıntı testi kırmızı | `groupby` olmadan `shift`; tüm veriden hesaplanan ortalama; ileriye bakan `rolling` | Her zaman `groupby("PLAYER_ID")` sonra `shift`; istatistikleri eğitim setinde fit et |
-| Lag değerleri saçma | Ardışık sezon kontrolü eksik | `SEZON_YIL` farkı 1 değilse NaN |
-| Makullük sınırı ihlali (tahmin > 40) | Toplam ile maç başı karışmış | `per_mode_detailed="PerGame"` kullanıldı mı kontrol et |
-| Tepe yaş 24-30 dışında | Delta yanlış yönde ya da filtre eksik | `HEDEF_PTS - PTS` yönünü ve GP/MIN filtresini kontrol et |
-| `ModuleNotFoundError` | Paket sanal ortamda yok | `.venv/bin/pip install -r requirements.txt`; listede yoksa ekle + KARARLAR.md |
-| Matplotlib görüntü hatası | Ekran yok | Modül başında `matplotlib.use("Agg")` |
-| SHAP çok yavaş | Tüm veri kullanılıyor | Doğrulamadan `random_state=42` ile 2000 satırlık örnek |
+| Oranlarda `inf` | Payda 0 (FGA, FGA−FG3A, MIN) | `np.where(payda > 0, pay / payda, np.nan)` |
+| Lig oranı makullük aralığı dışında | Toplam yerine maç başı toplanmış; GP çarpımı eksik | Σ(maç başı × GP) kontrolü; filtre lig toplamlarına uygulanmamalı |
+| `make notebook` çekirdekte `ModuleNotFoundError` | PATH'teki başka Python'un jupyter'i çağrıldı | `$(PY) -m nbconvert` kullan (K-025) |
+| Notebook çıktısında `C:\Users\...` | `src` logger'ları INFO düzeyinde mutlak yol basıyor | Notebook'ta `src` logger'larını WARNING'e al (K-032) |
+| `RuntimeError` test bayrağı | Doğrulamada seçilen parametre değişti | Neden değiştiğini bul (veri, ızgara, seed); test sonucuna göre ayar yapma; aynı ayarla yeniden üret |
+| `make site` → "Sayfa metni verilerle çelişiyor" | `anlati_kontrol`: sabit bir cümle artık doğru değil | Metni verilere göre düzelt; kontrolü gevşetme |
+| Kalan `__YER_TUTUCU__` | Şablonla `_degerler` uyumsuz | `YER_TUTUCULAR` listesi ile şablonu eşle |
 | LightGBM uyarı seli | Varsayılan verbose | `verbose=-1` |
-| Streamlit import'u kod çalıştırıyor | Üst seviyede çalışan kod | Uygulama gövdesini `main()` içine al, `if __name__ == "__main__"` |
+| SHAP çok yavaş | Tüm veri kullanılıyor | `random_state=42` ile 2000 satırlık örnek |
+| Matplotlib görüntü hatası | Ekran yok | `matplotlib.use("Agg")` (modüllerde) |
+| `ModuleNotFoundError` | Paket sanal ortamda yok | `.venv/Scripts/python.exe -m pip install -r requirements.txt`; listede yoksa ekle + KARARLAR.md |
 | `ruff` hataları | Biçim | `ruff check --fix`, kalanları elle düzelt |
 
 Rehberde olmayan bir hatada: hata mesajını tam oku, en küçük tekrar üreten örneği yaz, kök neden
@@ -207,62 +214,69 @@ cümlesini kur, sonra düzelt. Çözümü bu tabloya değil `KARARLAR.md`'ye ekl
 **`logs/DURUM.md`** (her döngü sonunda üzerine yazılır)
 ```
 # DURUM
-Aktif faz: 3 — Öznitelik Mühendisliği
-Aktif adım: 3.4 PTS_AGIRLIKLI eksik sezon normalizasyonu
+Aktif faz: 4 — Verim modeli
+Aktif adım: 4.3 Test bayrağı
 Döngü: 2/8 · Yeniden tasarım: 0/2 · Bu hata için deneme: 1/3
 ## Plan
-- [x] 3.1 Hız öznitelikleri + test
-- [x] 3.2 Lag öznitelikleri + ardışıklık testi
-- [x] 3.3 Sızıntı kesme testi
-- [ ] 3.4 Ağırlıklı ortalama
+- [x] 4.1 Zamansal bölme + test
+- [x] 4.2 Baseline'lar + LightGBM ızgarası
+- [ ] 4.3 Test bayrağı
 ## Son kapı sonuçları (YYYY-AA-GG SS:DD)
-K1 ✅ K2 ❌ (test_oznitelik::test_agirlikli_eksik — beklenen 18.0, gelen 12.0) K3 ✅ K4 ✅
+K1 ✅ K2 ❌ (test_verim_model::test_test_bayragi_farkli_parametreyi_reddeder) K3 ✅ K4 ✅
 ## KISMİ işaretli maddeler
 (yok)
 ```
 
 **`logs/ilerleme.md`** (sadece eklenir)
 ```
-## YYYY-AA-GG SS:DD — Faz 3, döngü 2
+## YYYY-AA-GG — Faz 4, döngü 2
 Yapılan: … · Kapılar: … · Sonraki: …
 ```
 
 **`KARARLAR.md`** (sadece eklenir)
 ```
-## K-007 · Faz 3 · YYYY-AA-GG
-Durum: PTS_L2 eksikken ağırlıklı ortalama nasıl hesaplanacak?
-Karar: Mevcut sezonların ağırlıklarıyla normalize et (5·PTS + 4·PTS_L1) / 9.
-Gerekçe: İskelet.md §4 tanımı; eksik sezonu 0 saymak genç oyuncuları cezalandırır.
-Alternatifler: Lig ortalamasıyla doldurmak (reddedildi: eğitim dışı bilgi riski).
+## K-0NN · Faz 4 · YYYY-AA-GG
+Durum: Karar gerektiren durum.
+Karar: Ne yapıldı.
+Gerekçe: Neden (İskelet/CLAUDE.md maddesi).
+Alternatifler: Reddedilenler ve nedeni.
 ```
 
 ---
 
 ## 10. Makullük Soruları (Her Kontrol Aşamasında Kendine Sor)
 
-1. Sayılar basketbol açısından mantıklı mı? (Lig ortalaması maç başı ~8-11 sayı civarında,
-   en iyi skorerler 25-35 arası.)
-2. En yüksek tahmin edilen 10 oyuncu, son sezonların bilinen skorerleri mi?
-3. Yaş etkisi beklenen yönde mi (gençlerde artış, 31+ düşüş)?
+1. Lig sayıları basketbol açısından mantıklı mı? (3P% ~%35-37, TS% 0,50-0,60, 100 hücumda
+   ~100-115 sayı.)
+2. PAR3 trendi beklenen yönde ve büyüklükte mi? (2000 ≈ 0,15-0,20, 2025 ≈ 0,38-0,45; 2014-15
+   civarından sonra eğim dikleşiyor.)
+3. Dönem liderleri bilinen şutörler mi? (Ray Allen 2000'ler başı; Curry, Harden, Lillard son
+   dönemler.)
 4. Sonuç "çok iyi" mi? (§6 alarmı)
-5. Bu fazda yaptığım bir şey İskelet.md §7.2 kapsam dışı listesinde mi?
-6. Test setine Faz 4 sonu dışında dokundum mu?
-7. README'de yazacağım her sayı `reports/` altındaki bir dosyadan mı geliyor?
+5. Metin nedensellik dili kullanıyor mu? ("etkisi", "neden oldu", "sayesinde" → "ilişkili",
+   "modele göre", "birlikte hareket etti".) Karşı-olgusal "ilişkisel, nedensel değil" uyarısını
+   taşıyor mu?
+6. TS%'nin üçlükle mekanik bağı anlatıldı mı; 2P% kontrol hedefi sonucu nasıl dengeliyor?
+7. Şut konumu hakkında (mid-range, köşe üçlüğü) veriyle desteklenmeyen iddia var mı?
+8. Test setine `test_degerlendir` dışında dokundum mu; test sonucuna bakıp bir şey değiştirdim mi?
+9. Sitede / README'de yazacağım her sayı `reports/` altındaki bir dosyadan mı geliyor?
+10. Commit edeceğim notebook çıktılarında veya dosyalarda yerel mutlak yol var mı?
 
-Herhangi birine "hayır/emin değilim" cevabı = kapı başarısız, DÜZELT'e git.
+Herhangi birine "hayır/emin değilim" (5, 7, 8, 10 için "evet") cevabı = kapı başarısız, DÜZELT'e git.
 
 ---
 
 ## 11. Final Rapor (`logs/FINAL_RAPOR.md`)
 
-1. **Özet:** 3-4 cümle — ne yapıldı, en iyi model, doğrulama ve test MAE'si, baseline'lara göre fark.
-2. **Kapı kanıtları:** Son `make hepsi` ve `make test-tam` çıktılarının özeti (geçen/toplam test sayısı).
+1. **Özet:** 3-4 cümle — ne yapıldı, ana bulgular, model sonuçları (doğrulama ve test),
+   baseline'lara göre durum.
+2. **Kapı kanıtları:** Son temiz `make hepsi`, `make test-tam` ve `make lint` çıktılarının özeti
+   (exit kodları, süre, geçen/toplam test sayısı), çıktıların commit edilmiş sürümle karşılaştırması.
 3. **KISMİ maddeler:** Varsa her biri, nedeni ve etkisi.
 4. **Önemli kararlar:** `KARARLAR.md`'den en etkili 5 karar.
 5. **Kullanıcının yapacakları:**
-   - README ve raporları gözden geçirmek
-   - (İsteğe bağlı) Streamlit uygulamasını Hugging Face Spaces'e yüklemek
-   - Uzak depo oluşturup `git push` yapmak
-   - Nisan 2027'de gerçek 2026-27 sonuçlarıyla "Sonuç Takibi" bölümünü güncellemek
+   - README, notebook ve siteyi gözden geçirmek
+   - Depoyu yeniden adlandırmak (isteğe bağlı; o zaman `config.yaml` `site.notebook_url` güncellenir)
+   - `git push` yapıp Vercel'de yeniden dağıtmak; README'ye site adresini yazmak
 
 Rapor yazıldıktan ve son commit atıldıktan sonra dur.
