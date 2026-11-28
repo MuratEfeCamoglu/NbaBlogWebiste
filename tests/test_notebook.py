@@ -9,17 +9,32 @@ import pytest
 
 from src.ayarlar import KOK_DIZIN
 
+# Notebook'un `sekil_kaydet` ile reports/figures altına yazdığı grafikler.
+SEKILLER = [
+    "sut_basi.png", "lig_par3.png", "lig_verim.png", "hacim.png", "par3_dagilim.png",
+    "tip_paylari.png", "shap_ts.png", "shap_fg2.png", "kismi_par3.png", "karsi_olgusal.png",
+]
+# Sitenin (`anlati_kontrol`, yer tutucular) bulgular.json'dan okuduğu anahtarlar.
+BULGU_ANAHTARLARI = ["esik_ust_yil", "iki_esit_ustun_yillar", "satir", "oyuncu_sezon_filtreli"]
+
 
 @pytest.mark.rapor
 def test_notebook_ciktilari() -> None:
-    """Sitenin okuduğu rapor dosyaları dolu, notebook hatasız çalışmış, PAR3 artmış."""
+    """Sitenin okuduğu rapor dosyaları dolu, notebook baştan sona hatasız çalışmış, grafikler
+    yazılmış, bulgular.json beklenen anahtarları içeriyor ve PAR3 artmış."""
     r = KOK_DIZIN / "reports"
     for ad in ["lig_sezon.csv", "hacim.csv", "donem_liderleri.csv", "tipler.json",
                "verim_metrikler.json", "karsi_olgusal.json", "bulgular.json"]:
         assert (r / ad).stat().st_size > 0
     nb = nbformat.read(KOK_DIZIN / "notebooks/ucluk_devrimi.ipynb", as_version=4)
     kod = [h for h in nb.cells if h.cell_type == "code"]
-    assert all(h.get("outputs") is not None for h in kod)
+    assert kod
+    assert all(h.execution_count is not None for h in kod)
     assert not any(o.get("output_type") == "error" for h in kod for o in h.outputs)
     b = json.loads((r / "bulgular.json").read_text(encoding="utf-8"))
     assert b["par3_son"] > b["par3_ilk"]
+    eksik = [a for a in BULGU_ANAHTARLARI if a not in b]
+    assert not eksik, f"bulgular.json'da eksik anahtarlar: {eksik}"
+    sekil = r / "figures"
+    for ad in SEKILLER:
+        assert (sekil / ad).stat().st_size > 0, ad

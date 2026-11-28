@@ -108,6 +108,16 @@ def test_anlati_varsayimi_bozulursa_hata() -> None:
         web_sitesi.anlati_kontrol(veri, bulgular)
 
 
+def test_karsi_oyuncu_sayisi_ortalamayi_saymaz() -> None:
+    """Karşı-olgusal oyuncu sayısı "Ortalama oyuncu" satırını saymaz."""
+    lig, hacim, liderler, tipler, metrik, karsi = _sentetik_girdiler()
+    for h in HEDEFLER:
+        karsi[h] = [*karsi[h], {**karsi[h][0], "PLAYER_NAME": "Ortalama oyuncu"}]
+    veri = web_sitesi.site_verisi(lig, hacim, liderler, tipler, metrik, karsi)
+    assert len(veri["karsi"]) == 2
+    assert web_sitesi.karsi_oyuncu_sayisi(veri) == 1
+
+
 def test_shap_payi() -> None:
     """SEZON_YIL'ın toplam ortalama |SHAP| içindeki payı doğru hesaplanır."""
     veri = web_sitesi.site_verisi(*_sentetik_girdiler())
@@ -162,6 +172,7 @@ def test_site_uretildi() -> None:
     assert "2026-27" not in html
     assert "büyük kısmı oyuncudan değil" not in html
     assert "neden oldu" not in html
+    assert "aritmetiğinden geliyor" not in html
     for komut in ("make kur", "make hepsi"):
         assert komut in html
     ayr = _Ayristirici()

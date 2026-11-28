@@ -169,6 +169,20 @@ def test_test_bayragi_farkli_parametreyi_reddeder(tmp_path) -> None:
     assert json.loads(bayrak.read_text(encoding="utf-8")) == kayit
 
 
+def test_test_bayragi_best_iteration_farkini_kabul_eder(tmp_path) -> None:
+    """Aynı num_leaves/learning_rate, farklı best_iteration (başka makinede erken durdurma)
+    reddedilmez ve bayraktaki kayıt değişmez."""
+    egitim, dog, test = zamansal_bol(_hazir(), BOLME)
+    model, param = lgbm_ayarla(egitim, dog, "TS_PCT", OZN, IZGARA, 42)
+    bayrak = tmp_path / "test_kullanildi.flag"
+    ilk = vm.test_degerlendir(model, param, test, "TS_PCT", OZN, bayrak)
+    kayit = json.loads(bayrak.read_text(encoding="utf-8"))
+    kaymis = {**param, "best_iteration": param["best_iteration"] + 7}
+    ikinci = vm.test_degerlendir(model, kaymis, test, "TS_PCT", OZN, bayrak)
+    assert ikinci == pytest.approx(ilk)
+    assert json.loads(bayrak.read_text(encoding="utf-8")) == kayit
+
+
 def test_test_bayragi_yeni_hedef_eklenir(tmp_path) -> None:
     """Bayrakta olmayan hedef eklenir, mevcut hedefin kaydı korunur."""
     egitim, dog, test = zamansal_bol(_hazir(), BOLME)

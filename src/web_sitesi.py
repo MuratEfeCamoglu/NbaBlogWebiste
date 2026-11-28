@@ -18,6 +18,7 @@ from typing import Any
 import pandas as pd
 
 from src.ayarlar import KOK_DIZIN, ayarlari_yukle, loglama_kur, yol_al
+from src.verim_model import ORTALAMA_OYUNCU
 
 LOG = logging.getLogger(__name__)
 
@@ -43,7 +44,7 @@ YER_TUTUCULAR: tuple[str, ...] = (
     "__KISMI_FG2_SON__", "__KISMI_X_SON__", "__ARTIS__", "__KARSI_TS_MAKS__",
     "__MIN_GP__", "__MIN_DK__", "__FTA_KATSAYI__", "__K_MIN__", "__K_MAX__",
     "__EGITIM_SON__", "__DOG_ILK__", "__DOG_SON__", "__TEST_ILK__", "__TEST_SON__",
-    "__SHAP_TS_PAY__", "__SHAP_FG2_PAY__",
+    "__SHAP_TS_PAY__", "__SHAP_FG2_PAY__", "__KARSI_N__",
 )
 # Testte Ridge ile LightGBM "kabaca berabere" sayılırken izin verilen göreli MAE farkı.
 BERABERE_ESIK = 0.05
@@ -189,6 +190,11 @@ def shap_payi(veri: dict[str, Any], hedef: str, oznitelik: str = "SEZON_YIL") ->
     return float(degerler[oznitelik]) / sum(float(d) for d in degerler.values())
 
 
+def karsi_oyuncu_sayisi(veri: dict[str, Any]) -> int:
+    """Karşı-olgusal tablosundaki gerçek oyuncu sayısı ("Ortalama oyuncu" satırı hariç)."""
+    return sum(1 for r in veri["karsi"] if r["oyuncu"] != ORTALAMA_OYUNCU)
+
+
 def anlati_kontrol(veri: dict[str, Any], bulgular: dict[str, Any]) -> None:
     """Sayfa metninin dayandığı bulguların verilerde hâlâ doğru olduğunu denetler.
 
@@ -321,6 +327,7 @@ def _degerler(veri: dict[str, Any], bulgular: dict[str, Any], lig: pd.DataFrame,
         "__TEST_SON__": _sezon(int(bolme["test_yillari"][1])),
         "__SHAP_TS_PAY__": _yuzde(shap_payi(veri, "TS_PCT"), 0),
         "__SHAP_FG2_PAY__": _yuzde(shap_payi(veri, "FG2_PCT"), 0),
+        "__KARSI_N__": str(karsi_oyuncu_sayisi(veri)),
     }
 
 

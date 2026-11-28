@@ -262,7 +262,7 @@ belgelenmiş kısmi sonuçla ilerler; sonsuz döngüye girmez.
 | Silüet k aralığın sınırında | Kabul et, "kümeler betimsel" notuyla raporla (K-031) |
 | Beklenen bir tip (ör. üçlük atan uzun) çıkmıyor | Adlandırma kuralını zorlama; yokluğu raporla |
 | Site metni bir bulguya dayanıyor | `anlati_kontrol`'e koşul ekle; tutmazsa `make site` başarısız olsun |
-| Grafik stili | Notebook: seaborn `whitegrid`, Türkçe etiketler · Site: JSON → SVG, açık/koyu tema |
+| Grafik stili | Notebook: matplotlib `rcParams` ile özel tema (açık zemin `#fcfcfb`, yalnızca sol/alt eksen, açık gri ızgara, sabit sıralı kategorik renk listesi `SERI`), Türkçe etiketler · Site: JSON → SVG, açık/koyu tema |
 | Belirsiz isimlendirme | Bu dosyadaki tabloya uy; yoksa Türkçe, küçük harf, alt çizgi |
 
 ---

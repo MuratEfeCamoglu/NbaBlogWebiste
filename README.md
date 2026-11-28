@@ -60,10 +60,11 @@ mekanik bağı olmayan kontrol hedefi).
   Ridge biraz önde, RMSE ve R²'de LightGBM önde. Testte LightGBM'in Ridge'i yendiği söylenemez.
 - Tek başına en büyük SHAP payı **sezon yılı**nda (ortalama |SHAP| içinde TS% için **%28**,
   2P% için **%36**): ligin tamamının verimi yıllar içinde arttı. Ağaç modelleri eğitim yıllarının
-  dışına ekstrapolasyon yapamadığı için test R² düşük kalıyor.
+  dışına ekstrapolasyon yapamadığı için test R²'nin düşük kalmasının olası bir nedeni bu.
 - Kısmi bağımlılıkta 3PAr arttıkça tahmini TS% yükseliyor (3PAr 0 → 0,8: **0,539** → **0,576**),
   tahmini 2P% hafifçe düşüyor (**0,504** → **0,478**). Modele göre yüksek üçlük payıyla gelen
-  verim, daha iyi ikiliklerden değil üçlüğün aritmetiğinden geliyor.
+  verim daha isabetli ikiliklerle gelmiyor; bu, üçlüğün sayı değeriyle (aritmetik) ve iyi
+  şutörlerin daha çok üçlük atmasıyla (seçim) uyumlu — bu veri ikisini ayıramaz.
 - Karşı-olgusal (3PAr + 0,10, 2025-26): tahmini TS% değişimi oyuncuya göre **−0,0052** ile
   **+0,0071** arasında (ortalama oyuncu **+0,0045**); tahmini 2P% değişimi tüm seçilmiş oyuncularda
   negatif (ortalama oyuncu **−0,0067**). Bu, "daha çok üçlük atsaydı verimi böyle olurdu" demek
@@ -92,7 +93,9 @@ mekanik bağı olmayan kontrol hedefi).
   2000-2025'in tamamında yeniden eğitildi. `OFF_RATING` hedef değil: oyuncunun değil, o sahadayken
   takımının verimidir.
 - **Tekrar üretilebilirlik:** her yerde `random_state = 42`; temiz durumdan `make hepsi` tüm
-  `reports/` dosyalarını ve siteyi bayt düzeyinde aynı üretir.
+  `reports/` dosyalarını ve siteyi aynı makinede bayt düzeyinde aynı üretir. Başka bir makinede
+  LightGBM'in erken durdurması birkaç tur farklı durabilir; bu yüzden model sayıları son
+  basamaklarda farklılaşabilir.
 
 ## Notebook
 

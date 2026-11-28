@@ -36,6 +36,8 @@ ALARM_R2 = 0.90
 KARSI_OYUNCU_SAYISI = 6
 ORTALAMA_OYUNCU = "Ortalama oyuncu"
 BAYRAK_ADI = "test_kullanildi.flag"
+# Test bayrağında karşılaştırılan (ayarlanan) düğmeler; best_iteration bilgi amaçlıdır.
+KARSILASTIRILAN_AYARLAR: tuple[str, ...] = ("num_leaves", "learning_rate")
 JSON_ONDALIK = 6
 
 
@@ -224,8 +226,12 @@ def test_degerlendir(
     """Seçilen modeli test setinde değerlendirir; test setinin tek ayarla kullanımını korur.
 
     Bayrak {hedef: parametreler} JSON'udur (dog_mae hariç). Bayrak yoksa yazılır; hedef
-    bayrakta yoksa eklenir; hedef farklı parametrelerle kayıtlıysa RuntimeError fırlatılır;
-    aynı parametrelerle kayıtlıysa metrikler yeniden hesaplanır.
+    bayrakta yoksa eklenir. Karşılaştırma yalnızca ayarlanan düğmeler (num_leaves,
+    learning_rate) üzerinden yapılır: bunlar kayıtlıdan farklıysa RuntimeError fırlatılır,
+    aynıysa metrikler yeniden hesaplanır. best_iteration bilgi amaçlı yazılır ama
+    karşılaştırılmaz; LightGBM'in erken durdurması başka bir makinede birkaç tur farklı
+    durabilir ve bu, test setinin farklı bir ayarla kullanılması anlamına gelmez
+    (bkz. KARARLAR.md).
     """
     bayrak_yolu = Path(bayrak_yolu)
     yeni = json.loads(
@@ -233,7 +239,10 @@ def test_degerlendir(
     )
     kayit = _bayrak_oku(bayrak_yolu) if bayrak_yolu.exists() else {}
     if hedef in kayit:
-        if kayit[hedef] != yeni:
+        kayitli = kayit[hedef]
+        if not isinstance(kayitli, dict) or any(
+            kayitli.get(anahtar) != yeni.get(anahtar) for anahtar in KARSILASTIRILAN_AYARLAR
+        ):
             raise RuntimeError(
                 f"Test seti {hedef} için farklı ayarlarla zaten kullanıldı: "
                 f"kayıtlı {kayit[hedef]}, yeni {yeni}"
