@@ -22,7 +22,7 @@ veri:
 	$(PY) -m src.veri_topla
 
 notebook:
-	$(PY) -m jupyter nbconvert --to notebook --execute --inplace notebooks/ucluk_devrimi.ipynb
+	$(PY) -m nbconvert --to notebook --execute --inplace notebooks/ucluk_devrimi.ipynb
 
 site:
 	$(PY) -m src.web_sitesi

@@ -127,3 +127,9 @@ Karar: `src/pdf_rapor.py` → `isabet_sayfasi`: özet sayfasından sonra (sayfa 
 Durum: Kullanıcı siteyi GitHub + Vercel ile yayına almak istedi; Vercel `requirements.txt` yüzünden projeyi Python uygulaması sanıp "No python entrypoint found" hatası verdi.
 Karar: Kök dizine `vercel.json` eklendi: framework yok, kurulum ve derleme komutu boş, çıktı dizini `site`. Vercel yalnızca önceden üretilmiş `site/index.html`'i statik olarak sunar; Python pipeline'ı Vercel'de çalışmaz (veri ve model yerelde `make site` ile üretilip commit'lenir).
 Gerekçe: Yayınlama kullanıcının kararı ve eylemi (İskelet §7.2'de ajan için kapsam dışı); ajan yalnızca yapılandırma dosyasını hazırladı, push ve Vercel bağlantısı kullanıcıda.
+
+## K-025 · Üçlük devrimi Görev 6 · 2026-11-28
+Durum: `make notebook` (`$(PY) -m jupyter nbconvert`) PATH'teki sistem Python 3.13'ün `jupyter-nbconvert`'ünü çağırdı; çekirdek venv dışı Python'da açıldı ve `lightgbm` bulunamadı.
+Karar: Makefile `notebook` hedefi `$(PY) -m nbconvert ...` olarak değiştirildi (nbconvert ve çekirdek doğrudan venv Python'unda çalışır).
+Gerekçe: `jupyter` başlatıcısı alt komutu PATH'te arar; `-m nbconvert` PATH'ten bağımsızdır, tekrar üretilebilirlik artar.
+Alternatifler: kernelspec'i mutlak yola sabitlemek (yalnız yerel .venv'i düzeltir, temiz klonda tekrar eder; reddedildi).

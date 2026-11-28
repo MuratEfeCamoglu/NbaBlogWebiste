@@ -6,6 +6,12 @@
   "ilk_yil": 2000,
   "son_yil": 2025,
   "esik_ust_yil": 2000,
+  "iki_esit_ustun_yillar": [
+    2021,
+    2022,
+    2024,
+    2025
+  ],
   "satir": 12810,
   "oyuncu_sezon_filtreli": 9605
 }
