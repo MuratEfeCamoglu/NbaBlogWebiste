@@ -1,0 +1,12 @@
+{
+  "TS_PCT": {
+    "num_leaves": 31,
+    "learning_rate": 0.1,
+    "best_iteration": 102
+  },
+  "FG2_PCT": {
+    "num_leaves": 15,
+    "learning_rate": 0.03,
+    "best_iteration": 397
+  }
+}

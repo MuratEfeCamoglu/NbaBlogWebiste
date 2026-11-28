@@ -1,0 +1,132 @@
+{
+  "TS_PCT": [
+    {
+      "PLAYER_NAME": "Tyrese Maxey",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.401869,
+      "PAR3_YENI": 0.501869,
+      "TAHMIN": 0.582164,
+      "TAHMIN_YENI": 0.589111,
+      "FARK": 0.006948
+    },
+    {
+      "PLAYER_NAME": "Amen Thompson",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.113636,
+      "PAR3_YENI": 0.213636,
+      "TAHMIN": 0.596788,
+      "TAHMIN_YENI": 0.591546,
+      "FARK": -0.005242
+    },
+    {
+      "PLAYER_NAME": "Kevin Durant",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.329545,
+      "PAR3_YENI": 0.429545,
+      "TAHMIN": 0.605547,
+      "TAHMIN_YENI": 0.608994,
+      "FARK": 0.003447
+    },
+    {
+      "PLAYER_NAME": "Luka Dončić",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.473684,
+      "PAR3_YENI": 0.573684,
+      "TAHMIN": 0.612955,
+      "TAHMIN_YENI": 0.616367,
+      "FARK": 0.003412
+    },
+    {
+      "PLAYER_NAME": "Trey Murphy III",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.540881,
+      "PAR3_YENI": 0.640881,
+      "TAHMIN": 0.590933,
+      "TAHMIN_YENI": 0.597996,
+      "FARK": 0.007063
+    },
+    {
+      "PLAYER_NAME": "Jamal Murray",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.414365,
+      "PAR3_YENI": 0.514365,
+      "TAHMIN": 0.587761,
+      "TAHMIN_YENI": 0.591692,
+      "FARK": 0.003931
+    },
+    {
+      "PLAYER_NAME": "Ortalama oyuncu",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.440183,
+      "PAR3_YENI": 0.540183,
+      "TAHMIN": 0.574053,
+      "TAHMIN_YENI": 0.57855,
+      "FARK": 0.004497
+    }
+  ],
+  "FG2_PCT": [
+    {
+      "PLAYER_NAME": "Tyrese Maxey",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.401869,
+      "PAR3_YENI": 0.501869,
+      "TAHMIN": 0.522449,
+      "TAHMIN_YENI": 0.519423,
+      "FARK": -0.003026
+    },
+    {
+      "PLAYER_NAME": "Amen Thompson",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.113636,
+      "PAR3_YENI": 0.213636,
+      "TAHMIN": 0.55879,
+      "TAHMIN_YENI": 0.54677,
+      "FARK": -0.01202
+    },
+    {
+      "PLAYER_NAME": "Kevin Durant",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.329545,
+      "PAR3_YENI": 0.429545,
+      "TAHMIN": 0.53413,
+      "TAHMIN_YENI": 0.53322,
+      "FARK": -0.00091
+    },
+    {
+      "PLAYER_NAME": "Luka Dončić",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.473684,
+      "PAR3_YENI": 0.573684,
+      "TAHMIN": 0.56538,
+      "TAHMIN_YENI": 0.563501,
+      "FARK": -0.001878
+    },
+    {
+      "PLAYER_NAME": "Trey Murphy III",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.540881,
+      "PAR3_YENI": 0.640881,
+      "TAHMIN": 0.536795,
+      "TAHMIN_YENI": 0.5292,
+      "FARK": -0.007595
+    },
+    {
+      "PLAYER_NAME": "Jamal Murray",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.414365,
+      "PAR3_YENI": 0.514365,
+      "TAHMIN": 0.528683,
+      "TAHMIN_YENI": 0.525299,
+      "FARK": -0.003384
+    },
+    {
+      "PLAYER_NAME": "Ortalama oyuncu",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.440183,
+      "PAR3_YENI": 0.540183,
+      "TAHMIN": 0.541379,
+      "TAHMIN_YENI": 0.534714,
+      "FARK": -0.006665
+    }
+  ]
+}

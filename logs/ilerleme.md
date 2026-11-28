@@ -20,3 +20,7 @@ Yapılan: yorumla.py (SHAP, yaş kısmi bağımlılığı, hata tabloları, kıs
 
 ## 2026-10-04 — Faz 6, döngü 1
 Yapılan: tahmin.py (final yeniden eğitim, quantile aralık, doğrulamada kalibrasyon), app/streamlit_app.py (AppTest ile hatasız), README.md, test_tahmin.py, test_rapor.py · Kapılar: temiz durumdan `make hepsi` exit 0 (60 sn, çıktılar bayt düzeyinde aynı) · make test-tam 86 passed · make test 57 passed · make test-veri 13 passed · lint ✅ · `python -c "import app.streamlit_app"` exit 0 · README başlıkları ✅ · alt≤tahmin≤üst %99,8 ✅ · K9 ✅ (git status temiz, push yok) · PROJE TAMAMLANDI.
+
+## 2026-11-22 — Üçlük devrimi, Görev 6 (notebook)
+Yapılan: notebooks/ucluk_devrimi.ipynb (8 bölüm, yalnızca src/ çağrıları + grafik), tests/test_notebook.py (rapor), reports/ çıktıları (lig_sezon, hacim, donem_liderleri, tipler, verim_metrikler, karsi_olgusal, bulgular, 10 PNG, test_kullanildi.flag) · Kapılar: ./make notebook exit 0 (~45-60 sn) · pytest -m rapor tests/test_notebook.py 1 passed · make test 43 passed · lint ✅ · hata çıktısı 0.
+Makullük: PAR3 0,170 (2000) → 0,415 (2025) ✅ beklenen aralıkta · dönem liderleri Curry/Harden/Lillard/Mitchell ✅ · "üçlük atan uzun" kümesi YOK (k=4; 3-and-D %20→%52, Klasik uzun %15→%9) — dürüstçe raporlandı · LightGBM doğrulamada Ridge ve ortalamayı yeniyor (TS MAE .0353/.0388/.0536; 2P% .0476/.0525/.0731) ✅ · testte LightGBM ≈ Ridge (MAE biraz kötü, RMSE/R² iyi) — notebook'ta açıkça yazıldı · alarm yok (R² ≤ 0,35) · ek bulgu: 2021-22, 2022-23, 2024-25, 2025-26'da 2'liğin şut başı getirisi üçlüğe eşit/üstün.
