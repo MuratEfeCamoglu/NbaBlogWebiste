@@ -84,6 +84,10 @@ npm run dev        # http://localhost:5173/altust/
 
 Uçtan uca testler için bir kez `npx playwright install chromium` çalıştırmak gerekir.
 
+Vercel bu klasörü `vercel.json` ile Vite olarak derler. Bu klasörde son başarılı yayından beri
+değişiklik yoksa derleme atlanır (`ignoreCommand`, `VERCEL_GIT_PREVIOUS_SHA` ile karşılaştırır;
+yalnızca son commit'e bakmak, birden fazla commit içeren push'larda gereken derlemeyi atlıyordu).
+
 ## Teknoloji
 
 - **HTML + TypeScript** (`strict`), framework yok; **Vite** ile çok sayfalı statik site
