@@ -91,13 +91,21 @@ a { color: var(--court); text-underline-offset: 3px; }
 /* ---------- Menü: yüzen cam hap ---------- */
 nav.menu {
   position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 5;
-  max-width: 1160px; margin: 12px auto 0;
+  max-width: 1360px; margin: 12px auto 0;
   background: color-mix(in srgb, var(--surface) 72%, transparent);
   backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-md);
 }
-nav.menu .kap { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 6px 8px; scrollbar-width: none; }
-nav.menu .kap::-webkit-scrollbar { display: none; }
+nav.menu .kap { display: flex; gap: 6px; align-items: center; padding: 6px 8px; max-width: none; }
+/* Bölüm bağlantıları kendi içinde kayar; dış bağlantılar (Günlük, Fantezi, Alt/Üst) sağda hep görünür. */
+nav.menu .bolumler {
+  display: flex; gap: 6px; align-items: center; flex: 1 1 auto; min-width: 0;
+  overflow-x: auto; scrollbar-width: none; position: relative;
+}
+nav.menu .bolumler::-webkit-scrollbar { display: none; }
+nav.menu .bolumler > a:first-child { margin-left: auto; }
+nav.menu .bolumler.tasma { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+nav.menu .dis { display: flex; gap: 2px; align-items: center; flex: none; padding-left: 6px; border-left: 1px solid var(--line); }
 nav.menu a {
   font-weight: 600; font-size: 0.84rem; color: var(--muted); text-decoration: none; white-space: nowrap;
   padding: 6px 12px; border-radius: 999px; position: relative;
@@ -614,6 +622,8 @@ footer {
   body { font-size: 15px; }
   .kaydir input { width: 140px; }
   nav.menu .logo { display: none; }
+  nav.menu .dis a { padding: 6px 7px; }
+  nav.menu .dis .ok { display: none; }
   .kutu { padding: 16px; }
   .serit .deger { font-size: clamp(1rem, 4.6vw, 1.4rem); white-space: nowrap; }
   .kpi .deger { font-size: clamp(1.2rem, 6vw, 1.5rem); }
@@ -660,6 +670,7 @@ footer {
 <nav class="menu" aria-label="Bölümler">
   <div class="kap">
     <a class="logo" href="#acilis">NBA · Üçlük Devrimi</a>
+    <div class="bolumler">
     <a href="#matematik">Matematik</a>
     <a href="#lig">Lig</a>
     <a href="#tarih">Tarih</a>
@@ -671,9 +682,12 @@ footer {
     <a href="#karsi">Ya daha çok?</a>
     <a href="#nasil">Nasıl yapıldı</a>
     <a href="#sinirlar">Sınırlar</a>
-    <a class="blog-link" href="blog/index.html">Günlük ↗</a>
-    <a class="blog-link" href="__FANTEZI_URL__" rel="noopener" title="NBA fantezi 9-cat oyuncu değerleri">Fantezi ↗</a>
-    <a class="blog-link" href="__ALT_UST_URL__" rel="noopener" title="Sezon öncesi Alt/Üst tahmin oyunu">Alt/Üst ↗</a>
+    </div>
+    <div class="dis">
+    <a class="blog-link" href="blog/index.html">Günlük <span class="ok">↗</span></a>
+    <a class="blog-link" href="__FANTEZI_URL__" rel="noopener" title="NBA fantezi 9-cat oyuncu değerleri">Fantezi <span class="ok">↗</span></a>
+    <a class="blog-link" href="__ALT_UST_URL__" rel="noopener" title="Sezon öncesi Alt/Üst tahmin oyunu">Alt/Üst <span class="ok">↗</span></a>
+    </div>
   </div>
 </nav>
 
@@ -2177,6 +2191,17 @@ const VERI = __VERI__;
       k.style.setProperty("--mx", `${e.clientX - r.left}px`);
       k.style.setProperty("--my", `${e.clientY - r.top}px`);
     }, { passive: true });
+
+    /* Bölüm bağlantıları sığmıyorsa sağ kenarı soldurarak kaydırılabildiğini belli eder. */
+    const bolumler = document.querySelector("nav.menu .bolumler");
+    if (bolumler) {
+      const tasmaKontrol = () => bolumler.classList.toggle("tasma",
+        bolumler.scrollLeft + bolumler.clientWidth < bolumler.scrollWidth - 2);
+      bolumler.addEventListener("scroll", tasmaKontrol, { passive: true });
+      window.addEventListener("resize", tasmaKontrol);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(tasmaKontrol);
+      tasmaKontrol();
+    }
 
     if (!("IntersectionObserver" in window)) return;
     const linkler = new Map([...document.querySelectorAll("nav.menu a[href^='#']")]
