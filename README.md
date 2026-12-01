@@ -133,8 +133,9 @@ mekanik bağı olmayan kontrol hedefi).
   tahmini 2P% hafifçe düşüyor (**0,504** → **0,478**). Modele göre yüksek üçlük payıyla gelen
   verim daha isabetli ikiliklerle gelmiyor; bu, üçlüğün sayı değeriyle (aritmetik) ve iyi
   şutörlerin daha çok üçlük atmasıyla (seçim) uyumlu — bu veri ikisini ayıramaz.
-- Karşı-olgusal (3PAr + 0,10, 2025-26): tahmini TS% değişimi oyuncuya göre **−0,0052** ile
-  **+0,0071** arasında (ortalama oyuncu **+0,0045**); tahmini 2P% değişimi tüm seçilmiş oyuncularda
+- Karşı-olgusal (3PAr + 0,10, 2025-26, en çok dakika alan **20** oyuncu + ortalama oyuncu):
+  tahmini TS% değişimi oyuncuya göre **−0,0052** ile **+0,0146** arasında (ortalama
+  oyuncu **+0,0045**); tahmini 2P% değişimi **21** satırın **20** tanesinde
   negatif (ortalama oyuncu **−0,0067**). Bu, "daha çok üçlük atsaydı verimi böyle olurdu" demek
   değildir; modelin ilişkisel tahminidir.
 

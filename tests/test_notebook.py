@@ -37,7 +37,8 @@ def test_notebook_ciktilari() -> None:
                "oyuncu_bolge.csv", "oyuncu_sut_ornek.csv", "lig_tarihce.csv",
                "toplam_karsilastirma.csv", "hucum_karsilastirma.csv", "dogal_deney.json",
                "takim_artis_paylari.csv", "kisa_cizgi_takimlar.csv", "kisa_cizgi_pencere.csv",
-               "mesafe_sezon.csv", "iki_sayilik_ayristirma.json", "orta_mesafe_oyuncu.csv"]:
+               "mesafe_sezon.csv", "iki_sayilik_ayristirma.json", "orta_mesafe_oyuncu.csv",
+               "bolge_erken_sezon.csv"]:
         assert (r / ad).stat().st_size > 0
     nb = nbformat.read(KOK_DIZIN / "notebooks/ucluk_devrimi.ipynb", as_version=4)
     kod = [h for h in nb.cells if h.cell_type == "code"]

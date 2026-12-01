@@ -1,6 +1,7 @@
 {
   "TS_PCT": [
     {
+      "PLAYER_ID": 1630178.0,
       "PLAYER_NAME": "Tyrese Maxey",
       "SEZON_YIL": 2025,
       "PAR3": 0.401869,
@@ -10,6 +11,7 @@
       "FARK": 0.006948
     },
     {
+      "PLAYER_ID": 1641708.0,
       "PLAYER_NAME": "Amen Thompson",
       "SEZON_YIL": 2025,
       "PAR3": 0.113636,
@@ -19,6 +21,7 @@
       "FARK": -0.005242
     },
     {
+      "PLAYER_ID": 201142.0,
       "PLAYER_NAME": "Kevin Durant",
       "SEZON_YIL": 2025,
       "PAR3": 0.329545,
@@ -28,6 +31,7 @@
       "FARK": 0.003447
     },
     {
+      "PLAYER_ID": 1629029.0,
       "PLAYER_NAME": "Luka Dončić",
       "SEZON_YIL": 2025,
       "PAR3": 0.473684,
@@ -37,6 +41,7 @@
       "FARK": 0.003412
     },
     {
+      "PLAYER_ID": 1630530.0,
       "PLAYER_NAME": "Trey Murphy III",
       "SEZON_YIL": 2025,
       "PAR3": 0.540881,
@@ -46,6 +51,7 @@
       "FARK": 0.007063
     },
     {
+      "PLAYER_ID": 1627750.0,
       "PLAYER_NAME": "Jamal Murray",
       "SEZON_YIL": 2025,
       "PAR3": 0.414365,
@@ -55,6 +61,147 @@
       "FARK": 0.003931
     },
     {
+      "PLAYER_ID": 1630552.0,
+      "PLAYER_NAME": "Jalen Johnson",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.274854,
+      "PAR3_YENI": 0.374854,
+      "TAHMIN": 0.588542,
+      "TAHMIN_YENI": 0.590649,
+      "FARK": 0.002108
+    },
+    {
+      "PLAYER_ID": 1631095.0,
+      "PLAYER_NAME": "Jabari Smith Jr.",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.496063,
+      "PAR3_YENI": 0.596063,
+      "TAHMIN": 0.581073,
+      "TAHMIN_YENI": 0.586571,
+      "FARK": 0.005498
+    },
+    {
+      "PLAYER_ID": 1628973.0,
+      "PLAYER_NAME": "Jalen Brunson",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.356784,
+      "PAR3_YENI": 0.456784,
+      "TAHMIN": 0.58495,
+      "TAHMIN_YENI": 0.591026,
+      "FARK": 0.006076
+    },
+    {
+      "PLAYER_ID": 1630162.0,
+      "PLAYER_NAME": "Anthony Edwards",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.415842,
+      "PAR3_YENI": 0.515842,
+      "TAHMIN": 0.599104,
+      "TAHMIN_YENI": 0.606069,
+      "FARK": 0.006966
+    },
+    {
+      "PLAYER_ID": 1642845.0,
+      "PLAYER_NAME": "VJ Edgecombe",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.408759,
+      "PAR3_YENI": 0.508759,
+      "TAHMIN": 0.54085,
+      "TAHMIN_YENI": 0.550468,
+      "FARK": 0.009618
+    },
+    {
+      "PLAYER_ID": 201935.0,
+      "PLAYER_NAME": "James Harden",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.5125,
+      "PAR3_YENI": 0.6125,
+      "TAHMIN": 0.615378,
+      "TAHMIN_YENI": 0.624995,
+      "FARK": 0.009616
+    },
+    {
+      "PLAYER_ID": 203999.0,
+      "PLAYER_NAME": "Nikola Jokić",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.258621,
+      "PAR3_YENI": 0.358621,
+      "TAHMIN": 0.634831,
+      "TAHMIN_YENI": 0.634341,
+      "FARK": -0.00049
+    },
+    {
+      "PLAYER_ID": 1631094.0,
+      "PLAYER_NAME": "Paolo Banchero",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.2375,
+      "PAR3_YENI": 0.3375,
+      "TAHMIN": 0.604039,
+      "TAHMIN_YENI": 0.609046,
+      "FARK": 0.005007
+    },
+    {
+      "PLAYER_ID": 1630559.0,
+      "PLAYER_NAME": "Austin Reaves",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.42953,
+      "PAR3_YENI": 0.52953,
+      "TAHMIN": 0.614228,
+      "TAHMIN_YENI": 0.615068,
+      "FARK": 0.00084
+    },
+    {
+      "PLAYER_ID": 1631099.0,
+      "PLAYER_NAME": "Keegan Murray",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.376923,
+      "PAR3_YENI": 0.476923,
+      "TAHMIN": 0.565641,
+      "TAHMIN_YENI": 0.570762,
+      "FARK": 0.005122
+    },
+    {
+      "PLAYER_ID": 1627759.0,
+      "PLAYER_NAME": "Jaylen Brown",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.262673,
+      "PAR3_YENI": 0.362673,
+      "TAHMIN": 0.587624,
+      "TAHMIN_YENI": 0.591535,
+      "FARK": 0.003911
+    },
+    {
+      "PLAYER_ID": 1628374.0,
+      "PLAYER_NAME": "Lauri Markkanen",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.401042,
+      "PAR3_YENI": 0.501042,
+      "TAHMIN": 0.595565,
+      "TAHMIN_YENI": 0.595953,
+      "FARK": 0.000388
+    },
+    {
+      "PLAYER_ID": 1628401.0,
+      "PLAYER_NAME": "Derrick White",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.576389,
+      "PAR3_YENI": 0.676389,
+      "TAHMIN": 0.569993,
+      "TAHMIN_YENI": 0.584552,
+      "FARK": 0.014559
+    },
+    {
+      "PLAYER_ID": 1630595.0,
+      "PLAYER_NAME": "Cade Cunningham",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.306452,
+      "PAR3_YENI": 0.406452,
+      "TAHMIN": 0.576699,
+      "TAHMIN_YENI": 0.580117,
+      "FARK": 0.003418
+    },
+    {
+      "PLAYER_ID": null,
       "PLAYER_NAME": "Ortalama oyuncu",
       "SEZON_YIL": 2025,
       "PAR3": 0.440183,
@@ -66,6 +213,7 @@
   ],
   "FG2_PCT": [
     {
+      "PLAYER_ID": 1630178.0,
       "PLAYER_NAME": "Tyrese Maxey",
       "SEZON_YIL": 2025,
       "PAR3": 0.401869,
@@ -75,6 +223,7 @@
       "FARK": -0.003026
     },
     {
+      "PLAYER_ID": 1641708.0,
       "PLAYER_NAME": "Amen Thompson",
       "SEZON_YIL": 2025,
       "PAR3": 0.113636,
@@ -84,6 +233,7 @@
       "FARK": -0.01202
     },
     {
+      "PLAYER_ID": 201142.0,
       "PLAYER_NAME": "Kevin Durant",
       "SEZON_YIL": 2025,
       "PAR3": 0.329545,
@@ -93,6 +243,7 @@
       "FARK": -0.00091
     },
     {
+      "PLAYER_ID": 1629029.0,
       "PLAYER_NAME": "Luka Dončić",
       "SEZON_YIL": 2025,
       "PAR3": 0.473684,
@@ -102,6 +253,7 @@
       "FARK": -0.001878
     },
     {
+      "PLAYER_ID": 1630530.0,
       "PLAYER_NAME": "Trey Murphy III",
       "SEZON_YIL": 2025,
       "PAR3": 0.540881,
@@ -111,6 +263,7 @@
       "FARK": -0.007595
     },
     {
+      "PLAYER_ID": 1627750.0,
       "PLAYER_NAME": "Jamal Murray",
       "SEZON_YIL": 2025,
       "PAR3": 0.414365,
@@ -120,6 +273,147 @@
       "FARK": -0.003384
     },
     {
+      "PLAYER_ID": 1630552.0,
+      "PLAYER_NAME": "Jalen Johnson",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.274854,
+      "PAR3_YENI": 0.374854,
+      "TAHMIN": 0.563659,
+      "TAHMIN_YENI": 0.558438,
+      "FARK": -0.005221
+    },
+    {
+      "PLAYER_ID": 1631095.0,
+      "PLAYER_NAME": "Jabari Smith Jr.",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.496063,
+      "PAR3_YENI": 0.596063,
+      "TAHMIN": 0.565793,
+      "TAHMIN_YENI": 0.563767,
+      "FARK": -0.002026
+    },
+    {
+      "PLAYER_ID": 1628973.0,
+      "PLAYER_NAME": "Jalen Brunson",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.356784,
+      "PAR3_YENI": 0.456784,
+      "TAHMIN": 0.528582,
+      "TAHMIN_YENI": 0.525278,
+      "FARK": -0.003304
+    },
+    {
+      "PLAYER_ID": 1630162.0,
+      "PLAYER_NAME": "Anthony Edwards",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.415842,
+      "PAR3_YENI": 0.515842,
+      "TAHMIN": 0.528346,
+      "TAHMIN_YENI": 0.52827,
+      "FARK": -7.5e-05
+    },
+    {
+      "PLAYER_ID": 1642845.0,
+      "PLAYER_NAME": "VJ Edgecombe",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.408759,
+      "PAR3_YENI": 0.508759,
+      "TAHMIN": 0.488218,
+      "TAHMIN_YENI": 0.475723,
+      "FARK": -0.012495
+    },
+    {
+      "PLAYER_ID": 201935.0,
+      "PLAYER_NAME": "James Harden",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.5125,
+      "PAR3_YENI": 0.6125,
+      "TAHMIN": 0.524967,
+      "TAHMIN_YENI": 0.519063,
+      "FARK": -0.005903
+    },
+    {
+      "PLAYER_ID": 203999.0,
+      "PLAYER_NAME": "Nikola Jokić",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.258621,
+      "PAR3_YENI": 0.358621,
+      "TAHMIN": 0.585538,
+      "TAHMIN_YENI": 0.579667,
+      "FARK": -0.005871
+    },
+    {
+      "PLAYER_ID": 1631094.0,
+      "PLAYER_NAME": "Paolo Banchero",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.2375,
+      "PAR3_YENI": 0.3375,
+      "TAHMIN": 0.560449,
+      "TAHMIN_YENI": 0.559634,
+      "FARK": -0.000816
+    },
+    {
+      "PLAYER_ID": 1630559.0,
+      "PLAYER_NAME": "Austin Reaves",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.42953,
+      "PAR3_YENI": 0.52953,
+      "TAHMIN": 0.536285,
+      "TAHMIN_YENI": 0.534817,
+      "FARK": -0.001467
+    },
+    {
+      "PLAYER_ID": 1631099.0,
+      "PLAYER_NAME": "Keegan Murray",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.376923,
+      "PAR3_YENI": 0.476923,
+      "TAHMIN": 0.562811,
+      "TAHMIN_YENI": 0.554038,
+      "FARK": -0.008772
+    },
+    {
+      "PLAYER_ID": 1627759.0,
+      "PLAYER_NAME": "Jaylen Brown",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.262673,
+      "PAR3_YENI": 0.362673,
+      "TAHMIN": 0.547767,
+      "TAHMIN_YENI": 0.549587,
+      "FARK": 0.001821
+    },
+    {
+      "PLAYER_ID": 1628374.0,
+      "PLAYER_NAME": "Lauri Markkanen",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.401042,
+      "PAR3_YENI": 0.501042,
+      "TAHMIN": 0.550697,
+      "TAHMIN_YENI": 0.549231,
+      "FARK": -0.001466
+    },
+    {
+      "PLAYER_ID": 1628401.0,
+      "PLAYER_NAME": "Derrick White",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.576389,
+      "PAR3_YENI": 0.676389,
+      "TAHMIN": 0.515686,
+      "TAHMIN_YENI": 0.513199,
+      "FARK": -0.002486
+    },
+    {
+      "PLAYER_ID": 1630595.0,
+      "PLAYER_NAME": "Cade Cunningham",
+      "SEZON_YIL": 2025,
+      "PAR3": 0.306452,
+      "PAR3_YENI": 0.406452,
+      "TAHMIN": 0.534593,
+      "TAHMIN_YENI": 0.530673,
+      "FARK": -0.00392
+    },
+    {
+      "PLAYER_ID": null,
       "PLAYER_NAME": "Ortalama oyuncu",
       "SEZON_YIL": 2025,
       "PAR3": 0.440183,

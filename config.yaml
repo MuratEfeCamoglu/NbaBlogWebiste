@@ -17,6 +17,7 @@ verim:
   ridge_alpha: [0.1, 1, 10, 100]
   lgbm: {num_leaves: [15, 31, 63], learning_rate: [0.03, 0.1], n_estimators: 3000, early_stopping: 100}
   karsi_olgusal_artis: 0.10
+  karsi_oyuncu_sayisi: 20   # 2025-26'da maç başı en çok dakika alan oyuncular (+ ortalama oyuncu)
 saha:                    # şut bölgesi ısı haritası (K-036); dönemler oyuncu.donem_uzunluk
   renk_esikleri:         # 5 renk basamağı için 4 sınır; tüm dönem ve yıllarda aynı ölçek
     FGA_PAYI: [0.08, 0.16, 0.24, 0.32]

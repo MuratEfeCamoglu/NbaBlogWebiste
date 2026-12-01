@@ -296,7 +296,9 @@ def test_tarihce_verisi_denemesiz_sezonlari_ayirir() -> None:
     t = pd.DataFrame({"SEZON_YIL": [1979, 1980, 1981], "UCLUK_SAYI_PAYI": [0.02, 0.01, 0.03],
                       "FGA": [float("nan"), 7000.0, 7100.0], "PAR3": [float("nan"), 0.02, 0.03],
                       "SUT_BASI_2": [float("nan"), 0.98, 0.97],
-                      "SUT_BASI_3": [float("nan"), 0.7, 0.75], "TEMPO": [float("nan"), 106, 105]})
+                      "SUT_BASI_3": [float("nan"), 0.7, 0.75], "TEMPO": [float("nan"), 106, 105],
+                      "FG3A_100": [float("nan"), 2.0, 2.5], "TS_PCT": [float("nan"), 0.53, 0.54],
+                      "PTS_100": [float("nan"), 102.0, 104.0]})
     v = web_sitesi.tarihce_verisi(t)
     assert v["yillar"] == [1979, 1980, 1981] and v["fga_ilk"] == 1980
     assert v["PAR3"] == [0.02, 0.03] and len(v["USP"]) == 3

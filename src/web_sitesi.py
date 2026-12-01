@@ -71,6 +71,7 @@ YER_TUTUCULAR: tuple[str, ...] = (
     "__MESAFE_KAZANC_SON__", "__ORTA_ESIK__", "__ORTA_OY_ILK__", "__ORTA_OY_SON__",
     "__UCLUK_OY_ILK__", "__UCLUK_OY_SON__", "__KESISIM_SEZON__", "__ORTA_MEDYAN_ILK__",
     "__ORTA_MEDYAN_SON__", "__OB_SATIR__", "__TIP_ORTA_CUMLE__",
+    "__SAHA_ILK_SEZON__", "__KARSI_SATIR__", "__KARSI_FG2_AZALAN__",
 )
 # "Neredeyse oybirliğiyle" denebilmesi için tepki veren takımların en az payı.
 OYBIRLIGI_ESIK = 0.9
@@ -192,6 +193,7 @@ def site_verisi(
             anahtar = (r["PLAYER_NAME"], int(r["SEZON_YIL"]))
             satir = satirlar.setdefault(anahtar, {
                 "oyuncu": r["PLAYER_NAME"], "sezon": int(r["SEZON_YIL"]),
+                **({"id": int(r["PLAYER_ID"])} if r.get("PLAYER_ID") is not None else {}),
                 "par3": round(float(r["PAR3"]), 4), "par3_yeni": round(float(r["PAR3_YENI"]), 4),
                 "hedef": {},
             })
@@ -367,7 +369,8 @@ def tarihce_verisi(tarihce: pd.DataFrame) -> dict[str, Any]:
         "yillar": [int(y) for y in t["SEZON_YIL"]],
         "USP": _yuvarla(t["UCLUK_SAYI_PAYI"]),
         "fga_ilk": int(tam["SEZON_YIL"].iloc[0]),
-        **{s: _yuvarla(tam[s]) for s in ("PAR3", "SUT_BASI_2", "SUT_BASI_3", "TEMPO")},
+        **{s: _yuvarla(tam[s]) for s in ("PAR3", "SUT_BASI_2", "SUT_BASI_3", "TEMPO", "FG3A_100",
+                                         "TS_PCT", "PTS_100")},
     }
 
 
@@ -645,8 +648,8 @@ def anlati_kontrol(veri: dict[str, Any], bulgular: dict[str, Any]) -> None:
     fg2_fark = [r["hedef"]["FG2_PCT"][2] for r in veri["karsi"] if "FG2_PCT" in r["hedef"]]
     if ts_fark and not (min(ts_fark) < 0 < max(ts_fark)):
         ihlaller.append("karşı-olgusal TS_PCT farklarının yönü oyuncuya göre değişmiyor")
-    if fg2_fark and max(fg2_fark) >= 0:
-        ihlaller.append("karşı-olgusal FG2_PCT farkları hepsinde negatif değil")
+    if fg2_fark and not sum(f < 0 for f in fg2_fark) * 2 > len(fg2_fark):
+        ihlaller.append("karşı-olgusal FG2_PCT farkları satırların çoğunda negatif değil")
     if ihlaller:
         raise ValueError("Sayfa metni verilerle çelişiyor: " + "; ".join(ihlaller))
 
@@ -738,6 +741,9 @@ def _degerler(veri: dict[str, Any], bulgular: dict[str, Any], lig: pd.DataFrame,
         "__SHAP_TS_PAY__": _yuzde(shap_payi(veri, "TS_PCT"), 0),
         "__SHAP_FG2_PAY__": _yuzde(shap_payi(veri, "FG2_PCT"), 0),
         "__KARSI_N__": str(karsi_oyuncu_sayisi(veri)),
+        "__KARSI_SATIR__": str(len(veri["karsi"])),
+        "__KARSI_FG2_AZALAN__": str(sum(1 for r in veri["karsi"]
+                                        if r["hedef"].get("FG2_PCT", [0, 0, 0])[2] < 0)),
     }
 
 
@@ -762,8 +768,17 @@ def site_olustur() -> Path:
     karsi = json.loads((r / "karsi_olgusal.json").read_text(encoding="utf-8"))
     bulgular = json.loads((r / "bulgular.json").read_text(encoding="utf-8"))
 
-    saha = saha_verisi(pd.read_csv(r / "bolge_sezon.csv"), pd.read_csv(r / "bolge_donem.csv"),
-                       ayar["saha"]["renk_esikleri"])
+    # Harita ana aralıktan önceki (kısa çizgi sonrası) sezonları da gösterir; metin 2000'den.
+    from src.saha import bolge_donem_tablosu
+
+    erken = pd.read_csv(r / "bolge_erken_sezon.csv")
+    bolge_donem_ana = pd.read_csv(r / "bolge_donem.csv")
+    saha = saha_verisi(
+        pd.concat([erken, pd.read_csv(r / "bolge_sezon.csv")], ignore_index=True),
+        pd.concat([bolge_donem_tablosu(erken, int(erken["SEZON_YIL"].nunique())), bolge_donem_ana],
+                  ignore_index=True),
+        ayar["saha"]["renk_esikleri"])
+    saha["ana_ilk"] = saha["yillar"].index(int(ayar["veri"]["baslangic_yil"]))
 
     tarihce = pd.read_csv(r / "lig_tarihce.csv")
     deney = json.loads((r / "dogal_deney.json").read_text(encoding="utf-8"))
@@ -796,6 +811,7 @@ def site_olustur() -> Path:
     degerler = _degerler(veri, bulgular, lig, hacim, tipler, ayar)
     degerler.update(_saha_degerleri(saha, bulgular))
     degerler.update(_genisleme_degerleri(bulgular, deney, ayr, tarihce, artis, mesafe, ayar))
+    degerler["__SAHA_ILK_SEZON__"] = _sezon(int(saha["yillar"][0]))
     degerler["__ORNEK_SUT__"] = str(int(ayar["oyuncu_harita"]["ornek_sut"]))
     degerler["__MIN_DONEM_SUT__"] = str(int(ayar["oyuncu_harita"]["min_donem_sut"]))
     # "</" dizisi <script> bloğunu erken kapatmasın diye kaçışlanır (JSON'da "\/" geçerlidir).

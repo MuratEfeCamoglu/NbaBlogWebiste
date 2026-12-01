@@ -325,15 +325,18 @@ def karsi_olgusal(
 ) -> pd.DataFrame:
     """Her satır için PAR3 artis kadar (0-1 aralığına kırpılarak) artırılınca tahmin farkı.
 
-    Döner: PLAYER_NAME, SEZON_YIL, PAR3, PAR3_YENI, TAHMIN, TAHMIN_YENI, FARK.
-    Girdi değiştirilmez.
+    Döner: PLAYER_NAME, SEZON_YIL, PAR3, PAR3_YENI, TAHMIN, TAHMIN_YENI, FARK (satırlarda
+    PLAYER_ID varsa ilk sütun olarak o da). Girdi değiştirilmez.
     """
     X = satirlar[oznitelikler].copy()
     tahmin = model.predict(X)
     X["PAR3"] = np.clip(X["PAR3"].to_numpy(dtype=float) + artis, 0.0, 1.0)
     tahmin_yeni = model.predict(X)
+    kimlik = ({"PLAYER_ID": satirlar["PLAYER_ID"].to_numpy(dtype=float)}
+              if "PLAYER_ID" in satirlar.columns else {})
     return pd.DataFrame(
         {
+            **kimlik,
             "PLAYER_NAME": satirlar["PLAYER_NAME"].to_numpy(),
             "SEZON_YIL": satirlar["SEZON_YIL"].to_numpy(),
             "PAR3": satirlar["PAR3"].to_numpy(dtype=float),
@@ -346,11 +349,12 @@ def karsi_olgusal(
 
 
 def karsi_olgusal_satirlari(
-    df: pd.DataFrame, oznitelikler: list[str], yil: int, oyuncular: list[str] | None = None
+    df: pd.DataFrame, oznitelikler: list[str], yil: int, oyuncular: list[str] | None = None,
+    n: int = KARSI_OYUNCU_SAYISI,
 ) -> pd.DataFrame:
     """Karşı-olgusal için yil sezonundan satırları seçer ve sona "Ortalama oyuncu" ekler.
 
-    oyuncular None ise dakikası en yüksek KARSI_OYUNCU_SAYISI oyuncu; verilirse PLAYER_NAME
+    oyuncular None ise dakikası en yüksek n oyuncu; verilirse PLAYER_NAME
     eşleşmeleri verilen sırayla (bulunamayan adlar uyarıyla atlanır). Ortalama oyuncu
     satırının öznitelikleri o sezonun medyanlarıdır.
     """
@@ -358,7 +362,7 @@ def karsi_olgusal_satirlari(
     if son.empty:
         LOG.warning("Karşı-olgusal: %d sezonunda satır yok.", yil)
     if oyuncular is None:
-        secim = son.sort_values("MIN", ascending=False, kind="stable").head(KARSI_OYUNCU_SAYISI)
+        secim = son.sort_values("MIN", ascending=False, kind="stable").head(n)
     else:
         parcalar = []
         for ad in oyuncular:
@@ -370,7 +374,11 @@ def karsi_olgusal_satirlari(
     ortalama = son[oznitelikler].median().to_frame().T
     ortalama["PLAYER_NAME"] = ORTALAMA_OYUNCU
     ortalama["SEZON_YIL"] = yil
-    sutunlar = ["PLAYER_NAME", *[s for s in oznitelikler if s != "SEZON_YIL"], "SEZON_YIL"]
+    kimlik = ["PLAYER_ID"] if "PLAYER_ID" in secim.columns else []
+    sutunlar = [*kimlik, "PLAYER_NAME", *[s for s in oznitelikler if s != "SEZON_YIL"],
+                "SEZON_YIL"]
+    if kimlik:
+        ortalama["PLAYER_ID"] = np.nan  # ortalama oyuncunun kimliği yok
     return pd.concat([secim[sutunlar], ortalama[sutunlar]], ignore_index=True)
 
 
@@ -408,7 +416,8 @@ def verim_calistir(
     Sıra: öznitelikler + filtre → zamansal bölme → baseline'lar ve LightGBM doğrulama
     metrikleri → test bir kez (bayrakla korunur; üç model de test edilir, ayarlar
     doğrulamada seçilmiştir) → tüm veride yeniden eğitim → SHAP, PAR3 kısmi bağımlılığı,
-    karşı-olgusal (veri.bitis_yil sezonu; oyuncular verilmezse dakikası en yüksek 6 oyuncu, her
+    karşı-olgusal (veri.bitis_yil sezonu; oyuncular verilmezse dakikası en yüksek
+    verim.karsi_oyuncu_sayisi oyuncu, her
     durumda + "Ortalama oyuncu"). Doğrulama R2 > 0.90 ise sızıntı şüphesi uyarısı loglanır
     ve "alarm" true olur. rapor_dizini/verim_metrikler.json ve karsi_olgusal.json yazılır;
     döner: {"verim_metrikler": ..., "karsi_olgusal": ...} (yazılan içerikle aynı).
@@ -423,7 +432,8 @@ def verim_calistir(
 
     d = filtrele(oyuncu_oznitelikleri(df), ayar["filtre"]["min_gp"], ayar["filtre"]["min_dakika"])
     egitim, dogrulama, test = zamansal_bol(d, ayar["bolme"])
-    karsi_satir = karsi_olgusal_satirlari(d, ozn, int(ayar["veri"]["bitis_yil"]), oyuncular)
+    karsi_satir = karsi_olgusal_satirlari(d, ozn, int(ayar["veri"]["bitis_yil"]), oyuncular,
+                                          int(v.get("karsi_oyuncu_sayisi", KARSI_OYUNCU_SAYISI)))
     LOG.info(
         "Verim verisi: eğitim %d, doğrulama %d, test %d satır",
         len(egitim), len(dogrulama), len(test),

@@ -205,8 +205,10 @@ def test_karsi_olgusal_kirpilir() -> None:
     satirlar["PAR3"] = [0.95, 0.2]
     k = karsi_olgusal(model, satirlar, OZN, 0.10)
     assert list(k.columns) == [
-        "PLAYER_NAME", "SEZON_YIL", "PAR3", "PAR3_YENI", "TAHMIN", "TAHMIN_YENI", "FARK"
+        "PLAYER_ID", "PLAYER_NAME", "SEZON_YIL", "PAR3", "PAR3_YENI", "TAHMIN", "TAHMIN_YENI",
+        "FARK",
     ]
+    assert k["PLAYER_ID"].tolist() == satirlar["PLAYER_ID"].tolist()
     assert k["PAR3_YENI"].iloc[0] == 1.0
     assert k["PAR3_YENI"].iloc[1] == pytest.approx(0.3)
     assert np.allclose(k["FARK"], k["TAHMIN_YENI"] - k["TAHMIN"])
@@ -268,6 +270,7 @@ def test_verim_calistir_ciktilari(tmp_path, caplog) -> None:
     ham.loc[ham.index[::11], "USG_PCT"] = np.nan
     ham.loc[ham.index[::13], "TS_PCT"] = np.nan
     ayar = _ayar(["TS_PCT", "FG2_PCT"])
+    ayar["verim"]["karsi_oyuncu_sayisi"] = n_karsi = 6
     sonuc = verim_calistir(ham, ayar, rapor_dizini=tmp_path)
     metrik = json.loads((tmp_path / "verim_metrikler.json").read_text(encoding="utf-8"))
     karsi = json.loads((tmp_path / "karsi_olgusal.json").read_text(encoding="utf-8"))
@@ -290,15 +293,18 @@ def test_verim_calistir_ciktilari(tmp_path, caplog) -> None:
         assert [a for a, _ in m["shap"]] and len(m["shap"]) == len(OZN)
         assert [d for d, _ in m["kismi"]] == pytest.approx(list(KISMI_IZGARA))
         satirlar = karsi[hedef]
-        assert len(satirlar) == 7
+        assert len(satirlar) == n_karsi + 1
         assert satirlar[-1]["PLAYER_NAME"] == "Ortalama oyuncu"
+        assert satirlar[-1]["PLAYER_ID"] is None
         assert all(s["SEZON_YIL"] == 2025 for s in satirlar)
         assert set(satirlar[0]) == {
-            "PLAYER_NAME", "SEZON_YIL", "PAR3", "PAR3_YENI", "TAHMIN", "TAHMIN_YENI", "FARK"
+            "PLAYER_ID", "PLAYER_NAME", "SEZON_YIL", "PAR3", "PAR3_YENI", "TAHMIN", "TAHMIN_YENI",
+            "FARK",
         }
-    # 2025'te dakikası en yüksek 6 oyuncu
-    son = oyuncu_oznitelikleri(ham).query("SEZON_YIL == 2025").nlargest(6, "MIN")
-    assert [s["PLAYER_NAME"] for s in karsi["TS_PCT"][:6]] == son["PLAYER_NAME"].tolist()
+    # 2025'te dakikası en yüksek n_karsi oyuncu (config: verim.karsi_oyuncu_sayisi)
+    son = oyuncu_oznitelikleri(ham).query("SEZON_YIL == 2025").nlargest(n_karsi, "MIN")
+    secilenler = [s["PLAYER_NAME"] for s in karsi["TS_PCT"][:n_karsi]]
+    assert secilenler == son["PLAYER_NAME"].tolist()
     # aynı ayarlarla ikinci çalışma bayrak tarafından reddedilmez
     ikinci = verim_calistir(ham, ayar, rapor_dizini=tmp_path)
     assert ikinci == sonuc
