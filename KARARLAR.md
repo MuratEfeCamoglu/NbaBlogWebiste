@@ -302,3 +302,8 @@ projede birleştirmek (üç farklı yapı: Python statik, Next.js, Python+Jinja)
 Sınır: Alt/Üst tahminleri tarayıcıda alan adına göre saklanır; nbaaltust.vercel.app'te yapılmış
 tahminler bu adreste görünmez. Fantezi sitesinin "PDF" bağlantısı (`../Deger.pdf`) kendi
 yayınında da 404; bu proje kapsamında değil.
+Ek (K-050, aynı gün): Yayından sonra `/fantezi/` ve `/altust` Vercel `NOT_FOUND` verdi; yeni sayfalar
+yayında olduğu hâlde kök `vercel.json` kuralları uygulanmadı. Vercel projesinin kök dizini büyük
+olasılıkla `site/`. Ayarlar API ile okunamadığı için kurallar `site/vercel.json`'a da kondu;
+`test_vercel_yonlendirmeleri_esit` iki dosyanın aynı kalmasını denetler. Hangisinin okunduğu
+kesinleşince diğeri kaldırılabilir.

@@ -12,7 +12,7 @@ import pandas as pd
 import pytest
 
 from src import web_sitesi
-from src.ayarlar import ayarlari_yukle
+from src.ayarlar import KOK_DIZIN, ayarlari_yukle
 
 LIG_SERILERI = ["PAR3", "FG3A_100", "TS_PCT", "PTS_100", "SUT_BASI_2", "SUT_BASI_3",
                 "FG3_PCT", "FG2_PCT", "TEMPO", "UCLUK_SAYI_PAYI"]
@@ -375,3 +375,13 @@ def test_genisleme_anlati_kontrol() -> None:
     ihlal = web_sitesi.genisleme_anlati_kontrol(*g)
     assert any("en büyük" in i for i in ihlal)
     assert any("bölge içi isabet" in i for i in ihlal)
+
+
+def test_vercel_yonlendirmeleri_esit() -> None:
+    """K-050: Vercel projesinin kök dizini depo kökü de olsa `site/` da olsa aynı rewrite
+    kuralları okunur; iki dosyadaki kurallar birebir aynı kalmalı."""
+    kok = json.loads((KOK_DIZIN / "vercel.json").read_text(encoding="utf-8"))
+    site = json.loads((KOK_DIZIN / "site" / "vercel.json").read_text(encoding="utf-8"))
+    assert kok["rewrites"] == site["rewrites"]
+    kaynaklar = {k["source"] for k in kok["rewrites"]}
+    assert {"/fantezi/:path*", "/altust", "/altust/:path*"} <= kaynaklar

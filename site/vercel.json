@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/fantezi/:path*",
+      "destination": "https://nbaplayersfantasyvalue-site.vercel.app/:path*"
+    },
+    {
+      "source": "/altust",
+      "destination": "https://nbaaltust.vercel.app/altust"
+    },
+    {
+      "source": "/altust/:path*",
+      "destination": "https://nbaaltust.vercel.app/altust/:path*"
+    }
+  ]
+}
