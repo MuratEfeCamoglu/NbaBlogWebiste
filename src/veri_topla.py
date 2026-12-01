@@ -230,18 +230,22 @@ def sut_cek(oyuncu_id: int, yil: int) -> pd.DataFrame:
     )
 
 
-def tum_sutlari_topla(df: pd.DataFrame, oyuncu_sayisi: int) -> pd.DataFrame:
+def tum_sutlari_topla(df: pd.DataFrame, oyuncu_sayisi: int,
+                      ek: pd.DataFrame | None = None) -> pd.DataFrame:
     """Harita oyuncularının oynadıkları tüm sezonların şutlarını tek tabloda birleştirir.
 
-    Oyuncular `saha.harita_oyunculari` ile seçilir; çıktı sütunları PLAYER_ID, PLAYER_NAME,
-    SEZON_YIL ve `SUT_SUTUNLARI`.
+    Oyuncular `saha.harita_oyunculari` ile yalnızca `df` (ana aralık) üzerinden seçilir. `ek`
+    verilirse (ör. ana aralıktan önceki oyuncu-sezonlar) seçilen oyuncuların o sezonları da
+    eklenir. Çıktı sütunları PLAYER_ID, PLAYER_NAME, SEZON_YIL ve `SUT_SUTUNLARI`.
     """
     from src.saha import harita_oyunculari
 
     oyuncular = harita_oyunculari(df, oyuncu_sayisi)
+    kaynak = df if ek is None else pd.concat([df, ek], ignore_index=True)
     parcalar = []
     for r in oyuncular.itertuples():
-        yillar = sorted(df.loc[(df.PLAYER_ID == r.PLAYER_ID) & (df.FGA > 0), "SEZON_YIL"].unique())
+        yillar = sorted(kaynak.loc[(kaynak.PLAYER_ID == r.PLAYER_ID) & (kaynak.FGA > 0),
+                                   "SEZON_YIL"].unique())
         for yil in yillar:
             sut = sut_cek(int(r.PLAYER_ID), int(yil)).copy()
             sut.insert(0, "SEZON_YIL", int(yil))
@@ -568,20 +572,33 @@ def main(argumanlar: list[str] | None = None) -> None:
         bolge = tum_bolgeleri_topla(secenek.bas, secenek.bit)
         bolge.to_csv(bolge_ham_yolu(), index=False)
         LOG.info("Yazıldı: %s (%d satır)", bolge_ham_yolu(), len(bolge))
+        erken_bas = int(ayar["oyuncu_erken_baslangic_yil"])
+        # Kısa çizgi sezonları bölge sınıflandırmasında yanlış göründüğü için bölge ve şut
+        # konumu verisi çizginin geri geldiği sezondan başlar (K-042).
+        guvenilir = int(ayarlari_yukle()["dogal_deney"]["kisa_cizgi"][1]) + 1
         ek_dosyalar = {
             # Lig tarihçesi ve resmi lig toplamları: tüm franchise'ların yıllık toplamları.
             "takim_ham": tum_takimlari_topla(int(ayar["tarihce_baslangic_yil"]), secenek.bit),
             "takim_gelismis": sezonlari_topla(takim_gelismis_cek, secenek.bas, secenek.bit),
-            "mesafe_ham": sezonlari_topla(mesafe_cek, secenek.bas, secenek.bit),
+            # Mesafe geometriktir, çizgi sınıflandırmasından etkilenmez: bölge verisinin ilk
+            # sezonundan başlar (K-046).
+            "mesafe_ham": sezonlari_topla(mesafe_cek, int(ayar["bolge_baslangic_yil"]),
+                                          secenek.bit),
             "oyuncu_bolge_ham": sezonlari_topla(oyuncu_bolge_cek, secenek.bas, secenek.bit),
             # Bölge verisinin başladığı sezondan ana aralığa kadar: kısa çizgi kıyası (K-042).
             "bolge_erken_ham": tum_bolgeleri_topla(int(ayar["bolge_baslangic_yil"]),
                                                    secenek.bas - 1),
+            # Ana aralıktan önceki oyuncu-sezonlar (yalnızca betimsel grafikler; model ve tipler
+            # yeniden kurulmaz, K-046).
+            "birlesik_erken": tum_sezonlari_topla(erken_bas, secenek.bas - 1),
+            "oyuncu_bolge_erken_ham": sezonlari_topla(oyuncu_bolge_cek, guvenilir, secenek.bas - 1),
         }
         for ad, tablo in ek_dosyalar.items():
             tablo.to_csv(islenmis_yolu(ad), index=False)
             LOG.info("Yazıldı: %s (%d satır)", islenmis_yolu(ad), len(tablo))
-        sut = tum_sutlari_topla(df, int(ayarlari_yukle()["oyuncu_harita"]["oyuncu_sayisi"]))
+        erken = ek_dosyalar["birlesik_erken"]
+        sut = tum_sutlari_topla(df, int(ayarlari_yukle()["oyuncu_harita"]["oyuncu_sayisi"]),
+                                erken[erken["SEZON_YIL"] >= guvenilir])
         sut.to_csv(oyuncu_sut_yolu(), index=False)
         LOG.info("Yazıldı: %s (%d şut)", oyuncu_sut_yolu(), len(sut))
 

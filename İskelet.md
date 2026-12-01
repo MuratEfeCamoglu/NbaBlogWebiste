@@ -29,7 +29,8 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 ├── data/
 │   ├── raw/                   # API önbelleği: {olcum}_{yil}.csv — ASLA silinmez
 │   └── processed/             # birlesik_ham, bolge_ham, takim_ham, takim_gelismis, mesafe_ham,
-│                              # oyuncu_bolge_ham, bolge_erken_ham, oyuncu_sut (make veri)
+│                              # oyuncu_bolge_ham, bolge_erken_ham, birlesik_erken,
+│                              # oyuncu_bolge_erken_ham, oyuncu_sut (make veri)
 ├── src/
 │   ├── __init__.py
 │   ├── ayarlar.py             # config.yaml okuyucu, yollar, loglama
@@ -38,7 +39,7 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 │   ├── dogal_deney.py         # Kısa üçlük çizgisi doğal deneyi (K-042)
 │   ├── oyuncu.py              # Oyuncu öznitelikleri, hacim eşikleri, dönem liderleri
 │   ├── saha.py                # Şut bölgeleri, mesafe dilimleri, 2P% ayrıştırması, oyuncu bölgeleri
-│   ├── tipler.py              # KMeans oyuncu tipleri ve sezon payları
+│   ├── tipler.py              # KMeans oyuncu tipleri, sezon payları, erken sezonların atanması
 │   ├── verim_model.py         # Bölme, baseline'lar, LightGBM, test koruması, SHAP, karşı-olgusal
 │   └── web_sitesi.py          # reports/ → site/index.html, anlati_kontrol
 ├── notebooks/
@@ -49,6 +50,7 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 ├── reports/
 │   ├── figures/*.png          # Notebook grafikleri (README ve notebook için)
 │   ├── lig_sezon.csv, hacim.csv, donem_liderleri.csv, bolge_sezon.csv, bolge_donem.csv
+│   ├── hacim_tarihce.csv, tip_paylari_tarihce.csv, orta_mesafe_tarihce.csv (2000 öncesi dahil)
 │   ├── harita_oyunculari.csv, oyuncu_bolge.csv, oyuncu_sut_ornek.csv
 │   ├── tipler.json, verim_metrikler.json, karsi_olgusal.json, bulgular.json
 │   └── test_kullanildi.flag   # Test seti koruması (§7.5)
@@ -80,7 +82,7 @@ girdi DataFrame'ini değiştirmez.
 | `saha` | `bolge_sezon_tablosu(ham) -> pd.DataFrame` | `SEZON_YIL, BOLGE, FGM, FGA, FGA_PAYI, FG_PCT, SUT_BASI` (5 bölge, köşeler birleşik, geri saha hariç) |
 | `saha` | `bolge_donem_tablosu(sezon, donem_uzunluk) -> pd.DataFrame` | Aynı sütunlar `DONEM` ile; oranlar dönem toplamlarından |
 | `saha` | `bolge_bul(x, y) -> np.ndarray` · `kose_yuksekligi()` · `SAHA` | Saha koordinatı (feet) → bölge kodu; çizim geometrisi |
-| `veri_topla` | `sut_cek(oyuncu_id, yil)` · `tum_sutlari_topla(df, n)` · `oyuncu_sut_yolu()` | Oyuncu-sezon şut koordinatları, `data/raw/sut/{id}_{yil}.csv` önbellekli; `data/processed/oyuncu_sut.csv` |
+| `veri_topla` | `sut_cek(oyuncu_id, yil)` · `tum_sutlari_topla(df, n, ek=None)` · `oyuncu_sut_yolu()` | Oyuncu-sezon şut koordinatları, `data/raw/sut/{id}_{yil}.csv` önbellekli; oyuncular yalnızca `df`'den seçilir, `ek` (2000 öncesi oyuncu-sezonlar) o oyuncuların erken sezonlarını ekler; `data/processed/oyuncu_sut.csv` |
 | `saha` | `harita_oyunculari(df, n) -> pd.DataFrame` | Σ FG3A × GP'ye göre ilk n oyuncu (`PLAYER_ID, PLAYER_NAME, FG3A_TOPLAM, ILK_YIL, SON_YIL`) |
 | `saha` | `sut_hazirla(sut, donem_uzunluk, ilk, son)` · `oyuncu_bolge_tablosu(sut)` · `sut_ornekle(sut, n, random_state)` · `karsilastirma_donemleri(oyuncu_bolge, oyuncu_id, min_sut)` | Koordinat (feet), bölge, dönem; oyuncu × dönem × bölge tablosu ("Tümü" dahil); oyuncu-dönem başına örnek; ≥ min_sut şutlu ilk/son dönem |
 | `lig` | `lig_sezon_tablosu(df, fta_katsayi=0.44) -> pd.DataFrame` | Sezon başına bir satır (sütunlar aşağıda) |
@@ -91,7 +93,8 @@ girdi DataFrame'ini değiştirmez.
 | `oyuncu` | `donem_liderleri(df, donem_uzunluk, n) -> pd.DataFrame` | `DONEM, PLAYER_NAME, FG3A, FG3_PCT, SIRA` |
 | `tipler` | `TIP_OZNITELIKLERI` | `PAR3, FTR, AST_PCT, REB_PCT, BLK_36, USG_PCT` |
 | `tipler` | `k_sec(X, k_araligi, random_state) -> (int, dict[int, float])` | Silüet skoruyla k |
-| `tipler` | `tipleri_bul(df, k_araligi, random_state) -> (df, profil)` | `TIP`, `TIP_ADI` + profil tablosu |
+| `tipler` | `tipleri_bul(df, k_araligi, random_state) -> (df, profil)` | `TIP`, `TIP_ADI` + profil tablosu (`profil.attrs`: ölçekleyici ve KMeans) |
+| `tipler` | `tiplere_ata(df, profil) -> pd.DataFrame` | Kümelemeye katılmayan satırlar (2000 öncesi) aynı ölçek ve merkezlerle mevcut tiplere: `TIP`, `TIP_ADI` |
 | `tipler` | `tip_adi_ver(profil) -> dict[int, str]` | Kural tabanlı, deterministik adlar |
 | `tipler` | `tip_paylari(df) -> pd.DataFrame` · `tipler_kaydet(profil, paylar, skorlar, yol)` | Sezon × tip payı → `reports/tipler.json` |
 | `verim_model` | `zamansal_bol(df, bolme) -> (egitim, dogrulama, test)` | Yıl bazlı, ayrık |
@@ -294,12 +297,12 @@ testler ilgili dosya yoksa **atlanmaz, başarısız olur**.
 |---|---|
 | `test_duman.py` | Tüm `src` modülleri import ediliyor; config okunuyor; sentetik veri sözleşmeye uyuyor |
 | `test_veri_topla.py` | Sezon dizgesi, önbellek varsa API çağrılmaz, geri çekilme, takas birleştirme |
-| `test_veri.py` (veri) | Benzersiz anahtar, zorunlu sütunlar, değer aralıkları, 26 yıl, satır sayısı; lig makullük aralıkları; PAR3 2025 > 2000; bölge toplamları oyuncu toplamına %2 yakın, bölge isabet makullüğü; harita oyuncularının şut kaydı sayısı FGA × GP'ye %3 yakın; takım sayıları genişleme tarihçesiyle aynı, denemeler yalnızca 1979-81'de eksik, oyuncu/takım toplamı ve formül/resmi hücum yakınlığı, tarihçe makullüğü, mesafe ve oyuncu bölge toplamlarının tutarlılığı |
+| `test_veri.py` (veri) | Benzersiz anahtar, zorunlu sütunlar, değer aralıkları, 26 yıl, satır sayısı; lig makullük aralıkları; PAR3 2025 > 2000; bölge toplamları oyuncu toplamına %2 yakın, bölge isabet makullüğü; harita oyuncularının şut kaydı sayısı FGA × GP'ye %3 yakın (2000 öncesi sezonlar dahil, ilk sezon kısa çizgiden sonra); 2000 öncesi oyuncu-sezonlar aynı sözleşmeye uyar; takım sayıları genişleme tarihçesiyle aynı, denemeler yalnızca 1979-81'de eksik, oyuncu/takım toplamı ve formül/resmi hücum yakınlığı, tarihçe makullüğü, mesafe ve oyuncu bölge toplamlarının tutarlılığı |
 | `test_lig.py` | Toplamlar = maç başı × GP, hücum ve oran formülleri, girdi değişmez, sıralı sezonlar; takım toplamları, eksik denemede kısmi toplam yok, tempo, oyuncu/takım ve formül/resmi hücum karşılaştırmaları |
 | `test_dogal_deney.py` | Kısalma/uzama farkları, artan takım payları, yıllık değişim sıraları, kesin işaret testi, bölge üçlük kontrolü, özet |
-| `test_saha.py` | Takımlar toplanır, köşeler birleşir, geri saha alınmaz, paylar 1'e toplanır, FGA 0 → NaN, dönemler toplamlardan, saha geometrisi; mesafe dilimleri, 2P% ayrıştırması tam, oyuncu bölge tablosu, orta mesafe sayımları |
+| `test_saha.py` | Takımlar toplanır, köşeler birleşir, geri saha alınmaz, paylar 1'e toplanır, FGA 0 → NaN, dönemler toplamlardan, saha geometrisi; mesafe dilimleri, 2P% ayrıştırması tam, oyuncu bölge tablosu, orta mesafe sayımları; ana aralıktan önceki sezonlar tek erken dönem |
 | `test_oyuncu.py` | PAR3/FTR/FG2_PCT, payda 0 → NaN, filtre eşikleri, hacim eşikleri, GP ağırlıklı dönem liderleri |
-| `test_tipler.py` | Determinizm, k aralığı, belirgin kümeler bulunur, paylar toplamı 1, NaN satırlar atılır, adlandırma kuralları |
+| `test_tipler.py` | Determinizm, k aralığı, belirgin kümeler bulunur, paylar toplamı 1, NaN satırlar atılır, adlandırma kuralları; eğitim satırları `tiplere_ata` ile aynı tipe düşer |
 | `test_verim_model.py` | Bölme ayrık, hedef NaN atılır, Ridge NaN'la çalışır, LightGBM sentetik ilişkiyi öğrenir, bayrak farklı ayarı reddeder, karşı-olgusal kırpılır, kısmi bağımlılık, yasak öznitelik, alarm |
-| `test_notebook.py` (rapor) | Rapor dosyaları dolu, notebook hatasız çalışmış, PAR3 artmış |
-| `test_web_sitesi.py` | Site verisi, biçimler, yer tutucu denetimi, `anlati_kontrol` ihlalleri; (rapor) üretilen sayfa |
+| `test_notebook.py` (rapor) | Rapor dosyaları dolu, notebook hatasız çalışmış, PAR3 artmış; 2000 öncesi tablolar doğru sezondan başlar, tip payları 1'e toplanır |
+| `test_web_sitesi.py` | Site verisi, biçimler, yer tutucu denetimi, `anlati_kontrol` ihlalleri, zaman çizelgesi durakları; (rapor) üretilen sayfa, grafiklerin 2000 öncesine uzanması |

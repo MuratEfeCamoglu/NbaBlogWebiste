@@ -91,17 +91,23 @@ def donem_etiketi(yillar: pd.Series, donem_uzunluk: int, ilk: int | None = None,
     """Yılları `ilk` yıldan başlayan `donem_uzunluk` yıllık dilimlere etiketler ("2000-2004").
 
     `ilk`/`son` verilmezse verideki en küçük/büyük yıl kullanılır; oyuncu tablolarında lig
-    dönemleriyle hizalı etiket için config aralığı verilir.
+    dönemleriyle hizalı etiket için config aralığı verilir. `ilk`'ten önceki yıllar (ana
+    aralıktan önceki erken sezonlar) tek bir erken dönemde toplanır ("1997-1999").
     """
     ilk = int(yillar.min()) if ilk is None else ilk
     son = int(yillar.max()) if son is None else son
     blok = (yillar - ilk) // donem_uzunluk
     bas = ilk + blok * donem_uzunluk
     bit = np.minimum(bas + donem_uzunluk - 1, son)
-    return pd.Series(
+    etiket = pd.Series(
         [str(b) if b == e else f"{b}-{e}" for b, e in zip(bas, bit, strict=True)],
         index=yillar.index,
     )
+    erken = yillar < ilk
+    if erken.any():
+        e_bas = int(yillar[erken].min())
+        etiket[erken] = str(e_bas) if e_bas == ilk - 1 else f"{e_bas}-{ilk - 1}"
+    return etiket
 
 
 def bolge_donem_tablosu(sezon: pd.DataFrame, donem_uzunluk: int) -> pd.DataFrame:

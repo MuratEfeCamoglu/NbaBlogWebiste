@@ -54,9 +54,8 @@ YER_TUTUCULAR: tuple[str, ...] = (
     # K-040 – K-044: resmi lig toplamları, tarihçe, doğal deney, mesafe, tüm oyuncular.
     "__TEMPO_ILK__", "__TEMPO_SON__", "__USP_ILK__", "__USP_SON__", "__HUCUM_FARK_MIN__",
     "__HUCUM_FARK_MAKS__", "__SUT_FARK__", "__TOV_FARK__", "__PTS100_FARK__",
-    "__TARIHCE_ILK__", "__USP_TARIHCE_ILK__", "__FGA_ILK_SEZON__", "__PAR3_FGA_ILK__",
-    "__FG3_FGA_ILK__", "__SB3_FGA_ILK__", "__SB2_FGA_ILK__", "__TARIHCE_USTUN_YIL__",
-    "__TARIHCE_USTUN_PAR3__", "__TEMPO_FGA_ILK__", "__TEMPO_MIN__", "__TEMPO_MIN_SEZON__",
+    "__TARIHCE_ILK__", "__FGA_ILK_SEZON__", "__SB3_FGA_ILK__", "__SB2_FGA_ILK__",
+    "__TARIHCE_USTUN_YIL__", "__TIP_ERKEN_ILK__", "__TIP_ERKEN_SON__",
     "__ONCE_SEZON__", "__KISA_ILK_SEZON__", "__KISA_SON_SEZON__", "__DONUS_SEZON__",
     "__DD_PAR3_ONCE__", "__DD_PAR3_KISA__", "__DD_PAR3_KISA_SON__", "__DD_PAR3_SONRA__",
     "__DD_FG3_ONCE__", "__DD_FG3_KISA__", "__DD_SB3_ONCE__", "__DD_SB3_KISA__",
@@ -478,13 +477,11 @@ def _genisleme_degerleri(bulgular: dict[str, Any], deney: dict[str, Any], ayr: d
     b = bulgular
     t = tarihce.set_index("SEZON_YIL")
     fga_ilk, ustun = int(b["tarihce_fga_ilk_yil"]), int(b["tarihce_ustun_yil"])
-    tam = tarihce.dropna(subset=["FGA"])
-    tempo_min = tam.loc[tam["TEMPO"].idxmin()]
     ilk, son = int(deney["ilk"]), int(deney["son"])
     lg = deney["lig"]
     pay = artis.set_index("SEZON_YIL")["PAY"]
     bolge = {x["kod"]: x for x in ayr["bolgeler"]}
-    m_ilk, m_son = int(mesafe["SEZON_YIL"].min()), int(mesafe["SEZON_YIL"].max())
+    m_ilk, m_son = int(ayar["veri"]["baslangic_yil"]), int(mesafe["SEZON_YIL"].max())
     m0 = mesafe[mesafe["SEZON_YIL"] == m_ilk].set_index("MESAFE")["FGA_PAYI"]
     m1 = mesafe[mesafe["SEZON_YIL"] == m_son].set_index("MESAFE")["FGA_PAYI"]
     mf = (m1 - m0).sort_values()
@@ -506,17 +503,10 @@ def _genisleme_degerleri(bulgular: dict[str, Any], deney: dict[str, Any], ayr: d
         "__TOV_FARK__": _yuzde(-b["tov_fark_en_dusuk"]),
         "__PTS100_FARK__": _virgul(b["pts100_fark_maks"], 2),
         "__TARIHCE_ILK__": _sezon(int(b["tarihce_ilk_yil"])),
-        "__USP_TARIHCE_ILK__": _yuzde(b["ucluk_sayi_payi_tarihce_ilk"]),
         "__FGA_ILK_SEZON__": _sezon(fga_ilk),
-        "__PAR3_FGA_ILK__": _yuzde(t.loc[fga_ilk, "PAR3"]),
-        "__FG3_FGA_ILK__": _yuzde(t.loc[fga_ilk, "FG3_PCT"]),
         "__SB3_FGA_ILK__": _virgul(t.loc[fga_ilk, "SUT_BASI_3"], 2),
         "__SB2_FGA_ILK__": _virgul(t.loc[fga_ilk, "SUT_BASI_2"], 2),
         "__TARIHCE_USTUN_YIL__": _sezon(ustun),
-        "__TARIHCE_USTUN_PAR3__": _yuzde(t.loc[ustun, "PAR3"]),
-        "__TEMPO_FGA_ILK__": _virgul(t.loc[fga_ilk, "TEMPO"], 1),
-        "__TEMPO_MIN__": _virgul(float(tempo_min["TEMPO"]), 1),
-        "__TEMPO_MIN_SEZON__": _sezon(int(tempo_min["SEZON_YIL"])),
         "__ONCE_SEZON__": _sezon(ilk - 1),
         "__KISA_ILK_SEZON__": _sezon(ilk),
         "__KISA_SON_SEZON__": _sezon(son),
@@ -572,6 +562,61 @@ def _genisleme_degerleri(bulgular: dict[str, Any], deney: dict[str, Any], ayr: d
         "__OB_SATIR__": _binlik(int(b["oyuncu_bolge_satir"])),
         "__TIP_ORTA_CUMLE__": tip_cumle,
     }
+
+
+def kilometre_taslari(bulgular: dict[str, Any], deney: dict[str, Any], tarihce: pd.DataFrame,
+                      orta: pd.DataFrame, esik: str, baslangic: int) -> list[dict[str, Any]]:
+    """Tarih bölümündeki zaman çizelgesinin durakları; her metin verilerden hesaplanır.
+
+    Duraklar: çizginin geldiği sezon, şut kayıtlarının başladığı sezon, üçlüğün şut başına
+    ilk kez ikilikten fazla getirdiği sezon, kısa çizginin açıldığı ve kapandığı sezonlar,
+    ana analizin başladığı sezon, üçlükçülerin orta mesafecileri geçtiği sezon ve son sezon.
+    `orta`: orta_mesafe_tarihce.csv; `esik`: maç başı deneme eşiği (metin).
+    """
+    b = bulgular
+    t = tarihce.set_index("SEZON_YIL")
+    o = orta.set_index("SEZON_YIL")
+    ilk, fga, ust = (int(b["tarihce_ilk_yil"]), int(b["tarihce_fga_ilk_yil"]),
+                     int(b["tarihce_ustun_yil"]))
+    son = int(b["son_yil"])
+    p3 = deney["lig"]["PAR3"]
+    kes = b["orta_ucluk_kesisim_yili"]
+
+    def durak(yil: int, baslik: str, metin: str, tur: str = "") -> dict[str, Any]:
+        return {"yil": int(yil), "sezon": _sezon(int(yil)), "baslik": baslik, "metin": metin,
+                "tur": tur}
+
+    duraklar = [
+        durak(ilk, "Üçlük çizgisi geldi",
+              f"Sayıların {_yuzde(t.loc[ilk, 'UCLUK_SAYI_PAYI'])} kadarı üçlükten geliyor."),
+        durak(fga, "Şut kayıtları başlıyor",
+              f"Üçlük isabeti {_yuzde(t.loc[fga, 'FG3_PCT'])}: bir üçlük denemesi "
+              f"{_virgul(t.loc[fga, 'SUT_BASI_3'], 2)}, bir ikilik "
+              f"{_virgul(t.loc[fga, 'SUT_BASI_2'], 2)} sayı getiriyor."),
+        durak(ust, "Üçlük ilk kez daha verimli",
+              f"Üçlük {_virgul(t.loc[ust, 'SUT_BASI_3'], 2)}, ikilik "
+              f"{_virgul(t.loc[ust, 'SUT_BASI_2'], 2)} sayı getiriyor; şutların yalnızca "
+              f"{_yuzde(t.loc[ust, 'PAR3'])} kadarı üçlük."),
+        durak(deney["ilk"], "Çizgi kısaldı",
+              f"Üçlük payı {_yuzde(p3['once'])} → {_yuzde(p3['kisa_ilk'])}; "
+              f"{deney['kisalma_artan']}/{deney['kisalma_n']} takımda arttı.", "deney"),
+        durak(int(deney["son"]) + 1, "Çizgi geri geldi",
+              f"Üçlük payı {_yuzde(p3['kisa_son'])} → {_yuzde(p3['sonra'])}; "
+              f"{deney['uzama_azalan']}/{deney['uzama_n']} takımda düştü.", "deney"),
+        durak(baslangic, "Bu analizin başlangıcı",
+              f"Şutların {_yuzde(b['par3_ilk'])} kadarı üçlük, "
+              f"{_yuzde(b['bolge_pay_ilk']['ORTA'])} kadarı orta mesafe."),
+    ]
+    if kes is not None and int(kes) in o.index:
+        ucluk, orta_n = int(o.loc[kes, "UCLUK_OYUNCU"]), int(o.loc[kes, "ORTA_OYUNCU"])
+        duraklar.append(durak(int(kes), "Üçlükçüler orta mesafecileri geçti",
+                              f"Maç başı en az {esik} üçlük deneyen {ucluk} oyuncu, en az "
+                              f"{esik} orta mesafe deneyen {orta_n}."))
+    duraklar.append(durak(son, "Bugün",
+                          f"Şutların {_yuzde(b['par3_son'])} kadarı üçlük, "
+                          f"{_yuzde(b['bolge_pay_son']['ORTA'])} kadarı orta mesafe; sayıların "
+                          f"{_yuzde(b['ucluk_sayi_payi_son'])} kadarı üçlükten."))
+    return sorted(duraklar, key=lambda x: x["yil"])
 
 
 def nokta_betigi(oyuncu_id: int, donemler: dict[str, list[int]]) -> str:
@@ -787,7 +832,9 @@ def site_olustur() -> Path:
     pencere = pd.read_csv(r / "kisa_cizgi_pencere.csv")
     mesafe = pd.read_csv(r / "mesafe_sezon.csv")
 
-    veri = site_verisi(lig, hacim, liderler, tipler, metrik, karsi)
+    # Grafikler ana aralıktan önceki sezonları da gösterir; metin değerleri ana aralıktan (K-046).
+    hacim_tarihce = pd.read_csv(r / "hacim_tarihce.csv")
+    veri = site_verisi(lig, hacim_tarihce, liderler, tipler, metrik, karsi)
     anlati_kontrol(veri, bulgular)
     ihlaller = (saha_anlati_kontrol(saha, bulgular)
                 + genisleme_anlati_kontrol(bulgular, deney, ayr, tarihce, artis))
@@ -795,7 +842,7 @@ def site_olustur() -> Path:
         raise ValueError("Sayfa metni verilerle çelişiyor: " + "; ".join(ihlaller))
     veri["iki_ustun"] = [int(y) for y in bulgular["iki_esit_ustun_yillar"]]
     veri["saha"] = saha
-    bolge_sezon = pd.read_csv(r / "bolge_sezon.csv")
+    bolge_sezon = pd.concat([erken, pd.read_csv(r / "bolge_sezon.csv")], ignore_index=True)
     veri["oyuncu_harita"], noktalar = oyuncu_noktalarini_ayir(oyuncu_haritasi_verisi(
         pd.read_csv(r / "harita_oyunculari.csv"), pd.read_csv(r / "oyuncu_bolge.csv"),
         pd.read_csv(r / "oyuncu_sut_ornek.csv"), bolge_sezon))
@@ -803,7 +850,15 @@ def site_olustur() -> Path:
     veri["deney"] = deney_verisi(
         deney, artis, pencere, tarihce[tarihce["SEZON_YIL"].isin(pencere["SEZON_YIL"].unique())])
     veri["mesafe"] = mesafe_verisi(mesafe)
-    veri["orta"] = dict(orta_verisi(pd.read_csv(r / "orta_mesafe_oyuncu.csv")),
+    orta_tarihce = pd.read_csv(r / "orta_mesafe_tarihce.csv")
+    tip_tarihce = pd.read_csv(r / "tip_paylari_tarihce.csv").sort_values("SEZON_YIL")
+    veri["tipler"]["yillar"] = [int(y) for y in tip_tarihce["SEZON_YIL"]]
+    for seri in veri["tipler"]["seriler"]:
+        seri["pay"] = _yuvarla(tip_tarihce[seri["ad"]])
+    veri["zaman"] = kilometre_taslari(
+        bulgular, deney, tarihce, orta_tarihce,
+        f"{float(ayar['oyuncu_bolge']['mac_basi_esik']):g}", int(ayar["veri"]["baslangic_yil"]))
+    veri["orta"] = dict(orta_verisi(orta_tarihce),
                         esik=f"{float(ayar['oyuncu_bolge']['mac_basi_esik']):g}")
     veri["ayristirma"] = {k: ayr[k] for k in ("ilk", "son", "fg2_ilk", "fg2_son", "bilesim",
                                                "isabet")}
@@ -812,6 +867,8 @@ def site_olustur() -> Path:
     degerler.update(_saha_degerleri(saha, bulgular))
     degerler.update(_genisleme_degerleri(bulgular, deney, ayr, tarihce, artis, mesafe, ayar))
     degerler["__SAHA_ILK_SEZON__"] = _sezon(int(saha["yillar"][0]))
+    degerler["__TIP_ERKEN_ILK__"] = _sezon(int(veri["tipler"]["yillar"][0]))
+    degerler["__TIP_ERKEN_SON__"] = _sezon(int(ayar["veri"]["baslangic_yil"]) - 1)
     degerler["__ORNEK_SUT__"] = str(int(ayar["oyuncu_harita"]["ornek_sut"]))
     degerler["__MIN_DONEM_SUT__"] = str(int(ayar["oyuncu_harita"]["min_donem_sut"]))
     # "</" dizisi <script> bloğunu erken kapatmasın diye kaçışlanır (JSON'da "\/" geçerlidir).

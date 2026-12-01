@@ -13,6 +13,7 @@ from src.tipler import (
     tip_adi_ver,
     tip_paylari,
     tipler_kaydet,
+    tiplere_ata,
     tipleri_bul,
 )
 
@@ -124,3 +125,17 @@ def test_profil_ve_kaydet(tmp_path) -> None:
     assert len(d["profil"]) == len(profil)
     assert d["paylar"]["yillar"] == [int(y) for y in paylar.index]
     assert set(d["paylar"]["seriler"]) == set(paylar.columns)
+
+
+def test_tiplere_ata_egitim_satirlarini_ayni_tipe_atar() -> None:
+    """Kümeleme yeniden yapılmadan atanan satırlar, eğitimdeki tiplerini alır; yeni satırlar
+    en yakın merkeze gider; öznitelikleri eksik satır atılır."""
+    df = _kumeli_veri()
+    tipli, profil = tipleri_bul(df, (2, 5), 42)
+    atanan = tiplere_ata(df, profil)
+    assert (atanan["TIP"].to_numpy() == tipli["TIP"].to_numpy()).all()
+    assert (atanan["TIP_ADI"] == tipli["TIP_ADI"]).all()
+    yeni = df.head(2).copy()
+    yeni.loc[1, TIP_OZNITELIKLERI[0]] = np.nan
+    yeni_atanan = tiplere_ata(yeni, profil)
+    assert len(yeni_atanan) == 1 and yeni_atanan["TIP"].iloc[0] == tipli["TIP"].iloc[0]

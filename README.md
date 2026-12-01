@@ -1,8 +1,8 @@
 # NBA Üçlük Devrimi (2000-01 → 2025-26)
 
 2000-01 sezonunda NBA'de atılan şutların yaklaşık altıda biri üçlüktü; 2025-26'da bu oran
-beşte ikiyi geçti. Bu proje, 26 sezonluk oyuncu istatistiklerinden ve 1979-80'e uzanan resmi
-takım toplamlarından bu değişimin oyunun matematiğini, ligin yapısını ve oyuncu verimini nasıl
+beşte ikiyi geçti. Bu proje, 26 sezonluk oyuncu istatistiklerinden (grafiklerde 1996-97'ye
+uzanır) ve 1979-80'e uzanan resmi takım toplamlarından bu değişimin oyunun matematiğini, ligin yapısını ve oyuncu verimini nasıl
 değiştirdiğini anlatıyor: şut başına beklenen sayı ve lig geneli trendler, üçlük çizgisinin
 geldiği yıllardan bugüne tarihçe, çizginin 1994-97'de kısaltılmasının yarattığı **doğal deney**,
 şutların bölgelere ve mesafeye göre dağılımı, üçlüğün kimin işi haline geldiği ve oyuncu tipleri
@@ -66,7 +66,8 @@ altındaki bir dosyadan gelir.
 
 ![Kısa çizgi doğal deneyi](reports/figures/dogal_deney.png)
 
-**Saha** — kaynak: `reports/bulgular.json`, `reports/bolge_sezon.csv`, `reports/bolge_donem.csv`
+**Saha** — kaynak: `reports/bulgular.json`, `reports/bolge_sezon.csv`, `reports/bolge_donem.csv`,
+`reports/mesafe_sezon.csv`
 
 - Orta mesafenin şut payı 2000-01'de **%38,0**, 2025-26'da **%10,1**. Üçlük bölgelerinin (köşe +
   kavis) payı **%16,9** → **%41,5**. Pota altının payı neredeyse yerinde kaldı: **%29,4** → **%28,4**.
@@ -76,6 +77,9 @@ altındaki bir dosyadan gelir.
   isabetinden geldi (pota altı **%60,0** → **%67,1**, boyalı alan **%37,0** → **%44,6**).
 - 5 feet'lik dilimlerde en çok pay kaybeden **15–19 ft** (**%21,3** → **%4,9**), en çok kazanan
   **25–29 ft** (**%7,6** → **%25,9**); potaya 5 feet'ten yakın şutlar **%31,7** → **%32,1**.
+- Mesafe dilimleri 1996-97'den var ve kısa çizgiyi de gösteriyor: çizginin 22 feet olduğu son
+  sezonda (1996-97) şutların **%20,8**'i 20–24 ft, **%1,8**'i 25–29 ft diliminden atıldı; çizgi
+  geri gelince (1997-98) **%13,8** ve **%7,0**.
 - 2025-26'da şut başına sayı: pota altı **1,34**, köşe üçlük **1,16**, kavis üçlük **1,05**,
   boyalı alan **0,89**, orta mesafe **0,83** (en az getiren bölge).
 
@@ -83,32 +87,40 @@ altındaki bir dosyadan gelir.
 
 ![Dönemlere göre şut bölgeleri](reports/figures/saha_pay.png)
 
-**Oyuncu şut haritaları** — kaynak: `reports/bulgular.json`, `reports/oyuncu_bolge.csv`
+**Oyuncu şut haritaları** — kaynak: `reports/bulgular.json`, `reports/oyuncu_bolge.csv`,
+`reports/harita_oyunculari.csv`, `reports/orta_mesafe_tarihce.csv`
 
 - 2000-01 → 2025-26 arasında toplam en çok üçlük deneyen **30** oyuncunun
-  her şutu konumuyla (`ShotChartDetail`, 481.788 şut).
+  her şutu konumuyla (`ShotChartDetail`, **494.260** şut). Bu oyunculardan **6**'sının 2000 öncesi
+  sezonları da haritada; şut koordinatları kısa çizginin kapandığı **1997-98**'den başlar.
   Seçim yalnızca üçlük hacmine göredir; bu oyuncular ligi temsil etmez.
 - En az 300 şutlu en az iki dönemi olan **30** oyuncunun
   **26** tanesinde orta mesafenin şut payı ilk dönemden son döneme düştü.
 - Şutlarının en büyük kısmını üçlükten kullanan: **Kyle Korver** (%61,6).
 - Tüm oyuncuların bölge toplamlarında (`LeagueDashPlayerShotLocations`, **9.605** oyuncu-sezon):
   maç başı en az 3 orta mesafe deneyen oyuncu **128** → **21**, aynı eşikte üçlükçü **58** →
-  **236**; üçlükçüler orta mesafecileri ilk kez **2012-13**'te geçti. Orta mesafe payı dört oyuncu
-  tipinin **dördünde** de düştü.
+  **236**; üçlükçüler orta mesafecileri ilk kez **2012-13**'te geçti (1997-98'de orta mesafeci
+  **135**, üçlükçü **49**). Orta mesafe payı dört oyuncu tipinin **dördünde** de düştü.
 - Sitede oyuncu fotoğrafları NBA'in portre servisinden bağlantıyla gösterilir, depoya kopyalanmaz.
 
 ![Oyuncu şut haritaları](reports/figures/oyuncu_sut_haritalari.png)
 
-**Oyuncular** — kaynak: `reports/hacim.csv`, `reports/donem_liderleri.csv`, `reports/tipler.json`
+**Oyuncular** — kaynak: `reports/hacim.csv`, `reports/hacim_tarihce.csv`,
+`reports/donem_liderleri.csv`, `reports/tipler.json`, `reports/tip_paylari_tarihce.csv`
 
 - Maç başı en az 5 üçlük deneyen oyuncu sayısı 2000-01'de **10**, 2025-26'da **101** (GP ≥ 20,
   MIN ≥ 10). Artış birkaç uzmana değil, rotasyonun geneline yayıldı.
-- Dönem liderleri: 2000-2004'te Ray Allen (maç başı **6,8** deneme); 2015-2019 ve 2020-2024'te
-  Stephen Curry (**10,7** ve **11,8**).
+- 2000 öncesinde de aynı eşik kısa çizgiye tepki veriyor: çizginin 22 feet olduğu son sezonda
+  (1996-97) **24** oyuncu, çizgi geri gelince (1997-98) **4** oyuncu.
+- Dönem liderleri: 1996-97 → 1999-00'da Jason Williams (maç başı **6,3** deneme); 2000-2004'te
+  Ray Allen (**6,8**); 2015-2019 ve 2020-2024'te Stephen Curry (**10,7** ve **11,8**).
 - KMeans (k = **4**, 4-8 aralığında silüetle seçildi; skor **0,234**) dört tip buldu.
   "3-and-D / spot-up" tipinin payı **%20,1** → **%51,7**; "Rol oyuncusu" **%35,0** → **%12,6**,
   "Klasik uzun" **%15,3** → **%8,6**; "Top taşıyan yaratıcı" görece sabit (**%29,6** → **%27,1**).
   Ayrı bir "üçlük atan uzun" kümesi **çıkmadı**; silüet skorları düşük, kümeler betimseldir.
+- 1996-97 → 1999-00 oyuncu-sezonları kümelemeye katılmadı; aynı ölçek ve küme merkezleriyle
+  mevcut tiplere sonradan atandı. "3-and-D / spot-up" payı kısa çizginin son sezonunda **%23,4**,
+  ertesi sezon **%17,1**.
 
 ![Oyuncu tiplerinin payı](reports/figures/tip_paylari.png)
 
@@ -147,6 +159,8 @@ mekanik bağı olmayan kontrol hedefi).
   `LeagueDashPlayerStats` (normal sezon, maç başı, `Base` + `Advanced`). Her sezon `data/raw/`
   altına önbelleğe alınır; önbellek varsa API'ye gidilmez. Aynı sezonda takas edilen oyuncular GP
   ağırlıklı tek satırda birleştirilir: `data/processed/birlesik_ham.csv`, **12.810** oyuncu-sezon.
+  1996-97 → 1999-00 oyuncu-sezonları ayrı bir dosyada (`birlesik_erken.csv`) tutulur ve yalnızca
+  betimsel grafiklerde kullanılır; model ve kümeleme 2000-01'de başlar.
 - **Lig toplamları:** her franchise'ın resmi yıllık takım toplamları (`TeamYearByYearStats`,
   1979-80 → 2025-26) toplanır. Hücum `HUCUM = FGA − OREB + TOV + 0,44 × FTA`; tempo takım maçı
   başına hücum. Resmi hücum sayısı (`LeagueDashTeamStats`, Advanced) yalnızca formülü sınamak
@@ -158,8 +172,9 @@ mekanik bağı olmayan kontrol hedefi).
   sezonuyla karşılaştırılır; kesin işaret testi ve kural değişmeyen sezonların dağılımı (plasebo).
 - **Oyuncu analizleri:** GP ≥ 20 ve MIN ≥ 10 (**9.605** oyuncu-sezon). Hacim eşikleri (3 / 5 / 8
   deneme), 5 yıllık dönem liderleri.
-- **Oyuncu tipleri:** 3PAr, FTr, AST%, REB%, 36 dakikada blok, USG% standartlaştırılır; tüm
-  sezonlar birlikte KMeans; k silüetle; adlar profillerden kural tabanlı ve deterministik.
+- **Oyuncu tipleri:** 3PAr, FTr, AST%, REB%, 36 dakikada blok, USG% standartlaştırılır;
+  2000-01 → 2025-26 sezonları birlikte KMeans; k silüetle; adlar profillerden kural tabanlı ve
+  deterministik. 2000 öncesi oyuncu-sezonlar aynı ölçek ve merkezlerle en yakın tipe atanır.
 - **Verim modeli:** öznitelikler 3PAr, FTr, USG%, AST%, REB%, yaş, dakika, sezon yılı. Yıl bazlı
   bölme: eğitim ≤ 2019-20, doğrulama 2020-21 … 2022-23, test 2023-24 … 2025-26 (rastgele bölme
   aynı sezonu iki tarafa dağıtırdı). Hiperparametreler ve erken durdurma yalnızca doğrulamayla;
@@ -188,6 +203,10 @@ Vercel `site/` klasörünü olduğu gibi sunar (`vercel.json`, derleme adımı y
 tarayıcıda JSON'dan SVG olarak çizilir ve koyu temayı destekler.
 
 - Yayın adresi: _(dağıtımdan sonra buraya eklenecek)_
+- Açılıştaki saha, 1997-98'den bugüne her sezonda şutların bölgelere dağılımını noktalarla
+  oynatır; sezon şeridinden tek sezon seçilebilir. Grafikler verisi olan her yerde 2000 öncesine
+  uzanır: lig 1979-80'den, oyuncu sayıları, tipler ve mesafe dilimleri 1996-97'den, bölgeler ve
+  şut haritaları 1997-98'den. Metindeki karşılaştırmalar 2000-01'den başlar.
 - Sayfadaki her sayı bir dosyadan gelir. Metindeki sabit iddialar ("LightGBM doğrulamada Ridge'i
   yener", "2000-01'de bile" gibi) `anlati_kontrol` tarafından verilere karşı denetlenir; biri
   tutmazsa `make site` başarısız olur.
@@ -216,9 +235,10 @@ veriyle ele alındı; kalanlar:
   2P% hedefi bunu dengelemek için var.
 - **Model hâlâ yalnızca 2'lik / 3'lük ayrımını görür.** Test seti bir kez kullanıldığı için
   öznitelikler sonradan değiştirilmedi. 2P% artışı bileşim ve bölge içi isabet olarak ayrıştırıldı;
-  bölge içi isabetin neden arttığı ayrıştırılamaz. Bölge verisi 1996-97'de başlar.
-- **Erken dönem lig düzeyindedir.** Şut denemesi kaydı 1982-83'te başlar; oyuncu analizleri, tipler
-  ve model 2000-01'de başlar.
+  bölge içi isabetin neden arttığı ayrıştırılamaz.
+- **Erken dönem kısmi.** Şut denemesi kaydı 1982-83'te, oyuncu istatistikleri 1996-97'de, bölge
+  ve şut koordinatları 1997-98'de başlar (1996-97 bölge verisi kısa çizgiyi tanımaz). 2000 öncesi
+  oyuncu-sezonlar yalnızca grafiklerdedir: tiplere sonradan atandılar, model 2000-01'de başlar.
 - **Hücum sayısı bir tahmindir.** Resmi hücum sayısından %1,3-%1,9 yüksek; 1996-97 öncesinde resmi
   sayı olmadığı için tüm tarihçede aynı formül kullanıldı.
 - **Seçim etkisi.** Oyuncu analizleri ve model GP ≥ 20, MIN ≥ 10 olan oyuncu-sezonlarla sınırlı.
@@ -232,7 +252,7 @@ src/                  # test edilen hesaplama modülleri
   lig.py              #   lig sezon tablosu, hücum, şut matematiği
   oyuncu.py           #   oyuncu oranları, hacim eşikleri, dönem liderleri
   saha.py             #   şut bölgeleri: sezon/dönem tabloları, saha geometrisi
-  tipler.py           #   KMeans oyuncu tipleri
+  tipler.py           #   KMeans oyuncu tipleri, erken sezonların tiplere atanması
   verim_model.py      #   bölme, baseline'lar, LightGBM, test koruması, SHAP, karşı-olgusal
   web_sitesi.py       #   reports/ → site/index.html
 notebooks/ucluk_devrimi.ipynb

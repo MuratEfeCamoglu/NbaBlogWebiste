@@ -97,7 +97,8 @@ def tipleri_bul(
     öznitelik ortalamaları, N, ORNEK_OYUNCULAR).
     """
     d = df.dropna(subset=TIP_OZNITELIKLERI).copy().reset_index(drop=True)
-    X = StandardScaler().fit_transform(d[TIP_OZNITELIKLERI].to_numpy(dtype=float))
+    olcekleyici = StandardScaler().fit(d[TIP_OZNITELIKLERI].to_numpy(dtype=float))
+    X = olcekleyici.transform(d[TIP_OZNITELIKLERI].to_numpy(dtype=float))
     k, skorlar = k_sec(X, k_araligi, random_state)
     LOG.info("Silüet skorları: %s -> k=%d", skorlar, k)
     km = KMeans(n_clusters=k, n_init=10, random_state=random_state).fit(X)
@@ -111,7 +112,23 @@ def tipleri_bul(
     ]
     d["TIP_ADI"] = d["TIP"].map(adlar)
     profil.attrs["silhouette"] = skorlar  # tipler_kaydet için
+    # tiplere_ata için: yeni satırlar aynı ölçek ve merkezlerle atanır (model yeniden kurulmaz).
+    profil.attrs["olcekleyici"] = olcekleyici
+    profil.attrs["kmeans"] = km
     return d, profil
+
+
+def tiplere_ata(df: pd.DataFrame, profil: pd.DataFrame) -> pd.DataFrame:
+    """Yeni oyuncu-sezonları `tipleri_bul` ile bulunmuş tiplere atar (K-046).
+
+    Kümeleme yeniden yapılmaz: aynı ölçekleyici ve küme merkezleri kullanılır, böylece tiplerin
+    tanımı değişmez. Öznitelikleri eksik satırlar atılır. Döner: girdi kopyası + TIP, TIP_ADI.
+    """
+    d = df.dropna(subset=TIP_OZNITELIKLERI).copy().reset_index(drop=True)
+    X = profil.attrs["olcekleyici"].transform(d[TIP_OZNITELIKLERI].to_numpy(dtype=float))
+    d["TIP"] = profil.attrs["kmeans"].predict(X).astype(int)
+    d["TIP_ADI"] = d["TIP"].map(profil["TIP_ADI"])
+    return d
 
 
 def tip_paylari(df: pd.DataFrame) -> pd.DataFrame:

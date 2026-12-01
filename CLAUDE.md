@@ -20,7 +20,9 @@ matematiğini nasıl değiştirdi? Hem lig geneli hem oyuncular üzerinden.
   30 oyuncunun şut koordinatları için `ShotChartDetail` (K-037, K-039); resmi lig toplamları ve
   1979-80'e uzanan tarihçe için franchise başına `TeamYearByYearStats`, resmi hücum sayısı için
   `LeagueDashTeamStats` (K-040, K-041); 5 ft mesafe dilimleri ve tüm oyuncuların bölge toplamları
-  için `LeagueDashTeamShotLocations` / `LeagueDashPlayerShotLocations` (K-043).
+  için `LeagueDashTeamShotLocations` / `LeagueDashPlayerShotLocations` (K-043). 1996-97 →
+  1999-00 oyuncu-sezonları ayrı tutulur (`birlesik_erken.csv`) ve yalnızca betimsel grafiklerde
+  kullanılır (K-046).
 - **Gözlem birimi:** oyuncu-sezon satırı (`PLAYER_ID`, `SEZON_YIL`); lig analizleri resmi takım
   toplamlarından türetilen sezon tablosudur (`lig_sezon.csv`, tarihçe `lig_tarihce.csv`).
 - **Çıktılar:** `notebooks/ucluk_devrimi.ipynb` (hikâye + ML, çıktılarıyla commit edilir),
@@ -77,12 +79,16 @@ Bu bilgiler hem analiz tasarımını hem de "sonuç mantıklı mı?" kontrolleri
    %1-2 yüksek, tarihçe boyunca tek ölçü için korunur), tempo = hücum / takım maçı. Oyuncu
    satırlarının toplamı takım top kayıplarını içermez; yalnızca karşılaştırma için kullanılır.
    API 1979-80 → 1981-82 için FGA/FG3A vermez: bu sezonlarda yalnızca isabet ve sayıya dayanan
-   ölçüler vardır (K-041). Oyuncu analizleri, tipler ve model 2000-01'de başlar.
+   ölçüler vardır (K-041). Oyuncu analizleri, kümeleme ve model 2000-01'de başlar; grafikler
+   oyuncu verisinin başladığı 1996-97'ye uzanır, o sezonlar mevcut tiplere sonradan atanır ve
+   metindeki karşılaştırmalar 2000-01'den kalır (K-046).
 5. **Şut konumu (K-036, K-037, K-043):** lig geneli beş bölge ve 5 ft mesafe dilimleri takım
    toplamlarından; her oyuncu-sezonun bölge toplamları ve en çok üçlük deneyen 30 oyuncunun tek tek
    şutları var (bu 30 oyuncu ligi temsil etmez). Model yalnızca 2'lik / 3'lük ayrımını görür (test
    seti bir kez kullanıldı). 2P% değişimi bileşim + bölge içi isabet olarak ayrıştırılır; bölge
-   içi isabetin nedeni ayrıştırılmaz. Bölge verisi 1996-97'de başlar ve kısa çizgiyi tanımaz.
+   içi isabetin nedeni ayrıştırılmaz. Bölge verisi 1996-97'de başlar ve kısa çizgiyi tanımaz:
+   bölgeye dayanan grafikler (ısı haritası, oyuncu bölgeleri, şut koordinatları) 1997-98'den,
+   geometrik mesafe dilimleri 1996-97'den başlar (K-046).
 5a. **Doğal deney (K-042):** üçlük çizgisi 1994-95 → 1996-97 arası 22 ft'ti. Açılıp kapanan bu
    kural üçlüğün maliyeti ile denenme sıklığı arasındaki bağ için nedensel kanıttır; nedensel dil
    yalnızca bu bağ için ve sınırlarıyla (diğer kural değişiklikleri, kontrol ligi yok) kullanılır.

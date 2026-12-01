@@ -3,6 +3,7 @@ veri:
   bitis_yil: 2025
   tarihce_baslangic_yil: 1979   # K-041: lig tarihçesi takım toplamlarından (üçlük çizgisinin ilk sezonu)
   bolge_baslangic_yil: 1996     # K-042: takım şut bölgesi verisinin başladığı sezon (kısa çizgi kıyası)
+  oyuncu_erken_baslangic_yil: 1996   # K-046: nba_api oyuncu verisinin başladığı sezon (yalnızca betimsel grafikler)
   bekleme_sn: 1.0
   max_deneme: 5          # üstel geri çekilme: 2, 4, 8, 16, 32 sn
   timeout_sn: 60         # Agent.md §8: nba_api istek zaman aşımı

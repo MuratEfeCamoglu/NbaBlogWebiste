@@ -271,3 +271,13 @@ def test_grup_orta_payi() -> None:
     assert list(p.columns) == ["2000-2004", "2010"]
     assert p.loc["A", "2000-2004"] == pytest.approx(0.5)
     assert p.loc["A", "2010"] == pytest.approx(50 / 150)
+
+
+def test_donem_etiketi_erken_yillar_tek_donem() -> None:
+    """`ilk`'ten önceki yıllar tek bir erken dönemde toplanır; ana aralık etiketleri değişmez."""
+    from src.saha import donem_etiketi
+
+    yillar = pd.Series([1997, 1999, 2000, 2004, 2005, 2025])
+    assert donem_etiketi(yillar, 5, 2000, 2025).tolist() == [
+        "1997-1999", "1997-1999", "2000-2004", "2000-2004", "2005-2009", "2025"]
+    assert donem_etiketi(pd.Series([1999, 2001]), 5, 2000, 2025).tolist() == ["1999", "2000-2004"]

@@ -124,20 +124,44 @@ def test_bolge_yil_kapsami_ve_makullugu(bolge_tablo: pd.DataFrame) -> None:
 
 
 def test_oyuncu_sutlari_istatistikle_tutarli(veri: pd.DataFrame) -> None:
-    """Harita oyuncularının sezon başına şut kaydı sayısı FGA × GP'ye %3 yakın."""
+    """Harita oyuncularının sezon başına şut kaydı sayısı FGA × GP'ye %3 yakın.
+
+    Şutlar ana aralıktan önceki sezonları da içerir (K-046); bu sezonların FGA × GP değeri
+    `birlesik_erken.csv`'den gelir. Şut koordinatları kısa çizginin kapandığı sezondan başlar.
+    """
     from src.ayarlar import ayarlari_yukle
     from src.saha import harita_oyunculari, oyuncu_sut_oku
+    from src.veri_topla import islenmis_yolu
 
-    n = int(ayarlari_yukle()["oyuncu_harita"]["oyuncu_sayisi"])
+    ayar = ayarlari_yukle()
+    n = int(ayar["oyuncu_harita"]["oyuncu_sayisi"])
     secilen = harita_oyunculari(veri, n)
     sut = oyuncu_sut_oku()
     assert set(sut["PLAYER_ID"]) == set(secilen["PLAYER_ID"])
+    assert sut["SEZON_YIL"].min() == int(ayar["dogal_deney"]["kisa_cizgi"][1]) + 1
     kayit = sut.groupby(["PLAYER_ID", "SEZON_YIL"]).size()
-    v = veri.set_index(["PLAYER_ID", "SEZON_YIL"])
+    erken = pd.read_csv(islenmis_yolu("birlesik_erken"))
+    v = pd.concat([veri, erken], ignore_index=True).set_index(["PLAYER_ID", "SEZON_YIL"])
     beklenen = (v["FGA"] * v["GP"]).loc[kayit.index]
     oran = kayit / beklenen
     # Satırlar 1 ondalığa yuvarlanmış maç başı değerlerden geldiği için küçük sapma beklenir.
     assert ((oran - 1).abs() < 0.03).all(), oran[(oran - 1).abs() >= 0.03]
+
+
+def test_erken_oyuncu_sezonlari_sozlesmeye_uyar() -> None:
+    """Ana aralıktan önceki oyuncu-sezonlar (K-046) aynı sözleşmeye uyar: zorunlu sütunlar,
+    benzersiz anahtar, her sezon en az 350 satır ve yalnızca ana aralıktan önceki sezonlar."""
+    from src.ayarlar import ayarlari_yukle
+    from src.veri_topla import islenmis_yolu
+
+    v = ayarlari_yukle()["veri"]
+    erken = pd.read_csv(islenmis_yolu("birlesik_erken"))
+    assert not [c for c in ZORUNLU if c not in erken.columns]
+    assert not erken.duplicated(["PLAYER_ID", "SEZON_YIL"]).any()
+    sayim = erken["SEZON_YIL"].value_counts()
+    assert set(sayim.index) == set(range(int(v["oyuncu_erken_baslangic_yil"]),
+                                         int(v["baslangic_yil"])))
+    assert (sayim >= 350).all(), sayim
 
 
 # --- Takım toplamları, mesafe dilimleri, tüm oyuncuların bölgeleri (K-040 – K-043) ----------
@@ -220,14 +244,17 @@ def test_takim_lig_makullugu(takim_lig: pd.DataFrame) -> None:
 
 
 def test_mesafe_dilimleri_takim_toplamina_esit(takim_lig: pd.DataFrame) -> None:
-    """Mesafe dilimlerinin toplam denemesi her sezon takım toplamına %1 yakın."""
+    """Mesafe dilimlerinin toplam denemesi her sezon takım toplamına %1 yakın; dilimler bölge
+    verisinin ilk sezonundan (kısa çizgi dahil, mesafe geometriktir) son sezona kadar var."""
+    from src.ayarlar import ayarlari_yukle
     from src.saha import mesafe_sezon_tablosu
     from src.veri_topla import islenmis_yolu
 
+    v = ayarlari_yukle()["veri"]
     m = mesafe_sezon_tablosu(pd.read_csv(islenmis_yolu("mesafe_ham")))
     oran = m.groupby("SEZON_YIL")["FGA"].sum() / takim_lig["FGA"]
     oran = oran.dropna()
-    assert len(oran) == 26
+    assert len(oran) == int(v["bitis_yil"]) - int(v["bolge_baslangic_yil"]) + 1
     assert ((oran - 1).abs() < 0.01).all(), oran
 
 

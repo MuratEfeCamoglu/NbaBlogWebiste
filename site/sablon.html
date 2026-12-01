@@ -168,7 +168,7 @@ svg.goc-saha { width: 100%; height: auto; display: block; border-radius: 14px; }
 .goc .secim { justify-self: start; }
 
 /* ---------- Bölümler ---------- */
-section { padding-block: 56px; display: grid; gap: 22px; position: relative; }
+section { padding-block: 72px; display: grid; gap: 24px; position: relative; }
 section + section::before, header.giris + section::before {
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
   background: linear-gradient(90deg, transparent, var(--line) 15%, var(--line) 85%, transparent);
@@ -176,6 +176,7 @@ section + section::before, header.giris + section::before {
 section > * { min-width: 0; }
 section > header { display: grid; gap: 12px; }
 section > header p { color: var(--muted); }
+section > header h2 + p { color: var(--ink); font-size: 1.06rem; }
 section > header .etiket {
   justify-self: start; display: inline-flex; align-items: center; gap: 8px;
   padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--cam);
@@ -186,7 +187,8 @@ section > header .etiket::before { content: ""; width: 6px; height: 6px; border-
 .izgara2 > * { min-width: 0; }
 .kutu {
   position: relative; isolation: isolate;
-  background: var(--cam); border: 1px solid var(--line); border-radius: var(--r-kart); padding: 22px;
+  background: var(--cam); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: var(--r-kart); padding: 24px;
   display: grid; gap: 14px; min-width: 0; align-content: start;
   backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%);
   box-shadow: var(--shadow-sm);
@@ -271,7 +273,8 @@ pre.komut .yorum { color: #8a96b3; }
 
 /* Grafikler */
 svg.grafik { width: 100%; height: auto; display: block; }
-.g-eksen { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+.g-eksen { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 6; opacity: 0.85; }
+.g-vurgu-iki { fill: color-mix(in srgb, var(--court) 10%, transparent); }
 .g-taban { stroke: var(--muted); stroke-width: 1; }
 .g-yazi { fill: var(--muted); font-family: var(--f-data); font-size: 11.5px; }
 .g-yazi-ink { fill: var(--ink); font-family: var(--f-data); font-size: 11.5px; }
@@ -405,6 +408,67 @@ td.oyuncu .satir { display: flex; align-items: center; gap: 9px; }
 .g-dolgu { pointer-events: none; }
 .yeni-cizim .g-cizgi { stroke-dasharray: 1; animation: ciz 900ms var(--ease-in-out) both; }
 .yeni-cizim .g-dolgu { animation: fade-in 700ms var(--ease-out) 200ms both; }
+
+/* Bölüm özetleri: büyük sayılar (bölüm görününce sayarak gelir) */
+.kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.kpi > div {
+  position: relative; overflow: hidden; padding: 18px 20px 16px; display: grid; gap: 4px; align-content: start;
+  min-width: 0; background: var(--cam); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 16px; transition: transform 300ms var(--ease-out), border-color 300ms var(--ease-out);
+}
+.kpi > div::after {
+  content: ""; position: absolute; left: 20px; right: 20px; bottom: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--court), var(--top)); transform-origin: left; opacity: 0.8;
+}
+.kpi > div:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--top) 35%, var(--line)); }
+.kpi .deger { font-family: var(--f-display); font-size: 1.5rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kpi .acik { font-size: 0.8rem; color: var(--muted); }
+.hareket .acil:not(.bitti) .kpi > div::after, .hareket .kpi.acil:not(.bitti) > div::after { animation: buyu-x 1100ms var(--ease-out) both; animation-delay: calc(var(--gecikme, 0ms) + 300ms); }
+
+/* Zaman çizelgesi (Tarih) */
+.zaman { list-style: none; margin: 0; padding: 30px 2px 10px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(196px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.zaman li {
+  position: relative; display: grid; gap: 6px; align-content: start; min-width: 0; scroll-snap-align: start;
+  padding: 16px 16px 14px; background: var(--cam); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: 16px;
+  transition: transform 300ms var(--ease-out), border-color 300ms var(--ease-out);
+}
+.zaman li:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--top) 40%, var(--line)); }
+.zaman li::after { content: ""; position: absolute; top: -19px; left: -15px; right: -1px; height: 2px; background: color-mix(in srgb, var(--court) 45%, var(--line)); transform-origin: left; }
+.zaman li:first-child::after { left: 22px; }
+.zaman li::before { content: ""; position: absolute; z-index: 1; top: -25px; left: 16px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 3px solid var(--court); box-sizing: border-box; }
+.zaman li.deney::before { border-color: var(--top); }
+.zaman li.son::before { background: var(--top); border-color: var(--top); box-shadow: 0 0 0 5px color-mix(in srgb, var(--top) 22%, transparent); }
+.zaman .yil { font-family: var(--f-data); font-weight: 600; font-size: 0.78rem; color: var(--accent); letter-spacing: 0.06em; }
+.zaman h3 { font-size: 0.95rem; }
+.zaman p { font-size: 0.84rem; color: var(--muted); }
+.hareket .zaman.acil:not(.bitti) li { animation: fade-in-up 650ms var(--ease-out) both; animation-delay: calc(150ms + var(--i, 0) * 130ms); }
+.hareket .zaman.acil:not(.bitti) li::after { animation: buyu-x 500ms var(--ease-out) both; animation-delay: calc(100ms + var(--i, 0) * 130ms); }
+.hareket .zaman.acil:not(.bitti) li::before { animation: buyu 450ms var(--ease-yay) both; animation-delay: calc(250ms + var(--i, 0) * 130ms); }
+
+/* Şut yoğunluğu: mesafe × sezon */
+.yog-hucre { transition: filter 150ms var(--ease-out); }
+.yog-hucre.secili { stroke: var(--ink); stroke-width: 1.5; }
+.lj-gradyan { width: 120px; height: 10px; border-radius: 5px; display: inline-block; background: linear-gradient(90deg, var(--soft), color-mix(in srgb, var(--top) 50%, var(--soft)), var(--top)); }
+.hareket .acil:not(.bitti) .yog-hucre { animation: fade-in 500ms var(--ease-out) both; animation-delay: calc(var(--gecikme, 0ms) + 120ms + var(--i, 0) * 28ms); }
+
+/* Açılış: sezon şeridi ve oynat */
+.goc-zaman { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: end; }
+.goc-oynat {
+  width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--ink); color: var(--surface); cursor: pointer;
+  display: grid; place-items: center; box-shadow: var(--shadow-md); transition: transform 220ms var(--ease-yay), background-color 200ms;
+}
+.goc-oynat:hover { transform: scale(1.08); background: var(--accent); }
+.goc-oynat:active { transform: scale(0.94); }
+.goc-oynat svg { width: 14px; height: 14px; fill: currentColor; }
+.goc-serit { display: flex; align-items: flex-end; gap: 2px; height: 46px; }
+.goc-serit button { flex: 1 1 0; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: flex-end; border-radius: 4px; }
+.goc-serit button span { display: block; width: 100%; height: var(--h, 50%); border-radius: 3px 3px 1px 1px; background: color-mix(in srgb, var(--slate) 38%, transparent); transform-origin: bottom; transition: background-color 220ms var(--ease-out), transform 220ms var(--ease-yay); }
+.goc-serit button.gecti span { background: color-mix(in srgb, var(--top) 42%, transparent); }
+.goc-serit button:hover span { transform: scaleY(1.08); background: color-mix(in srgb, var(--top) 70%, transparent); }
+.goc-serit button[aria-pressed="true"] span { background: var(--top); transform: scaleY(1.1); }
+.goc-uclar { display: flex; justify-content: space-between; font-family: var(--f-data); font-size: 0.72rem; color: var(--muted); padding-left: 54px; margin-top: -4px; }
+.goc-saha.akis circle.sut { transition-duration: 560ms, 420ms; transition-delay: 0ms; }
+.hareket .goc-serit span { animation: buyu-y 650ms var(--ease-out) both; animation-delay: calc(500ms + var(--i, 0) * 22ms); }
 
 /* Doğal deney ve yeni grafikler */
 .deney-serit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -552,6 +616,12 @@ footer {
   section { padding-block: 40px; }
   .olcer > div { grid-template-columns: 66px minmax(0, 1fr) 36px; }
   .deney-serit { grid-template-columns: minmax(0, 1fr); }
+  section { padding-block: 48px; }
+  .zaman { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; padding: 0 0 0 26px; }
+  .zaman li::after { top: 0; bottom: -15px; left: -18px; right: auto; width: 2px; height: auto; }
+  .zaman li:first-child::after { left: -18px; top: 18px; }
+  .zaman li:last-child::after { bottom: auto; height: 18px; }
+  .zaman li::before { top: 16px; left: -24px; }
   .oy-kart .foto { width: 92px; height: 67px; }
   header.giris .ust { font-size: 0.62rem; letter-spacing: 0.08em; }
 }
@@ -595,8 +665,12 @@ footer {
         <span class="goc-oran"><span class="iki">İkilik <b id="goc-iki"></b></span><span class="uc">Üçlük <b id="goc-uc"></b></span><span>Orta mesafe <b id="goc-orta"></b></span></span>
       </div>
       <svg class="goc-saha" id="g-goc" role="img" aria-label="Yarı sahada lig geneli şutların bölgelere dağılımı; noktalar ilk ve son sezon arasında yer değiştirir"></svg>
-      <div class="secim" id="goc-secim" role="group" aria-label="Gösterilen sezon"></div>
-      <figcaption>Şutlar nereye göçtü? Her nokta, o sezon lig genelinde atılan şutların <span id="goc-pay">küçük bir payını</span> temsil eder. Bölgelere düşen nokta sayısı bölge paylarından gelir; noktanın bölge içindeki yeri temsilidir.</figcaption>
+      <div class="goc-zaman">
+        <button type="button" class="goc-oynat" id="goc-oynat" aria-pressed="false" aria-label="Sezonları oynat"></button>
+        <div class="goc-serit" id="goc-serit" role="group" aria-label="Sezon seçimi; çubuk yüksekliği o sezonun üçlük payı"></div>
+      </div>
+      <div class="goc-uclar"><span id="goc-ilk"></span><span id="goc-son"></span></div>
+      <figcaption>Şutlar nereye göçtü? Her nokta, o sezon lig genelinde atılan şutların <span id="goc-pay">küçük bir payını</span> temsil eder; bölgelere düşen nokta sayısı bölge paylarından gelir, noktanın bölge içindeki yeri temsilidir. Şeritteki her çubuk bir sezon (yükseklik: üçlük payı); oynat düğmesi __SAHA_ILK_SEZON__ → __SON_SEZON__ sezonlarını sırayla gösterir.</figcaption>
     </figure>
   </header>
 
@@ -604,8 +678,8 @@ footer {
     <header>
       <span class="etiket">Matematik</span>
       <h2>Bir şut kaç sayı getirir?</h2>
-      <p>Şut başına beklenen sayı, şutun değeri ile isabet oranının çarpımıdır (serbest atışlar hariç): ikilik için 2 × 2P%, üçlük için 3 × 3P%. __ESIK_YIL__ sezonunda bile bir üçlük denemesi ortalama __SB3_ILK__ sayı getiriyordu, bir ikilik denemesi __SB2_ILK__. Yani üçlüğün avantajı verinin başladığı sezonda zaten vardı; sonradan değişen, takımların bu avantajı ne kadar kullandığı oldu.</p>
-      <p>Bu, üçlüğün o günden beri her sezon önde olduğu anlamına gelmiyor. İkilik isabet oranı da yükseldi: __IKI_USTUN_YILLAR__ sezonlarında bir ikilik denemesi şut başına üçlüğü yakaladı ya da geçti. __SON_SEZON__ sezonunda ikilik __SB2_SON__, üçlük __SB3_SON__ sayı getirdi.</p>
+      <p>Şut başına beklenen sayı, şutun değeri ile isabet oranının çarpımıdır (serbest atışlar hariç): ikilik için 2 × 2P%, üçlük için 3 × 3P%. Şut kayıtlarının başladığı __FGA_ILK_SEZON__ sezonunda üçlük daha kötü bir şuttu: bir üçlük denemesi __SB3_FGA_ILK__, bir ikilik __SB2_FGA_ILK__ sayı getiriyordu. Üçlük ilk kez __TARIHCE_USTUN_YIL__ sezonunda öne geçti; analizin başladığı __ESIK_YIL__ sezonunda da öndeydi (__SB3_ILK__ sayıya karşı __SB2_ILK__). Sonradan değişen, takımların bu avantajı ne kadar kullandığı oldu.</p>
+      <p>Bu, üçlüğün o günden beri her sezon önde olduğu anlamına gelmiyor. İkilik isabet oranı da yükseldi: __ESIK_YIL__ sonrasında __IKI_USTUN_YILLAR__ sezonlarında bir ikilik denemesi şut başına üçlüğü yakaladı ya da geçti. __SON_SEZON__ sezonunda ikilik __SB2_SON__, üçlük __SB3_SON__ sayı getirdi.</p>
     </header>
     <div class="izgara2">
       <div class="kutu">
@@ -628,6 +702,11 @@ footer {
       <p>Şutların üçlük payı ve 100 hücumda üçlük denemesi büyük ölçüde aynı yönde yükseldi. Aynı dönemde ligin şut verimi ve hücum verimi de arttı: TS% __TS_ILK__ → __TS_SON__, 100 hücumda sayı __PTS100_ILK__ → __PTS100_SON__. Bu dört çizginin birlikte yükselmesi, verim artışının tek nedeninin üçlük olduğunu kanıtlamaz. Tempo (takım maçı başına hücum) __TEMPO_ILK__ → __TEMPO_SON__; sayıların üçlükten gelen payı __USP_ILK__ → __USP_SON__.</p>
       <p>Grafikler varsayılan olarak üçlük çizgisinin geldiği __TARIHCE_ILK__ sezonundan bu yana tüm sezonları gösterir; şut denemesine dayanan seriler kayıtların başladığı __FGA_ILK_SEZON__ sezonunda başlar. Turuncu bant, çizginin kısaltıldığı sezonlar.</p>
     </header>
+    <div class="kpi">
+      <div><span class="etiket">Şutların üçlük payı</span><span class="deger num">__PAR3_ILK__ → __PAR3_SON__</span><span class="acik">__ILK_SEZON__ → __SON_SEZON__</span></div>
+      <div><span class="etiket">100 hücumda sayı</span><span class="deger num">__PTS100_ILK__ → __PTS100_SON__</span><span class="acik">hücum verimi</span></div>
+      <div><span class="etiket">Sayıların üçlükten gelen payı</span><span class="deger num">__USP_ILK__ → __USP_SON__</span><span class="acik">üçlük çizgisi geldiğinde __TARIHCE_ILK__ sezonunda çok daha azdı</span></div>
+    </div>
     <div class="saha-kontrol">
       <div class="secim" id="lig-donem" role="group" aria-label="Grafiklerde gösterilen dönem">
         <button type="button" data-bas="tum" aria-pressed="true">Tüm tarihçe</button>
@@ -649,15 +728,10 @@ footer {
     <header>
       <span class="etiket">Tarih</span>
       <h2>Üçlük neden bu kadar geç yükseldi?</h2>
-      <p>Üçlük çizgisi NBA'e __TARIHCE_ILK__ sezonunda geldi; o sezon sayıların yalnızca __USP_TARIHCE_ILK__ kadarı üçlükten geliyordu. Şut denemelerinin kayıtlı olduğu ilk sezonda (__FGA_ILK_SEZON__) şutların yalnızca __PAR3_FGA_ILK__ kadarı üçlüktü ve lig üçlükte __FG3_FGA_ILK__ isabet buluyordu: bir üçlük denemesi ortalama __SB3_FGA_ILK__ sayı getirirken bir ikilik __SB2_FGA_ILK__ getiriyordu. Üçlük o yıllarda gerçekten daha kötü bir şuttu ve az atılması şut matematiğiyle uyumluydu.</p>
-      <p>Üçlük denemesi şut başına ilk kez __TARIHCE_USTUN_YIL__ sezonunda ikilikten fazla sayı getirdi; o sezon şutların yalnızca __TARIHCE_USTUN_PAR3__ kadarı üçlüktü. Avantaj ortaya çıktıktan sonra denemeler onu çok yavaş izledi. Tempo da değişti: __FGA_ILK_SEZON__ sezonunda takım maçı başına __TEMPO_FGA_ILK__ hücum vardı, en düşük __TEMPO_MIN__ hücumla __TEMPO_MIN_SEZON__ sezonunda.</p>
+      <p>Çizgi __TARIHCE_ILK__ sezonunda geldi ama uzun süre kenarda kaldı: ilk yıllarda daha kötü bir şuttu, daha iyi hale geldikten sonra da takımlar onu yavaş benimsedi. Duraklar verilerden hesaplanır; uzun dönem grafikleri <a href="#matematik">Matematik</a> ve <a href="#lig">Lig</a> bölümlerinde.</p>
     </header>
-    <div class="kutu">
-      <span class="etiket">Şut başına beklenen sayı · __FGA_ILK_SEZON__ → __SON_SEZON__</span>
-      <svg class="grafik" id="g-t-sut" role="img" aria-label="Uzun dönemde ikilik ve üçlük denemesi başına beklenen sayı"></svg>
-      <div class="lejant" id="lj-t-sut"></div>
-    </div>
-    <p class="not">Kaynak: her franchise'ın yıllık takım toplamları; taşınan takımların eski şehirleri aynı franchise'ın içindedir. Üçlük payı, isabet, tempo ve 100 hücumdaki değerlerin uzun dönemi <a href="#lig">Lig</a> bölümündeki grafiklerde. API ilk üç sezon için şut denemesi vermez, bu yüzden denemeye dayanan grafikler __FGA_ILK_SEZON__ sezonunda başlar. Turuncu bant, üçlük çizgisinin 22 feet'e kısaltıldığı sezonlardır (__KISA_ILK_SEZON__ → __KISA_SON_SEZON__).</p>
+    <ol class="zaman" id="zaman" aria-label="Üçlüğün zaman çizelgesi"></ol>
+    <p class="not">Kaynak: her franchise'ın yıllık takım toplamları; taşınan takımların eski şehirleri aynı franchise'ın içindedir. API ilk üç sezon için şut denemesi vermez; denemeye dayanan değerler __FGA_ILK_SEZON__ sezonunda başlar. Kısa çizgi sezonları: __KISA_ILK_SEZON__ → __KISA_SON_SEZON__.</p>
   </section>
 
   <section id="deney">
@@ -698,6 +772,11 @@ footer {
       <p>Matematik bu kaymayla uyumlu: __SON_DONEM__ döneminde orta mesafe şut başına __ORTA_SB_SON__ sayıyla en az getiren bölgeydi, köşe üçlük __KOSE_SB_SON__ sayı getirdi. İkiliklerin içinde orta mesafenin payı __ORTA_IKILIK_ILK__ → __ORTA_IKILIK_SON__ düştü; yani ortalama ikilik potaya daha yakın bir şut oldu.</p>
       <p>İkilik isabeti __FG2_AYR_ILK__ → __FG2_AYR_SON__ arttı (__AYR_FARK__ puan). Bunun __AYR_BILESIM__ puanı (__AYR_BILESIM_PAY__) şutların potaya yaklaşmasından, __AYR_ISABET__ puanı (__AYR_ISABET_PAY__) bölgelerin kendi isabetinin artmasından geldi: pota altında __POTA_P_ILK__ → __POTA_P_SON__, boyalı alanda __BOYALI_P_ILK__ → __BOYALI_P_SON__. Artışın çoğu bileşimden değil, bölge içi isabetten; bu isabetin neden arttığını ise bu veri ayırmaz.</p>
     </header>
+    <div class="kpi">
+      <div><span class="etiket">Orta mesafenin şut payı</span><span class="deger num">__ORTA_ILK__ → __ORTA_SON__</span><span class="acik">__ILK_SEZON__ → __SON_SEZON__</span></div>
+      <div><span class="etiket">Üçlük bölgelerinin payı</span><span class="deger num">__UCLUK_BOLGE_ILK__ → __UCLUK_BOLGE_SON__</span><span class="acik">köşe + kavis</span></div>
+      <div><span class="etiket">Pota altının payı</span><span class="deger num">__POTA_ILK__ → __POTA_SON__</span><span class="acik">neredeyse yerinde</span></div>
+    </div>
     <div class="kutu">
       <div class="saha-kontrol">
         <div class="secim" id="saha-olcu" role="group" aria-label="Haritada gösterilen ölçü">
@@ -718,14 +797,13 @@ footer {
       </div>
     </div>
     <p class="not">Veri: NBA istatistik API'sinin takım × bölge şut toplamları (<code>LeagueDashTeamShotLocations</code>); takımlar toplanarak lig geneli elde edildi. Veri bölge düzeyindedir: her bölge tek renktir, bölge içinde şutların nereye yığıldığı görünmez. Dönem ve sezon seçiminde __SAHA_ILK_SEZON__ sezonundan başlayan erken yıllar da var; kısa çizgi sezonları bölge verisinde üçlükleri orta mesafe saydığı için (<a href="#deney">Deney</a>) gösterilmez ve metindeki karşılaştırmalar __ILK_SEZON__ sezonundan başlar. Yarı saha gerisinden atılan şutlar haritada yok. Renk ölçeği tüm dönem ve sezonlarda aynıdır; bölgelerin üzerine gelince üç ölçü birden görünür.</p>
+    <div class="kutu">
+      <span class="etiket">Şut yoğunluğu · potaya uzaklık × sezon</span>
+      <p class="not">Her hücre, o sezon atılan şutların o mesafeden atılan payı; renk koyulaştıkça yoğunluk artar. __ILK_SEZON__ → __SON_SEZON__ arasında en çok pay kaybeden dilim __MESAFE_KAYIP__ (__MESAFE_KAYIP_ILK__ → __MESAFE_KAYIP_SON__), en çok kazanan __MESAFE_KAZANC__ (__MESAFE_KAZANC_ILK__ → __MESAFE_KAZANC_SON__). Mesafe geometriktir; kısa çizgi sezonları da doğru ölçülür (çerçeveli sütunlar).</p>
+      <svg class="grafik" id="g-yogunluk" role="img" aria-label="Sezonlara ve potaya uzaklığa göre şut yoğunluğu ısı haritası"></svg>
+      <div class="lejant"><span>Az</span><i class="lj-gradyan"></i><span>Çok (o sezonun şutları içindeki pay)</span></div>
+    </div>
     <div class="izgara2">
-      <div class="kutu">
-        <span class="etiket">Şutların mesafeye göre dağılımı · 5 feet'lik dilimler</span>
-        <p class="not">En çok pay kaybeden dilim __MESAFE_KAYIP__ (__MESAFE_KAYIP_ILK__ → __MESAFE_KAYIP_SON__), en çok kazanan __MESAFE_KAZANC__ (__MESAFE_KAZANC_ILK__ → __MESAFE_KAZANC_SON__).</p>
-        <label class="kaydir">Karşılaştırılan sezon <input type="range" id="mesafe-yil" step="1"><output id="mesafe-yil-yazi" for="mesafe-yil"></output></label>
-        <svg class="grafik" id="g-mesafe" role="img" aria-label="İlk sezon ile seçili sezonda şut denemelerinin mesafe dilimlerine dağılımı"></svg>
-        <div class="lejant" id="lj-mesafe"></div>
-      </div>
       <div class="kutu">
         <span class="etiket">İkilik isabetinin değişimi · iki parça</span>
         <svg class="grafik" id="g-ayr" role="img" aria-label="İkilik isabetinin ilk ve son sezonu arasındaki değişimin bileşim ve bölge içi isabet parçaları"></svg>
@@ -740,8 +818,13 @@ footer {
       <h2>Üçlük atan oyuncular çoğaldı</h2>
       <p>Maç başı en az __HACIM_ESIK__ üçlük deneyen oyuncu sayısı __ILK_SEZON__ sezonunda __HACIM_ILK__ iken __SON_SEZON__ sezonunda __HACIM_SON__. Üçlük birkaç uzmanın işi olmaktan çıkıp rotasyonun geneline yayıldı. Sayımlar en az __MIN_GP__ maç ve maç başı __MIN_DK__ dakika oynayan oyuncuları kapsar.</p>
     </header>
+    <div class="kpi">
+      <div><span class="etiket">Maç başı ≥ __HACIM_ESIK__ üçlük</span><span class="deger num">__HACIM_ILK__ → __HACIM_SON__</span><span class="acik">oyuncu, __ILK_SEZON__ → __SON_SEZON__</span></div>
+      <div><span class="etiket">Maç başı ≥ __ORTA_ESIK__ orta mesafe</span><span class="deger num">__ORTA_OY_ILK__ → __ORTA_OY_SON__</span><span class="acik">oyuncu, aynı sezonlar</span></div>
+      <div><span class="etiket">Üçlükçüler öne geçti</span><span class="deger num">__KESISIM_SEZON__</span><span class="acik">≥ __ORTA_ESIK__ üçlük deneyenler, orta mesafecileri geçti</span></div>
+    </div>
     <div class="kutu">
-      <span class="etiket">Maç başı üçlük denemesi eşiğini geçen oyuncu sayısı</span>
+      <span class="etiket">Maç başı üçlük denemesi eşiğini geçen oyuncu sayısı · __TIP_ERKEN_ILK__ → __SON_SEZON__</span>
       <svg class="grafik" id="g-hacim" role="img" aria-label="Sezonlara göre üçlük denemesi eşiklerini geçen oyuncu sayısı"></svg>
       <div class="lejant" id="lj-hacim"></div>
     </div>
@@ -789,13 +872,18 @@ footer {
       <h2>Kim azaldı, kim çoğaldı?</h2>
       <p>Oyuncu-sezonlar; üçlük payı, serbest atış oranı, asist ve ribaund payı, 36 dakikada blok ve kullanım oranına göre KMeans ile __K__ tipe ayrıldı. __ARTAN_TIP__ tipinin oyuncular içindeki payı __ILK_SEZON__ sezonunda __ARTAN_ILK__ iken __SON_SEZON__ sezonunda __ARTAN_SON__ oldu. En çok küçülen tip __AZALAN_TIP__: __AZALAN_ILK__ → __AZALAN_SON__. __TIP_ORTA_CUMLE__</p>
     </header>
+    <div class="kpi">
+      <div><span class="etiket">En çok büyüyen tip</span><span class="deger">__ARTAN_ILK__ → __ARTAN_SON__</span><span class="acik">__ARTAN_TIP__</span></div>
+      <div><span class="etiket">En çok küçülen tip</span><span class="deger">__AZALAN_ILK__ → __AZALAN_SON__</span><span class="acik">__AZALAN_TIP__</span></div>
+      <div><span class="etiket">Tip sayısı</span><span class="deger num">__K__</span><span class="acik">KMeans, siluet skoruyla seçildi</span></div>
+    </div>
     <div class="kutu">
       <span class="etiket">Tiplerin sezon içindeki oyuncu payı</span>
       <svg class="grafik" id="g-tip" role="img" aria-label="Sezonlara göre oyuncu tiplerinin payı, yığılmış alan grafiği"></svg>
       <div class="lejant" id="lj-tip"></div>
     </div>
     <div class="tipler" id="tip-kartlar"></div>
-    <p class="not">Tip adları, her kümenin ortalama profilinden kurallarla verildi. Kümeler kesin sınırlar değildir: siluet skoru __SILUET__ (k = __K_MIN__–__K_MAX__ arasında en yükseği), yani tipler arasında geçişler yumuşak. Örnek oyuncular küme merkezine en yakın oyuncu-sezonlardır, en tanınmış oyuncular değil.</p>
+    <p class="not">Kümeleme __ILK_SEZON__ → __SON_SEZON__ oyuncu-sezonlarıyla yapıldı; __TIP_ERKEN_ILK__ → __TIP_ERKEN_SON__ sezonları kümelemeye katılmadı, aynı ölçek ve küme merkezleriyle mevcut tiplere sonradan atandı. Tip adları, her kümenin ortalama profilinden kurallarla verildi. Kümeler kesin sınırlar değildir: siluet skoru __SILUET__ (k = __K_MIN__–__K_MAX__ arasında en yükseği), yani tipler arasında geçişler yumuşak. Örnek oyuncular küme merkezine en yakın oyuncu-sezonlardır, en tanınmış oyuncular değil.</p>
   </section>
 
   <section id="model">
@@ -1005,7 +1093,7 @@ const VERI = __VERI__;
     const Y = v => ust + ((hi - v) / (hi - lo)) * yuk;
     const kolon = gen / (s.x.length - 1);
     (s.vurgu || []).forEach(v => {
-      if (v >= x0 && v <= x1) el("rect", { x: Math.max(sol, X(v) - kolon / 2), y: ust, width: kolon, height: yuk, class: "g-vurgu" }, svg);
+      if (v >= x0 && v <= x1) el("rect", { x: Math.max(sol, X(v) - kolon / 2), y: ust, width: kolon, height: yuk, class: s.vurguSinif || "g-vurgu" }, svg);
     });
     for (let i = 0; lo + i * adim <= hi + adim * 1e-6; i++) {
       const v = lo + i * adim;
@@ -1055,12 +1143,15 @@ const VERI = __VERI__;
   const sayiBic = (v, adim, uzun) => uzun ? tr(v, 2) : tr(v, ondalik(adim));
 
   /* ---- Matematik ---- */
+  /* Şut kayıtlarının başladığı sezondan bugüne; ikiliğin eşit ya da önde olduğu sezonlar veriden. */
+  const TM = VERI.tarihce, xM = TM.yillar.slice(TM.yillar.indexOf(TM.fga_ilk));
   const sutSeri = [
-    { ad: "İkilik (2 × 2P%)", d: L.SUT_BASI_2, renk: "var(--court)" },
-    { ad: "Üçlük (3 × 3P%)", d: L.SUT_BASI_3, renk: "var(--accent)" },
+    { ad: "İkilik (2 × 2P%)", d: TM.SUT_BASI_2, renk: "var(--court)" },
+    { ad: "Üçlük (3 × 3P%)", d: TM.SUT_BASI_3, renk: "var(--accent)" },
   ];
-  kaydet(() => cizgiGrafik("g-sut", { x: L.yillar, xTik: yTik, xBic: yilBic, seriler: sutSeri, yBic: sayiBic, vurgu: VERI.iki_ustun, GH: 250 }));
-  lejant("lj-sut", sutSeri.concat([{ ad: "İkiliğin eşit ya da önde olduğu sezonlar", renk: "var(--soft)" }]));
+  const ikiOnde = xM.filter((y, i) => TM.SUT_BASI_2[i] >= TM.SUT_BASI_3[i]);
+  kaydet(() => cizgiGrafik("g-sut", { x: xM, xTik: yilTikleri(xM), xBic: yilBic, seriler: sutSeri, yBic: sayiBic, vurgu: ikiOnde, vurguSinif: "g-vurgu-iki", GH: 260 }));
+  lejant("lj-sut", sutSeri.concat([{ ad: "İkiliğin eşit ya da önde olduğu sezonlar", renk: "color-mix(in srgb, var(--court) 22%, transparent)" }]));
   document.querySelector("#lj-sut span:last-child i").className = "lj kare";
 
   /* ---- Lig ---- */
@@ -1102,27 +1193,33 @@ const VERI = __VERI__;
     }));
   })();
 
-  /* ---- Tarih: üçlük çizgisinin geldiği sezondan bugüne (takım toplamları) ---- */
+  /* ---- Tarih: zaman çizelgesi (her durak verilerden, src/web_sitesi.kilometre_taslari) ---- */
   (function () {
-    const T = VERI.tarihce, D = VERI.deney;
-    if (!T || !D) return;
-    const xF = T.yillar.slice(T.yillar.indexOf(T.fga_ilk));
-    const bant = [];
-    for (let y = D.kisa[0]; y <= D.kisa[1]; y++) bant.push(y);
-    const ts = [
-      { ad: "İkilik (2 × 2P%)", d: T.SUT_BASI_2, renk: "var(--court)" },
-      { ad: "Üçlük (3 × 3P%)", d: T.SUT_BASI_3, renk: "var(--accent)" },
-    ];
-    kaydet(() => cizgiGrafik("g-t-sut", { x: xF, xTik: yilTikleri(xF), xBic: yilBic, seriler: ts, yBic: sayiBic, vurgu: bant, GH: 260 }));
-    lejant("lj-t-sut", ts.concat([{ ad: "Kısa çizgi sezonları", renk: "color-mix(in srgb, var(--top) 22%, transparent)" }]));
-    document.querySelector("#lj-t-sut span:last-child i").className = "lj kare";
+    const kap = document.getElementById("zaman");
+    if (!kap || !VERI.zaman) return;
+    VERI.zaman.forEach((d, i) => {
+      const li = document.createElement("li");
+      if (d.tur) li.classList.add(d.tur);
+      if (i === VERI.zaman.length - 1) li.classList.add("son");
+      li.style.setProperty("--i", i);
+      const yil = document.createElement("span");
+      yil.className = "yil";
+      yil.textContent = d.sezon;
+      const h = document.createElement("h3");
+      h.textContent = d.baslik;
+      const p = document.createElement("p");
+      p.textContent = d.metin;
+      li.append(yil, h, p);
+      kap.appendChild(li);
+    });
   })();
 
   /* ---- Oyuncular ---- */
   const H = VERI.hacim;
   const hacimRenk = ["var(--court)", "var(--sage)", "var(--accent)"];
   const hacimSeri = H.seriler.map((r, i) => ({ ad: `≥ ${r.esik} deneme`, d: r.degerler, renk: hacimRenk[i % hacimRenk.length] }));
-  kaydet(() => cizgiGrafik("g-hacim", { x: H.yillar, xTik: yilTikleri(H.yillar), xBic: yilBic, seriler: hacimSeri, yBic: (v, a, u) => u ? String(Math.round(v)) + " oyuncu" : String(Math.round(v)), yMin: 0, GH: 220 }));
+  const kisaBant = VERI.deney ? Array.from({ length: VERI.deney.kisa[1] - VERI.deney.kisa[0] + 1 }, (_, i) => VERI.deney.kisa[0] + i) : [];
+  kaydet(() => cizgiGrafik("g-hacim", { x: H.yillar, xTik: yilTikleri(H.yillar), xBic: yilBic, seriler: hacimSeri, vurgu: kisaBant, yBic: (v, a, u) => u ? String(Math.round(v)) + " oyuncu" : String(Math.round(v)), yMin: 0, GH: 220 }));
   lejant("lj-hacim", hacimSeri.map(r => ({ ad: "Maç başı " + r.ad, renk: r.renk })));
 
   (function () {
@@ -1538,45 +1635,37 @@ const VERI = __VERI__;
     });
   })();
 
-  /* ---- Mesafe dilimleri: ilk sezon ile seçili sezon ---- */
+  /* ---- Şut yoğunluğu: sezon × mesafe dilimi; uzak dilim üstte ---- */
   (function () {
-    const M = VERI.mesafe;
-    const svg = document.getElementById("g-mesafe");
+    const M = VERI.mesafe, D = VERI.deney;
+    const svg = document.getElementById("g-yogunluk");
     if (!M || !svg) return;
-    const giris = document.getElementById("mesafe-yil"), cikis = document.getElementById("mesafe-yil-yazi");
-    giris.min = "1";
-    giris.max = String(M.yillar.length - 1);
-    giris.value = giris.max;
-    const hiHam = Math.max(...M.sezonlar.flat().map(u => u[0]));
-    function ciz() {
-      const k = Number(giris.value);
-      cikis.textContent = sezon(M.yillar[k]);
-      const lj = document.getElementById("lj-mesafe");
-      lj.innerHTML = `<span><i class="lj kare" style="background: var(--court)"></i>${sezon(M.yillar[0])}</span><span><i class="lj kare" style="background: var(--top)"></i>${sezon(M.yillar[k])}</span>`;
+    const maks = Math.max(...M.sezonlar.flat().map(u => u[0]));
+    kaydet(() => {
       svg.textContent = "";
-      const GW = genislik(svg), GH = 240, sol = 44, sag = 10, ust = 14, alt = 34;
+      const GW = genislik(svg), sol = 62, sag = 8, ust = 6, alt = 28, m = M.dilimler.length;
+      const satir = GW < 520 ? 22 : 27, GH = ust + alt + satir * m;
       svg.setAttribute("viewBox", `0 0 ${GW} ${GH}`);
-      const adim = adimBul(hiHam), hi = Math.ceil(hiHam / adim - 1e-9) * adim;
-      const gen = GW - sol - sag, yuk = GH - ust - alt, kol = gen / M.dilimler.length;
-      const Y = v => ust + ((hi - v) / hi) * yuk;
-      for (let i = 0; i * adim <= hi + adim * 1e-6; i++) {
-        const v = i * adim;
-        el("line", { x1: sol, x2: GW - sag, y1: Y(v), y2: Y(v), class: i === 0 ? "g-taban" : "g-eksen" }, svg);
-        yazi(svg, sol - 6, Y(v) + 4, yuzde(v, 0), "g-yazi", { "text-anchor": "end" });
-      }
-      M.dilimler.forEach((dl, i) => {
-        const a = M.sezonlar[0][i], b = M.sezonlar[k][i], gn = kol * 0.36;
-        [[a, "g-dikey-a", -1], [b, "g-dikey-v", 0]].forEach(([u, sinif, kay], j) => {
-          const r = el("rect", { x: (sol + i * kol + kol / 2 + kay * gn).toFixed(1), y: Y(u[0]).toFixed(1), width: (gn - 1).toFixed(1), height: (Y(0) - Y(u[0])).toFixed(1), rx: 2, class: "g-dikey " + sinif }, svg);
-          r.style.setProperty("--i", i * 2 + j);
+      const n = M.yillar.length, gen = GW - sol - sag, kol = gen / n;
+      for (let j = 0; j < m; j++) {
+        const r = m - 1 - j, dl = M.dilimler[r], y = ust + j * satir;
+        yazi(svg, sol - 8, y + satir / 2 + 4, dl.kod === "30+" ? "30+ ft" : dl.kod.replace("-", "–") + " ft", "g-yazi", { "text-anchor": "end" });
+        M.yillar.forEach((yil, i) => {
+          const u = M.sezonlar[i][r];
+          const p = Math.round(Math.sqrt(u[0] / maks) * 100);
+          const h = el("rect", { x: (sol + i * kol + 0.6).toFixed(1), y: y + 1, width: Math.max(1, kol - 1.2).toFixed(1), height: satir - 2, rx: Math.min(4, kol / 3), class: "yog-hucre", style: `fill: color-mix(in srgb, var(--top) ${p}%, var(--soft))` }, svg);
+          h.style.setProperty("--i", i);
+          ipucu(svg, { x: sol + i * kol, y, width: kol, height: satir }, `${sezon(yil)} · ${dl.ad}: pay ${yuzde(u[0], 1)}, isabet ${u[1] == null ? "—" : yuzde(u[1], 1)}`, acik => h.classList.toggle("secili", acik));
         });
-        yazi(svg, sol + i * kol + kol / 2, GH - 18, dl.kod === "30+" ? "30+" : dl.kod.replace("-", "–"), "g-yazi", { "text-anchor": "middle" });
-        ipucu(svg, { x: sol + i * kol, y: ust, width: kol, height: yuk }, `${dl.ad} · ${sezon(M.yillar[0])}: ${yuzde(a[0], 1)} (isabet ${yuzde(a[1], 1)}) · ${sezon(M.yillar[k])}: ${yuzde(b[0], 1)} (isabet ${yuzde(b[1], 1)})`);
+      }
+      if (D) M.yillar.forEach((yil, i) => {
+        if (yil >= D.kisa[0] && yil <= D.kisa[1]) el("rect", { x: sol + i * kol + 0.6, y: ust + 0.5, width: Math.max(1, kol - 1.2), height: satir * m - 1, rx: 4, fill: "none", stroke: "var(--ink)", "stroke-width": 1.2, "stroke-dasharray": "3 3", "pointer-events": "none" }, svg);
       });
-      yazi(svg, sol + gen / 2, GH - 3, "potaya uzaklık (feet)", "g-yazi", { "text-anchor": "middle" });
-    }
-    giris.addEventListener("input", ciz);
-    kaydet(ciz);
+      yilTikleri(M.yillar)(gen).forEach(yil => {
+        const i = M.yillar.indexOf(yil);
+        if (i >= 0) yazi(svg, sol + i * kol + kol / 2, GH - 9, sezon(yil), "g-yazi", { "text-anchor": "middle" });
+      });
+    });
   })();
 
   /* ---- İkilik isabetinin ayrıştırılması: şelale ---- */
@@ -1633,7 +1722,7 @@ const VERI = __VERI__;
     const svg = document.getElementById("g-tip");
     kaydet(() => {
       svg.textContent = "";
-      const GW = genislik(svg), GH = 250, sol = 48, sag = 28, ust = 12, alt = 30;
+      const GW = genislik(svg), GH = 264, sol = 48, sag = 28, ust = 26, alt = 30;
       svg.setAttribute("viewBox", `0 0 ${GW} ${GH}`);
       const x = T.yillar, x0 = x[0], x1 = x[x.length - 1];
       const gen = GW - sol - sag, yuk = GH - ust - alt;
@@ -1652,9 +1741,17 @@ const VERI = __VERI__;
         yazi(svg, sol - 6, Y(v) + 4, yuzde(v, 0), "g-yazi", { "text-anchor": "end" });
       });
       yilTikleri(x)(gen).forEach(v => yazi(svg, X(v), GH - 9, sezon(v), "g-yazi", { "text-anchor": "middle" }));
+      /* Kümeleme ana aralıkta yapıldı; daha önceki sezonlar aynı merkezlerle sonradan atandı. */
+      const ana = VERI.lig.yillar[0];
+      if (x0 < ana && ana <= x1) {
+        const xs = (X(ana - 1) + X(ana)) / 2;
+        el("line", { x1: xs, x2: xs, y1: ust - 10, y2: ust + yuk, class: "g-kesik" }, svg);
+        yazi(svg, xs + 6, ust - 9, "kümelenen sezonlar →", "g-yazi", { "text-anchor": "start" });
+        if (xs - sol > 64) yazi(svg, xs - 6, ust - 9, "← atanan", "g-yazi", { "text-anchor": "end" });
+      }
       const kolon = gen / (x.length - 1);
       x.forEach((v, j) => {
-        const metin = sezon(v) + " · " + T.seriler.slice().reverse().map(r => `${r.ad}: ${yuzde(r.pay[j], 0)}`).join(" · ");
+        const metin = sezon(v) + (v < ana ? " (sonradan atandı)" : "") + " · " + T.seriler.slice().reverse().map(r => `${r.ad}: ${yuzde(r.pay[j], 0)}`).join(" · ");
         ipucu(svg, { x: X(v) - kolon / 2, y: ust, width: kolon, height: yuk }, metin);
       });
     });
@@ -1832,15 +1929,41 @@ const VERI = __VERI__;
       ham.map((v, i) => [v - taban[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (kalan > 0) { taban[i]++; kalan--; } });
       return taban;
     };
-    const durumlar = [
-      { yil: S.yillar[S.ana_ilk || 0], u: S.sezonlar[S.ana_ilk || 0] },
-      { yil: S.yillar[S.yillar.length - 1], u: S.sezonlar[S.sezonlar.length - 1] },
-    ].map(d => {
-      const adet = dagit(SIRA.map(k => d.u[indeks[k]][0]));
-      const yer = [];
-      SIRA.forEach((k, i) => { for (let j = 0; j < adet[i]; j++) yer.push({ kod: k, xy: nokta(k) }); });
-      const pay = k => d.u[indeks[k]][0];
-      return { yil: d.yil, yer, uc: pay("KOSE3") + pay("KAVIS3"), orta: pay("ORTA") };
+    /* Sezonlar arası kararlı atama: bir sezondan diğerine yalnızca küçülen bölgelerin fazlası
+       büyüyen bölgelere taşınır; böylece noktalar gerçekten "göç eder". Her bölgede sabit yuvalar. */
+    const havuz = SIRA.map(k => Array.from({ length: N }, () => nokta(k)));
+    const adetler = S.sezonlar.map(u => dagit(SIRA.map(k => u[indeks[k]][0])));
+    const atamalar = [];
+    adetler.forEach((adet, s) => {
+      let a;
+      if (!s) {
+        a = [];
+        SIRA.forEach((_, z) => { for (let j = 0; j < adet[z]; j++) a.push({ z, yuva: j }); });
+      } else {
+        a = atamalar[s - 1].map(x => ({ z: x.z, yuva: x.yuva }));
+        const mevcut = SIRA.map((_, z) => a.filter(x => x.z === z).length);
+        const serbest = [];
+        SIRA.forEach((_, z) => {
+          const fazla = mevcut[z] - adet[z];
+          if (fazla <= 0) return;
+          a.map((x, i) => [x, i]).filter(([x]) => x.z === z).sort((p, q) => q[0].yuva - p[0].yuva)
+            .slice(0, fazla).forEach(([, i]) => serbest.push(i));
+        });
+        SIRA.forEach((_, z) => {
+          for (let e = adet[z] - mevcut[z]; e > 0; e--) {
+            const i = serbest.shift();
+            const dolu = new Set(a.filter(x => x.z === z).map(x => x.yuva));
+            let yuva = 0;
+            while (dolu.has(yuva)) yuva++;
+            a[i] = { z, yuva };
+          }
+        });
+      }
+      atamalar.push(a);
+    });
+    const durumlar = S.sezonlar.map((u, s) => {
+      const pay = k => u[indeks[k]][0];
+      return { yil: S.yillar[s], a: atamalar[s], uc: pay("KOSE3") + pay("KAVIS3"), orta: pay("ORTA") };
     });
 
     svg.setAttribute("viewBox", `-0.5 -0.5 ${W + 1} ${D - 3}`);
@@ -1853,9 +1976,18 @@ const VERI = __VERI__;
     el("path", Object.assign({ d: `M ${PX - KOSE} ${Y(0)} L ${PX - KOSE} ${Y(KY).toFixed(2)} A ${R3} ${R3} 0 0 1 ${PX + KOSE} ${Y(KY).toFixed(2)} L ${PX + KOSE} ${Y(0)}` }, c), svg);
     el("line", Object.assign({ x1: 0, x2: W, y1: Y(0), y2: Y(0) }, c), svg);
     /* Noktalar potadan başlar; ilk gösterimde sahaya saçılır. */
-    const noktalar = durumlar[0].yer.map(() => el("circle", { r: 0.62, class: "sut", style: `--d:${Math.round(rastgele() * 650)}ms; transform: translate(${PX}px, ${Y(PY)}px)` }, svg));
+    const noktalar = atamalar[0].map(() => el("circle", { r: 0.62, class: "sut", style: `--d:${Math.round(rastgele() * 650)}ms; transform: translate(${PX}px, ${Y(PY)}px)` }, svg));
     svg.getBoundingClientRect();
     document.getElementById("goc-pay").textContent = `${yuzde(1 / N, 1)} kadarını`;
+
+    const serit = document.getElementById("goc-serit"), oynatBtn = document.getElementById("goc-oynat");
+    const azHareket = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ucMaks = Math.max(...durumlar.map(d => d.uc));
+    document.getElementById("goc-ilk").textContent = sezon(durumlar[0].yil);
+    document.getElementById("goc-son").textContent = sezon(durumlar[durumlar.length - 1].yil);
+    const ikon = oynuyor => oynuyor
+      ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/></svg>'
+      : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8A.8.8 0 0 0 4 2.2z"/></svg>';
 
     let etkin = -1;
     function goster(k) {
@@ -1863,36 +1995,75 @@ const VERI = __VERI__;
       etkin = k;
       const d = durumlar[k];
       noktalar.forEach((n, i) => {
-        const y = d.yer[i];
-        n.style.transform = `translate(${y.xy[0].toFixed(2)}px, ${Y(y.xy[1]).toFixed(2)}px)`;
-        n.style.fill = y.kod === "KOSE3" || y.kod === "KAVIS3" ? "var(--top)" : "var(--court)";
+        const x = d.a[i], xy = havuz[x.z][x.yuva], uc = SIRA[x.z] === "KOSE3" || SIRA[x.z] === "KAVIS3";
+        n.style.transform = `translate(${xy[0].toFixed(2)}px, ${Y(xy[1]).toFixed(2)}px)`;
+        n.style.fill = uc ? "var(--top)" : "var(--court)";
       });
       document.getElementById("goc-sezon").textContent = sezon(d.yil);
       document.getElementById("goc-iki").textContent = yuzde(1 - d.uc, 1);
       document.getElementById("goc-uc").textContent = yuzde(d.uc, 1);
       document.getElementById("goc-orta").textContent = yuzde(d.orta, 1);
-      dugmeler.forEach((b, j) => b.setAttribute("aria-pressed", String(j === k)));
+      dugmeler.forEach((b, j) => {
+        b.setAttribute("aria-pressed", String(j === k));
+        b.classList.toggle("gecti", j < k);
+      });
     }
-    const kap = document.getElementById("goc-secim");
-    let otomatik = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dugmeler = durumlar.map((d, k) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = sezon(d.yil);
-      b.addEventListener("click", () => { otomatik = false; goster(k); });
-      kap.appendChild(b);
+      b.setAttribute("aria-label", `${sezon(d.yil)}: şutların ${yuzde(d.uc, 1)} kadarı üçlük`);
+      b.title = `${sezon(d.yil)} · üçlük ${yuzde(d.uc, 1)}`;
+      const cubuk = document.createElement("span");
+      cubuk.style.setProperty("--h", `${Math.max(8, (d.uc / ucMaks) * 100).toFixed(1)}%`);
+      cubuk.style.setProperty("--i", k);
+      b.appendChild(cubuk);
+      b.addEventListener("click", () => { durdur(); otomatik = false; svg.classList.remove("akis"); goster(k); });
+      serit.appendChild(b);
       return b;
     });
-    /* Önce ilk sezon; sonra görünür olduğu sürece iki sezon arasında gidip gelir. */
-    goster(otomatik ? 0 : 1);
-    let gorunur = true;
+
+    /* Oynatma: sezonlar sırayla; sonda kısa bir duraklamadan sonra baştan (kullanıcı
+       dokunana kadar). Görünmüyorsa ya da sekme arka plandaysa bekler. */
+    let otomatik = !azHareket, gorunur = true, zaman = 0, bekle = 0;
+    const ADIM = 420;
+    function durdur() {
+      clearInterval(zaman);
+      clearTimeout(bekle);
+      zaman = 0;
+      oynatBtn.innerHTML = ikon(false);
+      oynatBtn.setAttribute("aria-pressed", "false");
+      oynatBtn.setAttribute("aria-label", "Sezonları oynat");
+    }
+    function oynat(bastan) {
+      durdur();
+      svg.classList.add("akis");
+      if (bastan || etkin >= durumlar.length - 1) goster(0);
+      oynatBtn.innerHTML = ikon(true);
+      oynatBtn.setAttribute("aria-pressed", "true");
+      oynatBtn.setAttribute("aria-label", "Duraklat");
+      zaman = setInterval(() => {
+        if (!gorunur || document.hidden) return;
+        if (etkin >= durumlar.length - 1) {
+          durdur();
+          if (otomatik) bekle = setTimeout(() => { if (otomatik) oynat(true); }, 4200);
+          return;
+        }
+        goster(etkin + 1);
+      }, ADIM);
+    }
+    oynatBtn.innerHTML = ikon(false);
+    oynatBtn.addEventListener("click", () => {
+      if (zaman) { durdur(); otomatik = false; } else { otomatik = false; oynat(false); }
+    });
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(g => { gorunur = g[0].isIntersecting; }).observe(svg);
     }
-    setTimeout(() => { if (otomatik) goster(1); }, 1300);
-    setInterval(() => {
-      if (otomatik && gorunur && !document.hidden) goster(1 - etkin);
-    }, 5200);
+    if (azHareket) {
+      goster(durumlar.length - 1);
+    } else {
+      goster(0);
+      setTimeout(() => { if (otomatik) oynat(false); }, 1500);
+    }
   })();
 
   /* ---- Hareket: kaydırma ilerlemesi, menü, bölümlü kontrollerde kayan hap, kart ışığı,
@@ -2013,13 +2184,15 @@ const VERI = __VERI__;
     document.querySelectorAll(".serit .deger").forEach(d => say(d, 450, 1400));
     const hedefler = document.querySelectorAll(
       "section > header, section > .kutu, section > .izgara2 > *, section > .tablo-kap, " +
-      "section > .uyari, section > p.not, .tipler > .tip, .adimlar > li, footer");
+      "section > .uyari, section > p.not, .tipler > .tip, .adimlar > li, footer, section > .kpi, " +
+      "section > .zaman, section > .deney-serit");
     const gozcu = new IntersectionObserver(girdiler => girdiler.forEach(g => {
       if (!g.isIntersecting) return;
       const h = g.target;
       h.classList.add("gorundu");
       gozcu.unobserve(h);
       h.querySelectorAll(".sayi-vurgu").forEach((sp, i) => say(sp, 250 + i * 120, 1100));
+      h.querySelectorAll(".kpi .deger, .deney-serit .deger").forEach((sp, i) => say(sp, 200 + i * 140, 1300));
       /* Animasyon bitince yeniden çizimler (ör. pencere boyutu) tekrar animasyon oynatmasın. */
       setTimeout(() => h.classList.add("bitti"), 2800);
     }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });

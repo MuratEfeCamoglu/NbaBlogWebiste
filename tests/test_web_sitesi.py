@@ -188,9 +188,17 @@ def test_site_uretildi() -> None:
     assert eslesme
     veri = json.loads(eslesme.group(1))
     assert len(veri["lig"]["yillar"]) == len(veri["lig"]["PAR3"])
-    for anahtar in ("tarihce", "deney", "mesafe", "orta", "ayristirma", "foto"):
+    for anahtar in ("tarihce", "deney", "mesafe", "orta", "ayristirma", "foto", "zaman"):
         assert anahtar in veri, anahtar
     assert "{id}" in veri["foto"]
+    # Grafikler ana aralıktan önceki sezonları da gösterir (K-046).
+    bas = int(ayarlari_yukle()["veri"]["baslangic_yil"])
+    for grafik in (veri["hacim"], veri["tipler"], veri["orta"], veri["saha"]):
+        assert grafik["yillar"][0] < bas
+    assert veri["tarihce"]["yillar"][0] < veri["deney"]["kisa"][0] < bas
+    assert veri["mesafe"]["yillar"][0] <= veri["deney"]["kisa"][1]
+    zaman = [d["yil"] for d in veri["zaman"]]
+    assert zaman == sorted(zaman) and zaman[0] == veri["tarihce"]["yillar"][0]
     # Her harita oyuncusunun noktaları ayrı betik dosyasında (file:// için); sayfada nokta yok.
     assert not list((yol.parent / "oyuncular").glob("*.json"))
     for o in veri["oyuncu_harita"]:
@@ -303,6 +311,39 @@ def test_tarihce_verisi_denemesiz_sezonlari_ayirir() -> None:
     assert v["yillar"] == [1979, 1980, 1981] and v["fga_ilk"] == 1980
     assert v["PAR3"] == [0.02, 0.03] and len(v["USP"]) == 3
     json.dumps(v, allow_nan=False)
+
+
+def _zaman_girdileri() -> tuple[Any, ...]:
+    """`kilometre_taslari` için sentetik bulgular, deney, tarihçe ve orta mesafe sayımı."""
+    bulgular = {"tarihce_ilk_yil": 1979, "tarihce_fga_ilk_yil": 1982, "tarihce_ustun_yil": 1989,
+                "son_yil": 2025, "orta_ucluk_kesisim_yili": 2012, "par3_ilk": 0.16,
+                "par3_son": 0.42, "bolge_pay_ilk": {"ORTA": 0.38}, "bolge_pay_son": {"ORTA": 0.1},
+                "ucluk_sayi_payi_son": 0.35}
+    deney = {"ilk": 1994, "son": 1996, "kisalma_artan": 27, "kisalma_n": 27,
+             "uzama_azalan": 28, "uzama_n": 29,
+             "lig": {"PAR3": {"once": 0.11, "kisa_ilk": 0.19, "kisa_son": 0.21, "sonra": 0.16}}}
+    tarihce = pd.DataFrame({"SEZON_YIL": [1979, 1982, 1989],
+                            "UCLUK_SAYI_PAYI": [0.02, 0.03, 0.08], "FG3_PCT": [0.28, 0.24, 0.33],
+                            "SUT_BASI_3": [0.84, 0.71, 0.99], "SUT_BASI_2": [0.98, 0.98, 0.97],
+                            "PAR3": [0.02, 0.03, 0.076]})
+    orta = pd.DataFrame({"SEZON_YIL": [2012], "UCLUK_OYUNCU": [100], "ORTA_OYUNCU": [90]})
+    return bulgular, deney, tarihce, orta
+
+
+def test_kilometre_taslari() -> None:
+    """Duraklar sezona göre sıralı ve metinleri veriden; kesişim yoksa o durak düşer."""
+    bulgular, deney, tarihce, orta = _zaman_girdileri()
+    z = web_sitesi.kilometre_taslari(bulgular, deney, tarihce, orta, "3", 2000)
+    yillar = [d["yil"] for d in z]
+    assert yillar == [1979, 1982, 1989, 1994, 1997, 2000, 2012, 2025]
+    assert [d["yil"] for d in z if d["tur"] == "deney"] == [1994, 1997]
+    assert "27/27" in z[3]["metin"] and "28/29" in z[4]["metin"]
+    assert z[3]["sezon"] == "1994-95"
+    assert all("nan" not in d["metin"] for d in z)
+    json.dumps(z, allow_nan=False)
+    kesisimsiz = dict(bulgular, orta_ucluk_kesisim_yili=None)
+    assert 2012 not in [d["yil"] for d in web_sitesi.kilometre_taslari(
+        kesisimsiz, deney, tarihce, orta, "3", 2000)]
 
 
 def _genisleme_girdileri() -> tuple[dict[str, Any], ...]:
