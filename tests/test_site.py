@@ -474,9 +474,9 @@ def test_all_links_relative_and_resolvable(site_dir: Path) -> None:
         target = ref.split("#")[0]
         if not target:
             continue
+        if target == config.SITE_HOME_HREF:
+            continue  # NBA Projeleri ana sayfası; site onun /fantezi/ alt yolunda sunulur
         resolved = (source.parent / target).resolve()
-        if target == "../Deger.pdf":
-            continue  # site/ dışındaki rapor; F13 gereği site üretilmeden önce var
         assert resolved.is_file(), (source.name, ref)
 
 
@@ -495,3 +495,15 @@ def test_sticky_rank_column_has_fixed_width() -> None:
         assert re.search(rf"(?<![-\w]){prop}:\s*var\(--genislik-sira\)", block), prop
     name_blocks = [b.split("}")[0] for b in css.split(".ranking .col-name {")[1:]]
     assert any("left: var(--genislik-sira)" in b for b in name_blocks)
+
+
+def test_home_link_on_every_page(site_dir: Path) -> None:
+    for page in ("index.html", "hesaplama.html"):
+        html = (site_dir / page).read_text(encoding="utf-8")
+        assert f'<a href="{config.SITE_HOME_HREF}">' in html, page
+        assert config.SITE_HOME_LABEL in html, page
+
+
+def test_pdf_inside_site(site_dir: Path, dirs: tuple[Path, Path]) -> None:
+    pdf = site_dir / config.DEGER_PDF_FILENAME
+    assert pdf.read_bytes() == (dirs[1] / config.DEGER_PDF_FILENAME).read_bytes()

@@ -296,6 +296,25 @@ button {
   padding-bottom: var(--aralik-3);
 }
 
+/* NBA Projeleri ana sayfasına dönüş şeridi */
+.portal {
+  border-bottom: var(--cizgi) solid var(--renk-cizgi);
+  font-size: var(--yazi-xs);
+  font-weight: 600;
+}
+
+.portal a {
+  display: inline-block;
+  padding: var(--aralik-1) 0;
+  color: var(--renk-metin-soluk);
+  text-decoration: none;
+  transition: color var(--sure-hizli) var(--egri);
+}
+
+.portal a:hover {
+  color: var(--renk-vurgu-metin);
+}
+
 .brand {
   display: flex;
   align-items: baseline;

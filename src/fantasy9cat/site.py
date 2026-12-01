@@ -233,6 +233,8 @@ def build_site(context: dict[str, Any], site_dir: Path) -> list[Path]:
         "calc_json": _json_for_script(_calculator_params(context)),
         "points_chart": _points_chart(context),
         "hesaplama_parts": (before_calc, before_chart, after_chart),
+        "home_href": config.SITE_HOME_HREF,
+        "home_label": config.SITE_HOME_LABEL,
     }
     _clear_dir(site_dir)
     (site_dir / "assets").mkdir(parents=True)
@@ -262,6 +264,10 @@ def run_site(processed_dir: Path, output_dir: Path) -> Path:
         raise SitePrerequisiteError(missing)
     site_dir = output_dir / config.SITE_DIRNAME
     written = build_site(build_context(processed_dir), site_dir)
+    # PDF sitenin içinde de olmalı: Vercel yalnızca output/site/ klasörünü sunar.
+    pdf = site_dir / config.DEGER_PDF_FILENAME
+    shutil.copyfile(output_dir / config.DEGER_PDF_FILENAME, pdf)
+    written.append(pdf)
     size = sum(p.stat().st_size for p in written)
     logger.info("Site yazıldı: %s (%d dosya, %.0f KB)", site_dir, len(written), size / 1024)
     return site_dir / "index.html"
