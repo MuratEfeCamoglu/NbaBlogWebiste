@@ -267,3 +267,9 @@ Karar (günlük): Yazılar `blog/yazilar/*.md` (YAML ön bilgi: baslik, tarih zo
 Karar (kurallar): Günlük yazıları yazarın kişisel notlarıdır; "her sayı bir rapor dosyasından gelir" ve `anlati_kontrol` analiz sayfası içindir, günlüğe uygulanmaz. Sayfa altındaki not bunu okura söyler.
 Gerekçe: Statik site, derleme adımı yok (K-024); yazıların git'te düz metin durması yazmayı ve gözden geçirmeyi kolaylaştırır.
 Alternatifler: Harici blog platformu (siteden kopuk, reddedildi); istemci tarafında Markdown çözümleme (dosyadan açılınca fetch engelli, K-044; reddedildi); kendi Markdown ayrıştırıcımız (gereksiz, mistune zaten kurulu).
+
+## K-048 · Diğer NBA projelerine menü bağlantıları · 2026-12-01
+Durum: Kullanıcı, fantezi 9-cat oyuncu değeri sitesi ve Alt/Üst tahmin oyunu ile bu projenin birbirine bağlanmasını; menüdeki "Fantezi" sekmesinin oraya yönlendirmesini istedi.
+Karar: `config.yaml` `site.fantezi_url` ve `site.alt_ust_url`; şablonda `__FANTEZI_URL__`, `__ALT_UST_URL__` yer tutucuları. Menüde "Fantezi ↗" ve "Alt/Üst ↗" dış bağlantıları, altbilgide "Diğer projeler" satırı. Bağlantılar aynı sekmede açılır (Günlük gibi).
+Gerekçe: Sabitler koda gömülmez (CLAUDE.md §5); test, adreslerin sayfada olduğunu denetler.
+Alternatifler: Adresleri şablona doğrudan yazmak (config kuralına aykırı) reddedildi.

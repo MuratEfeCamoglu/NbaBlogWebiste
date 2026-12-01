@@ -171,6 +171,8 @@ def test_site_uretildi() -> None:
     assert not re.search(r"__[A-Z_]+__", html)
     assert "<title>NBA Üçlük Devrimi</title>" in html
     assert ayarlari_yukle()["site"]["notebook_url"] in html
+    assert ayarlari_yukle()["site"]["fantezi_url"] in html
+    assert ayarlari_yukle()["site"]["alt_ust_url"] in html
     assert "Sayı Projeksiyonları" not in html
     assert "2026-27" not in html
     assert "büyük kısmı oyuncudan değil" not in html

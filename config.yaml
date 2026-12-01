@@ -30,6 +30,9 @@ oyuncu_harita: {oyuncu_sayisi: 30, ornek_sut: 700, min_donem_sut: 300}   # K-037
 site:
   notebook_url: "https://github.com/MuratEfeCamoglu/Nba_PPG_Tahmin/blob/master/notebooks/ucluk_devrimi.ipynb"
   # K-044: oyuncu fotoğrafları NBA'in portre servisinden bağlantıyla gösterilir, depoya kopyalanmaz.
+  # K-048: kullanıcının diğer NBA projeleri; menüdeki dış bağlantılar.
+  fantezi_url: "https://nbaplayersfantasyvalue-site.vercel.app/"
+  alt_ust_url: "https://nbaaltust.vercel.app/"
   foto_url: "https://cdn.nba.com/headshots/nba/latest/260x190/{id}.png"
 model:
   random_state: 42
