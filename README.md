@@ -12,6 +12,8 @@ yürür, bulgular statik bir web sitesinde sunulur. Model sonuçları **ilişkis
 değildir**; nedensel okumaya yaklaşan tek kanıt doğal deneydir. Aşağıdaki her sayı `reports/`
 altındaki bir dosyadan gelir.
 
+**Canlı site:** https://nba-ppg-tahmin.vercel.app/
+
 > Not: Depo adı (`Nba_PPG_Tahmin`) projenin önceki hâlinden, yani gelecek sezon sayı ortalaması
 > tahmininden kalmıştır. O amaç tamamen kaldırıldı (bkz. `KARARLAR.md` K-026); eski hâl git
 > geçmişinde duruyor.
@@ -202,7 +204,10 @@ edilmiş fonksiyonları çağırır ve grafik çizer; `make notebook` notebook'u
 Vercel `site/` klasörünü olduğu gibi sunar (`vercel.json`, derleme adımı yok). Grafikler
 tarayıcıda JSON'dan SVG olarak çizilir ve koyu temayı destekler.
 
-- Yayın adresi: _(dağıtımdan sonra buraya eklenecek)_
+- Yayın adresi: **https://nba-ppg-tahmin.vercel.app/**
+- Menüdeki **Fantezi ↗** ve **Alt/Üst ↗** sekmeleri diğer NBA projelerime gider:
+  [fantezi 9-cat oyuncu değerleri](https://nbaplayersfantasyvalue-site.vercel.app/) ve
+  [sezon öncesi Alt/Üst tahmin oyunu](https://nbaaltust.vercel.app/).
 - Açılıştaki saha, 1997-98'den bugüne her sezonda şutların bölgelere dağılımını noktalarla
   oynatır; sezon şeridinden tek sezon seçilebilir. Grafikler verisi olan her yerde 2000 öncesine
   uzanır: lig 1979-80'den, oyuncu sayıları, tipler ve mesafe dilimleri 1996-97'den, bölgeler ve
