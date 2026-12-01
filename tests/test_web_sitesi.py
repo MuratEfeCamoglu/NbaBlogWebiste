@@ -185,6 +185,12 @@ def test_site_uretildi() -> None:
     assert eslesme
     veri = json.loads(eslesme.group(1))
     assert len(veri["lig"]["yillar"]) == len(veri["lig"]["PAR3"])
+    # Her harita oyuncusunun noktaları ayrı dosyada; sayfada nokta yok.
+    for o in veri["oyuncu_harita"]:
+        dosya = yol.parent / "oyuncular" / f"{o['id']}.json"
+        noktalar = json.loads(dosya.read_text(encoding="utf-8"))
+        assert set(noktalar) == {d["etiket"] for d in o["donemler"]}
+        assert all("noktalar" not in d for d in o["donemler"])
 
 
 def _saha_girdileri() -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
@@ -253,3 +259,17 @@ def test_oyuncu_haritasi_verisi() -> None:
     assert sum(u[0] for u in tumu["lig"]) == pytest.approx(1.0, abs=1e-3)
     assert o[0]["donemler"][0]["bolge"][1][1] is None  # boyalı alanda şut yok → isabet None
     json.dumps(o, allow_nan=False)
+
+
+
+def test_oyuncu_noktalarini_ayir() -> None:
+    """Noktalar ayrı sözlüğe taşınır; özet listede nokta kalmaz, girdi değişmez."""
+    girdi = [{"id": 7, "ad": "A", "donemler": [
+        {"etiket": "2000", "n": 2, "noktalar": [1, 2, 1]},
+        {"etiket": "Tümü", "n": 2, "noktalar": [3, 4, 0]},
+    ]}]
+    ozet, noktalar = web_sitesi.oyuncu_noktalarini_ayir(girdi)
+    assert noktalar == {7: {"2000": [1, 2, 1], "Tümü": [3, 4, 0]}}
+    assert all("noktalar" not in d for d in ozet[0]["donemler"])
+    assert ozet[0]["donemler"][0]["n"] == 2
+    assert "noktalar" in girdi[0]["donemler"][0]

@@ -216,7 +216,7 @@ notebook; statik tek sayfa site.
 
 ### 7.2 Kapsam Dışı (yapılmaz, önerilmez bile — yalnızca "Sınırlar"da anılabilir)
 Gelecek sezon tahmini (PPG ya da üçlük) · tek tek şut koordinatları ve oyuncu bazında şut
-haritaları (lig geneli bölge haritası K-036 ve üçlüğü en çok kullanan 12 oyuncunun nokta
+haritaları (lig geneli bölge haritası K-036 ve üçlüğü en çok kullanan 30 oyuncunun nokta
 haritası K-037 kapsam içi) · play-by-play · oyuncu
 takip verisi · 2000 öncesi sezonlar · playoff · derin öğrenme · nedensel çıkarım yöntemleri
 iddiası · canlı veri · başka ligler · siteyi ajan eliyle yayınlamak.

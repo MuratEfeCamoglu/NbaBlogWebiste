@@ -39,3 +39,6 @@ Yapılan: Toplam üçlük denemesine göre ilk 12 oyuncunun 209 oyuncu-sezon şu
 
 ## 2026-12-01 — Ek: site hareket ve görsel iyileştirme (K-038)
 Yapılan: Tailwind tarzı hareket dili düz CSS + küçük betikle: açılış animasyonları ve sayaçlar, kaydırınca belirme, çizgi çizme, çubuk büyütme, ısı haritası renk geçişi, oyuncu noktaları, etkin bölüm göstergesi, ilerleme çubuğu, hover/active durumları; azaltılmış hareket desteği. · Kapılar: `make site` exit 0; `make test-tam` 92 passed; `make lint` temiz; tarayıcıda masaüstü ve 375 px kontrol, konsol hatası yok. · Sonraki: kullanıcı push + Vercel.
+
+## 2026-12-01 — Ek: 30 oyuncu, modern tasarım, yaygın animasyon (K-039)
+Yapılan: Harita oyuncuları 12 → 30 (499 oyuncu-sezon, 481.788 şut; indirme bir kez DNS hatasıyla kesildi, önbellekle tamamlandı); oyuncu noktaları `site/oyuncular/<id>.json` dosyalarına taşındı (sayfa ~157 KB); site yeniden tasarlandı (cam kartlar, yüzen hap menü, Unbounded / Manrope / JetBrains Mono, "göç eden şutlar" açılış sahası); animasyonlar tüm bölümlere yayıldı; `oyuncu_sut.csv` git dışında. · Kapılar: `make veri`, `make notebook`, `make site` exit 0; `make test-tam` 93 passed; `make lint` temiz; tarayıcıda masaüstü ve 375 px, konsol hatası yok; model çıktıları değişmedi. · Sonraki: kullanıcı push + Vercel.

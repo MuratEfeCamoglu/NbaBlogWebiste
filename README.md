@@ -47,12 +47,12 @@ değildir**. Aşağıdaki her sayı `reports/` altındaki bir dosyadan gelir.
 
 **Oyuncu şut haritaları** — kaynak: `reports/bulgular.json`, `reports/oyuncu_bolge.csv`
 
-- 2000-01 → 2025-26 arasında toplam en çok üçlük deneyen **12** oyuncunun
-  her şutu konumuyla (`ShotChartDetail`, 216.186 şut).
+- 2000-01 → 2025-26 arasında toplam en çok üçlük deneyen **30** oyuncunun
+  her şutu konumuyla (`ShotChartDetail`, 481.788 şut).
   Seçim yalnızca üçlük hacmine göredir; bu oyuncular ligi temsil etmez.
-- En az 300 şutlu en az iki dönemi olan **12** oyuncunun
-  **11** tanesinde orta mesafenin şut payı ilk dönemden son döneme düştü.
-- Şutlarının en büyük kısmını üçlükten kullanan: **Stephen Curry** (%52,3).
+- En az 300 şutlu en az iki dönemi olan **30** oyuncunun
+  **26** tanesinde orta mesafenin şut payı ilk dönemden son döneme düştü.
+- Şutlarının en büyük kısmını üçlükten kullanan: **Kyle Korver** (%61,6).
 
 ![Oyuncu şut haritaları](reports/figures/oyuncu_sut_haritalari.png)
 
@@ -159,7 +159,7 @@ Windows'ta Git Bash'te `./make <hedef>` veya `make.bat <hedef>` kullanın; GNU m
 - **TS% üçlüğü mekanik olarak ödüllendirir.** 3PAr–TS% ilişkisinin bir kısmı tanım gereğidir;
   2P% hedefi bunu dengelemek için var.
 - **Şut bölgeleri kaba ve lig genelidir.** Beş bölge takım toplamlarından gelir; tek tek şut
-  koordinatı yalnızca üçlük hacmine göre seçilen 12 oyuncu için var ve bu oyuncular ligi temsil
+  koordinatı yalnızca üçlük hacmine göre seçilen 30 oyuncu için var ve bu oyuncular ligi temsil
   etmez. Oyuncu analizleri ve model yalnızca
   2'lik / 3'lük ayrımını görür; 2P% artışının nedeni ayrıştırılamaz.
 - **2000 öncesi yok.** Üçlük çizgisi 1979-80'de geldi; bu veri 2000-01'de başlar.

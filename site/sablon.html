@@ -1,211 +1,354 @@
 <title>NBA Üçlük Devrimi</title>
 <meta name="description" content="NBA'de üçlük devrimi, __ILK_SEZON__ → __SON_SEZON__: lig, oyuncu ve model düzeyinde veriyle anlatım.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23e0662c%22 stroke=%22%23142133%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M3 32h58M32 3v58M13.5 10.5c8.5 9 8.5 34 0 43M50.5 10.5c-8.5 9-8.5 34 0 43%22 fill=%22none%22 stroke=%22%23142133%22 stroke-width=%223.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23ff6a2b%22 stroke=%22%230b1430%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M3 32h58M32 3v58M13.5 10.5c8.5 9 8.5 34 0 43M50.5 10.5c-8.5 9-8.5 34 0 43%22 fill=%22none%22 stroke=%22%230b1430%22 stroke-width=%223.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-/* Düzen: sol hizalı tek sütun (maks. 1120px), yapışkan bölüm menüsü. Hikâye yukarıdan aşağı
-   okunur: açılış → matematik → lig → saha → oyuncular → tipler → model → karşı-olgusal → yöntem → sınırlar. */
+/* Görsel kimlik: "gece maçı, saha planı". Serin kırık beyaz / gece laciverti zemin, top turuncusu
+   vurgu, saha mavisi ikincil renk, cam kartlar. Başlıklar Unbounded (geniş, sportif), metin
+   Manrope, veri JetBrains Mono. İmza öğesi: açılıştaki "göç eden şutlar" sahası.
+   Hikâye yukarıdan aşağı okunur: açılış → matematik → lig → saha → oyuncular → tipler → model →
+   karşı-olgusal → yöntem → sınırlar. */
 :root {
-  --bg: #f4f6f9;
+  --bg: #f4f6fb;
   --surface: #ffffff;
-  --ink: #142133;
-  --muted: #586579;
-  --line: #dbe1ea;
-  --accent: #c9531a;      /* top turuncusu: üçlük, vurgu */
-  --court: #2a5b9a;       /* parke mavisi: ikilik, birincil seriler */
+  --cam: rgb(255 255 255 / 0.72);
+  --ink: #0b1430;
+  --muted: #56617e;
+  --line: #dde3f0;
+  --accent: #c9531a;      /* top turuncusu: üçlük, vurgu (beyaz üstünde metin kontrastı için koyu ton) */
+  --top: #ff6a2b;         /* top turuncusu: dolgu ve parıltı */
+  --court: #2a5bd7;       /* saha mavisi: ikilik, birincil seriler */
   --band: #c7d6ec;
-  --soft: #eaeef5;
-  --sage: #3d8a6c;        /* üçüncü kategori */
-  --slate: #8c96a8;       /* dördüncü kategori */
+  --soft: #e9edf6;
+  --sage: #2f8a68;
+  --slate: #8a94ab;
   --good: #2d7a4b;
   --bad: #b23a3a;
-  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
-  --f-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
-  --f-data: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --tebesir: #e8edf7;
+  --f-display: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --f-data: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --isi0: #fbe9dd; --isi1: #f6c6a5; --isi2: #ee9a63; --isi3: #d96c2c; --isi4: #a8481a;
-  --isi-yazi-acik: #142133; --isi-yazi-koyu: #ffffff;
-  --golge: 15 23 42; --golge-a: 0.08;
-  /* Tailwind hareket ölçeği: ease-out, ease-in-out ve süreler */
+  --isi-yazi-acik: #0b1430; --isi-yazi-koyu: #ffffff;
+  --golge: 15 23 42; --golge-a: 0.07;
+  /* Tailwind hareket ölçeği */
   --ease-out: cubic-bezier(0, 0, 0.2, 1); --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-yay: cubic-bezier(0.34, 1.56, 0.64, 1);
   --shadow-sm: 0 1px 2px 0 rgb(var(--golge) / var(--golge-a));
-  --shadow-md: 0 4px 6px -1px rgb(var(--golge) / calc(var(--golge-a) * 1.25)), 0 2px 4px -2px rgb(var(--golge) / var(--golge-a));
-  --shadow-lg: 0 10px 15px -3px rgb(var(--golge) / calc(var(--golge-a) * 1.5)), 0 4px 6px -4px rgb(var(--golge) / var(--golge-a));
+  --shadow-md: 0 6px 16px -4px rgb(var(--golge) / calc(var(--golge-a) * 1.6)), 0 2px 4px -2px rgb(var(--golge) / var(--golge-a));
+  --shadow-lg: 0 18px 40px -12px rgb(var(--golge) / calc(var(--golge-a) * 2.4)), 0 4px 10px -4px rgb(var(--golge) / var(--golge-a));
+  --r-kart: 18px; --r-ic: 12px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1520; --surface: #172030; --ink: #e5eaf2; --muted: #98a5b8; --line: #2a3547;
-    --accent: #f08046; --court: #7aa9e6; --band: #2f4566; --soft: #1d2839;
-    --sage: #6cc4a1; --slate: #6f7c92;
-    --good: #5fbf85; --bad: #ec7b7b; color-scheme: dark;
+    --bg: #0a1022; --surface: #111a33; --cam: rgb(17 26 51 / 0.66); --ink: #e8edf7; --muted: #9aa6c2;
+    --line: #243050; --accent: #ff7a3d; --top: #ff7a3d; --court: #7ea6ff; --band: #2f4566; --soft: #18223f;
+    --sage: #6cc4a1; --slate: #6f7c98; --good: #5fbf85; --bad: #ec7b7b; color-scheme: dark;
     --isi0: #33261f; --isi1: #5c3420; --isi2: #8f4a22; --isi3: #cc6a2e; --isi4: #f4a06a;
-    --isi-yazi-acik: #e5eaf2; --isi-yazi-koyu: #172030; --golge: 0 0 0; --golge-a: 0.35;
+    --isi-yazi-acik: #e8edf7; --isi-yazi-koyu: #111a33; --golge: 0 0 0; --golge-a: 0.35;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f1520; --surface: #172030; --ink: #e5eaf2; --muted: #98a5b8; --line: #2a3547;
-  --accent: #f08046; --court: #7aa9e6; --band: #2f4566; --soft: #1d2839;
-  --sage: #6cc4a1; --slate: #6f7c92;
-  --good: #5fbf85; --bad: #ec7b7b; color-scheme: dark;
+  --bg: #0a1022; --surface: #111a33; --cam: rgb(17 26 51 / 0.66); --ink: #e8edf7; --muted: #9aa6c2;
+  --line: #243050; --accent: #ff7a3d; --top: #ff7a3d; --court: #7ea6ff; --band: #2f4566; --soft: #18223f;
+  --sage: #6cc4a1; --slate: #6f7c98; --good: #5fbf85; --bad: #ec7b7b; color-scheme: dark;
   --isi0: #33261f; --isi1: #5c3420; --isi2: #8f4a22; --isi3: #cc6a2e; --isi4: #f4a06a;
-  --isi-yazi-acik: #e5eaf2; --isi-yazi-koyu: #172030; --golge: 0 0 0; --golge-a: 0.35;
+  --isi-yazi-acik: #e8edf7; --isi-yazi-koyu: #111a33; --golge: 0 0 0; --golge-a: 0.35;
 }
+
+/* ---------- Temel ---------- */
 * { box-sizing: border-box; }
-html { scroll-padding-top: 56px; }
+html { scroll-padding-top: 84px; }
 body {
   margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body);
-  font-size: 15px; line-height: 1.6; padding: 0 16px; overflow-x: hidden;
+  font-size: 15.5px; line-height: 1.65; padding: 0 16px; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
-.kap { max-width: 1120px; margin: 0 auto; }
-h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.1; margin: 0; }
-h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 700; letter-spacing: 0.005em; }
-h2 { font-size: 2rem; font-weight: 700; }
-h3 { font-size: 1.3rem; font-weight: 600; letter-spacing: 0.01em; }
-p { margin: 0; max-width: 68ch; }
-a { color: var(--court); }
+/* Ortam ışığı: iki yumuşak renk bulutu sayfanın arkasında yavaşça kayar. */
+body::before, body::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%;
+  filter: blur(80px); opacity: 0.55;
+}
+body::before { width: 46vw; height: 46vw; top: -18vw; right: -12vw; background: color-mix(in srgb, var(--top) 30%, transparent); }
+body::after { width: 40vw; height: 40vw; bottom: -16vw; left: -14vw; background: color-mix(in srgb, var(--court) 26%, transparent); }
+.kap { max-width: 1160px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.3rem, 5.4vw, 4.2rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.025em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2.05rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.015em; }
+h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.005em; }
+p { margin: 0; max-width: 70ch; }
+a { color: var(--court); text-underline-offset: 3px; }
 .num { font-family: var(--f-data); font-variant-numeric: tabular-nums; }
 .etiket {
-  font-family: var(--f-display); font-weight: 600; text-transform: uppercase;
-  letter-spacing: 0.12em; font-size: 0.85rem; color: var(--muted);
+  font-family: var(--f-data); font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.12em; font-size: 0.72rem; color: var(--muted);
 }
+:focus-visible { outline: 2px solid var(--court); outline-offset: 3px; border-radius: 6px; }
+.sayi-vurgu { font-family: var(--f-data); font-weight: 600; font-size: 0.94em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Menü */
+/* ---------- Menü: yüzen cam hap ---------- */
 nav.menu {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
-  margin: 0 -16px; padding: 0 16px;
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 5;
+  max-width: 1160px; margin: 12px auto 0;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-md);
 }
-nav.menu .kap { display: flex; gap: 22px; align-items: center; overflow-x: auto; padding-block: 10px; scrollbar-width: thin; }
+nav.menu .kap { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 6px 8px; scrollbar-width: none; }
+nav.menu .kap::-webkit-scrollbar { display: none; }
 nav.menu a {
-  font-family: var(--f-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
-  font-size: 0.9rem; color: var(--muted); text-decoration: none; white-space: nowrap;
+  font-weight: 600; font-size: 0.84rem; color: var(--muted); text-decoration: none; white-space: nowrap;
+  padding: 6px 12px; border-radius: 999px; position: relative;
+  transition: color 150ms var(--ease-in-out), background-color 300ms var(--ease-out);
 }
-nav.menu a:hover, nav.menu a:focus-visible { color: var(--ink); }
-nav.menu .logo { color: var(--ink); margin-right: auto; }
-a:focus-visible { outline: 2px solid var(--court); outline-offset: 2px; }
+nav.menu a:hover { color: var(--ink); background: color-mix(in srgb, var(--soft) 80%, transparent); }
+nav.menu a.aktif { color: var(--surface); background: var(--ink); }
+nav.menu .logo {
+  font-family: var(--f-display); font-weight: 600; font-size: 0.8rem; color: var(--ink);
+  margin-right: auto; display: inline-flex; align-items: center; gap: 8px; letter-spacing: -0.01em;
+}
+nav.menu .logo::before {
+  content: ""; width: 14px; height: 14px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 35%, #ffb08a, var(--top) 60%, #c44a14);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--top) 18%, transparent);
+}
+nav.menu .logo:hover { background: transparent; }
 
-/* Açılış */
-header.giris { padding-block: 48px 36px; display: grid; gap: 18px; }
-header.giris .ust { color: var(--accent); }
-header.giris p.ozet { font-size: 1.08rem; color: var(--muted); }
-.serit {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
-  border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); margin-top: 10px;
+/* ---------- Açılış ---------- */
+header.giris {
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 44px;
+  align-items: center; padding-block: 56px 44px;
 }
-.serit > div { padding: 14px 16px 14px 0; display: grid; gap: 2px; align-content: start; min-width: 0; }
-.serit > div + div { padding-left: 16px; border-left: 1px solid var(--line); }
-.serit .deger { font-family: var(--f-display); font-size: 2.2rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.giris-metin { display: grid; gap: 20px; align-content: start; min-width: 0; }
+header.giris .ust {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px; color: var(--accent);
+  padding: 5px 12px; border: 1px solid color-mix(in srgb, var(--top) 35%, var(--line)); border-radius: 999px;
+  background: color-mix(in srgb, var(--top) 8%, transparent);
+}
+header.giris .ust::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--top); }
+header.giris p.ozet { font-size: 1.06rem; color: var(--muted); }
+.vurgu-yazi {
+  background: linear-gradient(100deg, var(--top) 0%, #ffb36b 38%, var(--top) 62%, var(--accent) 100%);
+  background-size: 220% 100%; background-position: 0 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.serit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.serit > div {
+  padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0;
+  background: var(--cam); border: 1px solid var(--line); border-radius: 16px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
+}
+.serit > div:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: color-mix(in srgb, var(--top) 35%, var(--line)); }
+.serit .deger { font-family: var(--f-display); font-size: 1.7rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .serit .deger.uclu { color: var(--accent); }
-.serit .acik { font-size: 0.82rem; color: var(--muted); }
+.serit .acik { font-size: 0.8rem; color: var(--muted); }
 
-section { padding-block: 44px; border-top: 1px solid var(--line); display: grid; gap: 20px; }
-section > * { min-width: 0; }
-section > header { display: grid; gap: 8px; }
-section > header p { color: var(--muted); }
-
-.izgara2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.izgara2 > * { min-width: 0; }
-.kutu { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 12px; min-width: 0; align-content: start; }
-.not { font-size: 0.86rem; color: var(--muted); }
-.uyari {
-  border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0;
-  padding: 14px 18px; display: grid; gap: 6px; align-self: start;
+/* İmza: göç eden şutlar */
+.goc {
+  margin: 0; display: grid; gap: 12px; padding: 18px; min-width: 0;
+  background: var(--cam); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
-.uyari b { font-family: var(--f-display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
-code { font-family: var(--f-data); font-size: 0.86em; background: var(--soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.goc-ust { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px; }
+.goc-sezon { font-family: var(--f-display); font-size: 1.55rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+.goc-oran { display: flex; gap: 14px; font-family: var(--f-data); font-size: 0.8rem; color: var(--muted); }
+.goc-oran b { font-weight: 600; color: var(--ink); }
+.goc-oran .iki::before, .goc-oran .uc::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.goc-oran .iki::before { background: var(--court); }
+.goc-oran .uc::before { background: var(--top); }
+svg.goc-saha { width: 100%; height: auto; display: block; border-radius: 14px; }
+.goc-saha .zemin { fill: color-mix(in srgb, var(--soft) 70%, transparent); }
+.goc-saha .cizgi { fill: none; stroke: color-mix(in srgb, var(--muted) 55%, transparent); stroke-width: 0.22; }
+.goc-saha .boyali { fill: color-mix(in srgb, var(--court) 7%, transparent); }
+.goc-saha circle.sut { r: 0.62; transition: transform 1500ms var(--ease-in-out), fill 700ms var(--ease-in-out); transition-delay: var(--d, 0ms); }
+.goc figcaption { font-size: 0.8rem; color: var(--muted); }
+.goc .secim { justify-self: start; }
+
+/* ---------- Bölümler ---------- */
+section { padding-block: 56px; display: grid; gap: 22px; position: relative; }
+section + section::before, header.giris + section::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 15%, var(--line) 85%, transparent);
+}
+section > * { min-width: 0; }
+section > header { display: grid; gap: 12px; }
+section > header p { color: var(--muted); }
+section > header .etiket {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--cam);
+}
+section > header .etiket::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--top); }
+
+.izgara2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.izgara2 > * { min-width: 0; }
+.kutu {
+  position: relative; isolation: isolate;
+  background: var(--cam); border: 1px solid var(--line); border-radius: var(--r-kart); padding: 22px;
+  display: grid; gap: 14px; min-width: 0; align-content: start;
+  backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
+}
+/* İmleci izleyen yumuşak ışık (yalnızca fare olan cihazlarda). */
+.kutu::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--top) 9%, transparent), transparent 45%);
+  opacity: 0; transition: opacity 300ms var(--ease-out);
+}
+@media (hover: hover) {
+  .kutu:hover { box-shadow: var(--shadow-md); border-color: color-mix(in srgb, var(--court) 28%, var(--line)); }
+  .kutu:hover::before { opacity: 1; }
+}
+.not { font-size: 0.85rem; color: var(--muted); }
+.uyari {
+  position: relative; overflow: hidden; background: var(--cam); border: 1px solid var(--line);
+  border-radius: var(--r-kart); padding: 20px 22px 20px 26px; display: grid; gap: 8px; align-self: start;
+}
+.uyari::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(var(--top), var(--court)); }
+.uyari b { font-family: var(--f-display); font-weight: 600; font-size: 0.95rem; color: var(--accent); }
+code { font-family: var(--f-data); font-size: 0.84em; background: var(--soft); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
 
 /* Lejant */
-.lejant { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); align-items: center; }
-.lejant span { display: inline-flex; align-items: center; gap: 6px; }
-.lj { width: 18px; height: 4px; border-radius: 2px; display: inline-block; flex: none; }
-.lj.kare { width: 12px; height: 12px; }
+.lejant { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); align-items: center; }
+.lejant span { display: inline-flex; align-items: center; gap: 7px; }
+.lj { width: 18px; height: 4px; border-radius: 4px; display: inline-block; flex: none; }
+.lj.kare { width: 12px; height: 12px; border-radius: 4px; }
 
 /* Tablolar */
-.tablo-kap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
-th, td { padding: 8px 12px; text-align: right; white-space: nowrap; vertical-align: top; }
+.tablo-kap { overflow-x: auto; background: var(--cam); border: 1px solid var(--line); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+th, td { padding: 9px 14px; text-align: right; white-space: nowrap; vertical-align: top; }
 th.sol, td.sol { text-align: left; }
 thead th {
-  font-family: var(--f-display); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
-  font-size: 0.82rem; color: var(--muted); border-bottom: 2px solid var(--ink); background: var(--surface);
+  font-family: var(--f-data); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500;
+  font-size: 0.68rem; color: var(--muted); border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--soft) 55%, transparent);
 }
-tbody tr { border-bottom: 1px solid var(--line); }
+tbody tr { border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); transition: background-color 150ms var(--ease-in-out); }
 tbody tr:last-child { border-bottom: 0; }
-tr.grup th { text-align: left; font-family: var(--f-display); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.02em; color: var(--ink); background: var(--soft); padding-block: 6px; }
-td .alt { display: block; font-family: var(--f-data); font-size: 0.8rem; color: var(--muted); }
+tbody tr:hover { background: color-mix(in srgb, var(--soft) 70%, transparent); }
+tr.grup th { text-align: left; font-family: var(--f-display); font-size: 0.92rem; font-weight: 600; color: var(--ink); background: var(--soft); padding-block: 8px; }
+td .alt { display: block; font-family: var(--f-data); font-size: 0.78rem; color: var(--muted); }
 td.oyuncu { font-weight: 600; }
-td.en-iyi { font-weight: 700; }
+td.en-iyi { font-weight: 700; color: var(--accent); }
 tr.secili td:first-child { font-weight: 700; }
 
 /* Oyuncu tipleri */
-.tipler { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
-.tip { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--renk, var(--court)); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-.tip h3 { font-size: 1.2rem; }
-.tip p { font-size: 0.88rem; color: var(--muted); }
-
-/* Yöntem */
-.adimlar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 24px; counter-reset: adim; border-top: 2px solid var(--ink); }
-.adimlar li { counter-increment: adim; padding: 16px 0 18px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; align-content: start; min-width: 0; }
-.adimlar li::before { content: counter(adim, decimal-leading-zero); font-family: var(--f-display); font-weight: 700; font-size: 1.4rem; color: var(--accent); }
-.adimlar.isaretsiz li::before { content: none; }
-.adimlar li p { font-size: 0.92rem; color: var(--muted); }
-pre.komut {
-  margin: 0; font-family: var(--f-data); font-size: 0.88rem; line-height: 1.7; background: var(--surface);
-  border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; overflow-x: auto;
+.tipler { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.tip {
+  background: var(--cam); border: 1px solid var(--line); border-radius: var(--r-kart); padding: 18px 18px 16px;
+  display: grid; gap: 10px; align-content: start; min-width: 0; position: relative; overflow: hidden;
+  box-shadow: var(--shadow-sm); transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
 }
-pre.komut .yorum { color: var(--muted); }
+.tip::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--renk, var(--court)); }
+.tip:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.tip p { font-size: 0.86rem; color: var(--muted); }
+.olcer { display: grid; gap: 7px; margin-block: 2px 4px; }
+.olcer > div { display: grid; grid-template-columns: 74px minmax(0, 1fr) 38px; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted); }
+.olcer .cubuk { height: 6px; border-radius: 6px; background: var(--soft); overflow: hidden; }
+.olcer i { display: block; height: 100%; border-radius: 6px; background: var(--renk, var(--court)); transform-origin: left center; }
+.olcer b { font-family: var(--f-data); font-weight: 500; color: var(--ink); text-align: right; }
+
+/* Yöntem ve sınırlar */
+.adimlar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; counter-reset: adim; }
+.adimlar li {
+  counter-increment: adim; padding: 18px 20px; display: grid; gap: 8px; align-content: start; min-width: 0;
+  background: var(--cam); border: 1px solid var(--line); border-radius: 16px;
+  transition: transform 300ms var(--ease-out), border-color 300ms var(--ease-out);
+}
+.adimlar li:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--top) 35%, var(--line)); }
+.adimlar li::before { content: counter(adim, decimal-leading-zero); font-family: var(--f-data); font-weight: 600; font-size: 0.8rem; color: var(--accent); letter-spacing: 0.08em; }
+.adimlar.isaretsiz li::before { content: none; }
+.adimlar li p { font-size: 0.9rem; color: var(--muted); }
+pre.komut {
+  margin: 0; font-family: var(--f-data); font-size: 0.86rem; line-height: 1.8; color: #e8edf7;
+  background: #0b1430; border: 1px solid #243050; border-radius: 14px; padding: 16px 20px; overflow-x: auto;
+}
+pre.komut .yorum { color: #8a96b3; }
 
 /* Grafikler */
 svg.grafik { width: 100%; height: auto; display: block; }
-.g-eksen { stroke: var(--line); stroke-width: 1; }
+.g-eksen { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
 .g-taban { stroke: var(--muted); stroke-width: 1; }
-.g-yazi { fill: var(--muted); font-family: var(--f-data); font-size: 12px; }
-.g-yazi-ink { fill: var(--ink); font-family: var(--f-data); font-size: 12px; }
-.g-vurgu { fill: var(--soft); }
+.g-yazi { fill: var(--muted); font-family: var(--f-data); font-size: 11.5px; }
+.g-yazi-ink { fill: var(--ink); font-family: var(--f-data); font-size: 11.5px; }
+.g-vurgu { fill: color-mix(in srgb, var(--top) 9%, transparent); }
 .g-ipucu { fill: transparent; }
-.g-ipucu:hover { fill: color-mix(in srgb, var(--ink) 7%, transparent); }
+.g-ipucu:hover { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
 .g-cizgi { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 
-/* Şut haritası */
-.saha-kontrol { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
-.secim { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.secim button {
-  font: 600 0.9rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase;
-  background: var(--surface); color: var(--muted); border: 0; border-right: 1px solid var(--line);
-  padding: 7px 12px; cursor: pointer; min-height: 36px;
+/* Seçim düğmeleri: kayan hapı olan bölümlü kontrol */
+.saha-kontrol { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.secim {
+  position: relative; display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px;
+  background: var(--soft); border: 1px solid var(--line); border-radius: 12px;
 }
-.secim button:last-child { border-right: 0; }
+.secim button {
+  position: relative; z-index: 1; font: 600 0.8rem var(--f-body); letter-spacing: 0.01em;
+  background: transparent; color: var(--muted); border: 0; border-radius: 9px;
+  padding: 7px 12px; cursor: pointer; min-height: 34px;
+  transition: color 200ms var(--ease-in-out), background-color 200ms var(--ease-in-out), transform 150ms var(--ease-out);
+}
 .secim button:hover { color: var(--ink); }
+.secim button:active { transform: scale(0.95); }
 .secim button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.secim button:focus-visible, .kaydir input:focus-visible { outline: 2px solid var(--court); outline-offset: 2px; }
-.kaydir { display: inline-flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--muted); }
-.kaydir input { width: 180px; accent-color: var(--accent); }
+.secim.hapli button[aria-pressed="true"] { background: transparent; }
+.secim-hap {
+  position: absolute; z-index: 0; left: 0; top: 0; border-radius: 9px; background: var(--ink);
+  box-shadow: var(--shadow-sm); pointer-events: none;
+  transition: transform 350ms var(--ease-yay), width 350ms var(--ease-yay), height 350ms var(--ease-yay);
+}
+.kaydir { display: inline-flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--muted); }
+.kaydir input { width: 180px; accent-color: var(--top); }
 .kaydir output { font-family: var(--f-data); color: var(--ink); min-width: 7ch; }
+
+/* Şut haritaları */
 .saha-izgara { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .saha-izgara > * { min-width: 0; }
-svg.saha { width: 100%; height: auto; display: block; max-width: 560px; }
+svg.saha { width: 100%; height: auto; display: block; max-width: 560px; border-radius: 12px; }
 .saha .bolge { stroke: var(--surface); stroke-width: 0.25; }
 .saha .bolge:hover { filter: brightness(1.08); }
 .saha .cizgi { fill: none; stroke: var(--surface); stroke-width: 0.35; pointer-events: none; }
 .saha text { font-family: var(--f-data); font-size: 2.3px; font-weight: 600; pointer-events: none; }
-.saha-baslik { font-family: var(--f-display); font-size: 1.3rem; font-weight: 600; }
+.saha-baslik { font-family: var(--f-display); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
 #t-saha td.secili-olcu, #t-saha th.secili-olcu { font-weight: 700; color: var(--ink); }
-.lj.isi { width: 22px; height: 12px; border-radius: 2px; }
-.oy-sec { font: 600 1rem var(--f-display); letter-spacing: 0.04em; padding: 6px 10px; min-height: 36px;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); max-width: 100%; }
-.oy-sec:focus-visible { outline: 2px solid var(--court); outline-offset: 2px; }
-.saha .nokta-giren { fill: var(--accent); fill-opacity: 0.75; }
+.lj.isi { width: 22px; height: 12px; border-radius: 4px; }
+.oy-sec {
+  font: 600 0.92rem var(--f-body); padding: 7px 12px; min-height: 38px; max-width: 100%;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
+  transition: border-color 150ms var(--ease-in-out), box-shadow 150ms var(--ease-in-out);
+}
+.oy-sec:hover { border-color: var(--top); box-shadow: 0 0 0 3px color-mix(in srgb, var(--top) 15%, transparent); }
+.saha .nokta-giren { fill: var(--top); fill-opacity: 0.78; }
 .saha .nokta-kacan { fill: none; stroke: var(--slate); stroke-width: 0.12; stroke-opacity: 0.8; }
 .saha .oy-cizgi { fill: none; stroke: var(--muted); stroke-width: 0.25; }
-.saha .oy-zemin { fill: var(--surface); }
+.saha .oy-zemin { fill: color-mix(in srgb, var(--soft) 65%, transparent); }
 .lj.nokta { width: 10px; height: 10px; border-radius: 50%; }
 .lj.nokta.bos { background: transparent !important; border: 1.5px solid var(--slate); }
+.oy-durum { font-size: 0.82rem; color: var(--muted); min-height: 1.3em; }
 
-/* Hareket — Tailwind tarzı yardımcılar (animate-*, transition, shadow, hover:-translate-y).
-   Giriş animasyonları yalnızca betik <html>'e .hareket ekleyince devreye girer: betik yoksa ya
-   da kullanıcı azaltılmış hareket istiyorsa içerik doğrudan görünür. */
+/* Başa dön */
+.yukari {
+  position: fixed; right: 18px; bottom: 18px; z-index: 6; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; text-decoration: none; font-size: 1.1rem; font-weight: 700;
+  color: var(--surface); background: var(--ink); box-shadow: var(--shadow-lg);
+  opacity: 0; transform: translateY(12px) scale(0.9); pointer-events: none;
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-yay);
+}
+.yukari.gorunur { opacity: 1; transform: none; pointer-events: auto; }
+.yukari:hover { transform: translateY(-2px); }
+
+footer {
+  margin-block: 24px 40px; padding: 22px 24px; color: var(--muted); font-size: 0.84rem; display: grid; gap: 6px;
+  background: var(--cam); border: 1px solid var(--line); border-radius: var(--r-kart);
+}
+
+/* ---------- Hareket (Tailwind tarzı: animate-*, transition, shadow, hover:-translate-y) ----------
+   Giriş animasyonları yalnızca betik <html>'e .hareket ekleyince çalışır: betik yoksa ya da kullanıcı
+   azaltılmış hareket istiyorsa içerik doğrudan ve hareketsiz görünür. */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade-in-up { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: none; } }
 @keyframes ciz { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -213,59 +356,63 @@ svg.saha { width: 100%; height: auto; display: block; max-width: 560px; }
 @keyframes buyu { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
 @keyframes ping { 0% { transform: scale(1); opacity: 0.55; } 75%, 100% { transform: scale(2.6); opacity: 0; } }
 @keyframes parilti { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes maske { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2% 0 0); } }
+@keyframes nabiz { 50% { opacity: 0.45; } }
+@keyframes suzul-a { to { transform: translate(-6vw, 8vh) scale(1.08); } }
+@keyframes suzul-b { to { transform: translate(7vw, -6vh) scale(1.12); } }
+@keyframes isik { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--top) 45%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
 
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  body::before { animation: suzul-a 22s var(--ease-in-out) infinite alternate; }
+  body::after { animation: suzul-b 26s var(--ease-in-out) infinite alternate; }
+  section > header .etiket::before, header.giris .ust::before { animation: isik 2.6s var(--ease-in-out) infinite; }
+}
 
 .ilerleme {
   position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 10; pointer-events: none;
-  background: linear-gradient(90deg, var(--court), var(--accent));
+  background: linear-gradient(90deg, var(--court), var(--top));
   transform-origin: left center; transform: scaleX(0);
 }
-header.giris { position: relative; isolation: isolate; }
-header.giris::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -48px -16px 0;
-  background:
-    radial-gradient(520px 260px at 88% 8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    radial-gradient(420px 220px at 4% 90%, color-mix(in srgb, var(--court) 12%, transparent), transparent 70%);
-}
-.vurgu-yazi {
-  background: linear-gradient(90deg, var(--accent), var(--court) 50%, var(--accent));
-  background-size: 200% 100%; background-position: 0 0;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.hareket .vurgu-yazi { animation: parilti 1600ms var(--ease-out) 400ms both; }
-.hareket header.giris > * { animation: fade-in-up 700ms var(--ease-out) both; }
-.hareket header.giris > :nth-child(2) { animation-delay: 80ms; }
-.hareket header.giris > :nth-child(3) { animation-delay: 160ms; }
-.hareket header.giris > :nth-child(4) { animation-delay: 260ms; }
+.hareket .vurgu-yazi { animation: parilti 1800ms var(--ease-out) 450ms both; }
+.hareket .giris-metin > * { animation: fade-in-up 800ms var(--ease-out) both; }
+.hareket .giris-metin > :nth-child(2) { animation-delay: 90ms; }
+.hareket .giris-metin > :nth-child(3) { animation-delay: 180ms; }
+.hareket .giris-metin > :nth-child(4) { animation-delay: 280ms; }
+.hareket .serit > div { animation: fade-in-up 700ms var(--ease-out) both; animation-delay: calc(360ms + var(--i, 0) * 90ms); }
+.hareket .goc { animation: fade-in-up 900ms var(--ease-out) 200ms both; }
+.goc-saha.yukleniyor, .saha.yukleniyor { animation: nabiz 1.2s var(--ease-in-out) infinite; }
 
 /* Kaydırınca beliren öğeler: opacity-0 translate-y-4 → opacity-100 translate-y-0 */
 .hareket .acil {
-  opacity: 0; transform: translateY(1rem);
-  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+  opacity: 0; transform: translateY(1.25rem);
+  transition: opacity 800ms var(--ease-out), transform 800ms var(--ease-out);
   transition-delay: var(--gecikme, 0ms);
 }
 .hareket .acil.gorundu { opacity: 1; transform: none; }
 .hareket .acil.bitti {
   transition: box-shadow 300ms var(--ease-out), transform 300ms var(--ease-out), border-color 300ms var(--ease-out);
 }
-/* Bir kutu görünene kadar içindeki grafik animasyonları bekler. */
 .hareket .acil:not(.gorundu) * { animation-play-state: paused !important; }
-
+/* Bölüm başlıkları soldan sağa maskeyle açılır. */
+.hareket .acil:not(.bitti) h2 { animation: maske 1000ms var(--ease-out) both; animation-delay: calc(var(--gecikme, 0ms) + 120ms); }
+/* Tablo satırları ve lejant öğeleri sırayla gelir. */
+.hareket .acil:not(.bitti) tbody tr { animation: fade-in-up 520ms var(--ease-out) both; animation-delay: calc(var(--gecikme, 0ms) + 220ms + var(--r, 0) * 45ms); }
+.hareket .acil:not(.bitti) .lejant > span { animation: fade-in 500ms var(--ease-out) both; animation-delay: calc(var(--gecikme, 0ms) + 600ms + var(--r, 0) * 80ms); }
 /* Çizgi grafik: çizgi soldan sağa çizilir, son nokta ardından belirir. */
 .hareket .acil:not(.bitti) .g-cizgi {
   stroke-dasharray: 1; stroke-dashoffset: 1;
   animation: ciz 1400ms var(--ease-in-out) both; animation-delay: calc(var(--gecikme, 0ms) + 250ms);
 }
-.hareket .acil:not(.bitti) .g-son { animation: buyu 300ms var(--ease-out) both; animation-delay: calc(var(--gecikme, 0ms) + 1550ms); transform-box: fill-box; transform-origin: center; }
-/* Nabız (animate-ping): çizgi bittikten sonra başlar; bekleme sırasında görünmez. */
+.hareket .acil:not(.bitti) .g-son { animation: buyu 350ms var(--ease-yay) both; animation-delay: calc(var(--gecikme, 0ms) + 1550ms); transform-box: fill-box; transform-origin: center; }
 .g-ping { transform-box: fill-box; transform-origin: center; opacity: 0; animation: ping 2s var(--ease-out) 1900ms infinite; }
-/* SHAP çubukları soldan büyür, yığılmış alanlar sırayla belirir. */
 .hareket .acil:not(.bitti) .g-cubuk {
   transform-box: fill-box; transform-origin: left center;
-  animation: buyu-x 700ms var(--ease-out) both; animation-delay: calc(var(--gecikme, 0ms) + 150ms + var(--i, 0) * 60ms);
+  animation: buyu-x 800ms var(--ease-out) both; animation-delay: calc(var(--gecikme, 0ms) + 150ms + var(--i, 0) * 60ms);
 }
 .hareket .acil:not(.bitti) .g-alan { animation: fade-in 700ms var(--ease-out) both; animation-delay: calc(var(--gecikme, 0ms) + var(--i, 0) * 140ms); }
+.hareket .acil:not(.bitti) .olcer i { animation: buyu-x 900ms var(--ease-out) both; animation-delay: calc(var(--gecikme, 0ms) + 250ms + var(--j, 0) * 90ms); }
+.hareket .acil:not(.bitti) .adimlar li::before { animation: fade-in 600ms var(--ease-out) both; }
 /* Isı haritası: bölgeler sırayla belirir; ölçü / dönem değişince renk yumuşakça geçer. */
 .hareket .acil:not(.bitti) .saha .bolge { animation: fade-in 600ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms); }
 .saha.hazir .bolge { transition: fill 500ms var(--ease-in-out), filter 150ms var(--ease-out); }
@@ -274,60 +421,39 @@ header.giris::before {
 /* Oyuncu noktaları: her seçimde sırayla "pop" ederek gelir. */
 .saha .nokta-giren, .saha .nokta-kacan {
   transform-box: fill-box; transform-origin: center;
-  animation: buyu 450ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 1ms);
+  animation: buyu 450ms var(--ease-yay) both; animation-delay: calc(var(--d, 0) * 1ms);
 }
-
-/* Etkileşim: shadow-sm → shadow-md, hover:-translate-y-1, transition-colors */
-.kutu { box-shadow: var(--shadow-sm); transition: box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out); }
-.kutu:hover { box-shadow: var(--shadow-md); border-color: color-mix(in srgb, var(--court) 25%, var(--line)); }
-.tip { box-shadow: var(--shadow-sm); transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
-.tip:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
-.adimlar li { transition: background-color 300ms var(--ease-out); }
-.adimlar li:hover { background: color-mix(in srgb, var(--soft) 60%, transparent); }
-.secim button { transition: background-color 150ms var(--ease-in-out), color 150ms var(--ease-in-out), transform 150ms var(--ease-out); }
-.secim button:active { transform: scale(0.96); }
-.oy-sec { transition: border-color 150ms var(--ease-in-out), box-shadow 150ms var(--ease-in-out); }
-.oy-sec:hover { border-color: var(--accent); }
-tbody tr { transition: background-color 150ms var(--ease-in-out); }
-tbody tr:hover { background: color-mix(in srgb, var(--soft) 70%, transparent); }
-nav.menu a { position: relative; transition: color 150ms var(--ease-in-out); }
-nav.menu a:not(.logo)::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; border-radius: 2px;
-  background: var(--accent); transform: scaleX(0); transform-origin: left center;
-  transition: transform 300ms var(--ease-out);
-}
-nav.menu a.aktif { color: var(--ink); }
-nav.menu a.aktif::after, nav.menu a:not(.logo):hover::after { transform: scaleX(1); }
-.serit > div { transition: background-color 300ms var(--ease-out); }
-.serit > div:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important; animation-delay: 0ms !important;
-    animation-iteration-count: 1 !important; transition-duration: 1ms !important;
+    animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important;
   }
   .g-ping { display: none; }
 }
 @media print {
   .hareket .acil { opacity: 1 !important; transform: none !important; }
-  .ilerleme { display: none; }
+  .ilerleme, .yukari, nav.menu { display: none; }
+  body::before, body::after { display: none; }
 }
 
-footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; display: grid; gap: 6px; }
-
+@media (max-width: 900px) {
+  header.giris { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 36px 28px; }
+}
 @media (max-width: 760px) {
-  .serit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .serit > div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .serit > div:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .serit .deger { font-size: 1.9rem; }
+  body { font-size: 15px; }
   .izgara2 { grid-template-columns: minmax(0, 1fr); }
   .saha-izgara { grid-template-columns: minmax(0, 1fr); }
   .kaydir input { width: 140px; }
   nav.menu .logo { display: none; }
-  h2 { font-size: 1.7rem; }
-  .kutu { padding: 14px; }
+  .kutu { padding: 16px; }
+  .serit .deger { font-size: 1.4rem; }
+  section { padding-block: 40px; }
+  .olcer > div { grid-template-columns: 66px minmax(0, 1fr) 36px; }
+  header.giris .ust { font-size: 0.62rem; letter-spacing: 0.08em; }
 }
 </style>
+
 
 <div class="ilerleme" aria-hidden="true"></div>
 <nav class="menu" aria-label="Bölümler">
@@ -347,20 +473,31 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
 
 <div class="kap">
   <header class="giris" id="acilis">
+    <div class="giris-metin">
     <span class="etiket ust">NBA normal sezonu · __ILK_SEZON__ → __SON_SEZON__</span>
     <h1>NBA <span class="vurgu-yazi">Üçlük Devrimi</span></h1>
     <p class="ozet">__ILK_SEZON__ sezonunda NBA'de atılan şutlarda üçlüğün payı __PAR3_ILK__ idi. __SON_SEZON__ sezonunda bu pay __PAR3_SON__. Bu sayfa, resmi NBA istatistiklerinden __SATIR__ oyuncu-sezon satırıyla bu değişimi lig, oyuncu ve model düzeyinde anlatıyor: nasıl değişti, kim değişti, verime nasıl yansıdı ve verinin neyi söyleyemediği.</p>
     <div class="serit">
-      <div><span class="etiket">__ILK_SEZON__</span><span class="deger">__PAR3_ILK__</span><span class="acik">şutların üçlük payı (3PAr)</span></div>
-      <div><span class="etiket">__SON_SEZON__</span><span class="deger uclu">__PAR3_SON__</span><span class="acik">şutların üçlük payı (3PAr)</span></div>
-      <div><span class="etiket">100 hücumda üçlük</span><span class="deger">__FG3A100_ILK__ → __FG3A100_SON__</span><span class="acik">deneme, __ILK_SEZON__ → __SON_SEZON__</span></div>
-      <div><span class="etiket">Veri</span><span class="deger">__SATIR__</span><span class="acik">oyuncu-sezon satırı, nba_api</span></div>
+      <div style="--i:0"><span class="etiket">__ILK_SEZON__</span><span class="deger">__PAR3_ILK__</span><span class="acik">şutların üçlük payı (3PAr)</span></div>
+      <div style="--i:1"><span class="etiket">__SON_SEZON__</span><span class="deger uclu">__PAR3_SON__</span><span class="acik">şutların üçlük payı (3PAr)</span></div>
+      <div style="--i:2"><span class="etiket">100 hücumda üçlük</span><span class="deger">__FG3A100_ILK__ → __FG3A100_SON__</span><span class="acik">deneme, __ILK_SEZON__ → __SON_SEZON__</span></div>
+      <div style="--i:3"><span class="etiket">Veri</span><span class="deger">__SATIR__</span><span class="acik">oyuncu-sezon satırı, nba_api</span></div>
     </div>
+    </div>
+    <figure class="goc">
+      <div class="goc-ust">
+        <span class="goc-sezon" id="goc-sezon" aria-live="polite">__SON_SEZON__</span>
+        <span class="goc-oran"><span class="iki">İkilik <b id="goc-iki"></b></span><span class="uc">Üçlük <b id="goc-uc"></b></span><span>Orta mesafe <b id="goc-orta"></b></span></span>
+      </div>
+      <svg class="goc-saha" id="g-goc" role="img" aria-label="Yarı sahada lig geneli şutların bölgelere dağılımı; noktalar ilk ve son sezon arasında yer değiştirir"></svg>
+      <div class="secim" id="goc-secim" role="group" aria-label="Gösterilen sezon"></div>
+      <figcaption>Şutlar nereye göçtü? Her nokta, o sezon lig genelinde atılan şutların <span id="goc-pay">küçük bir payını</span> temsil eder. Bölgelere düşen nokta sayısı bölge paylarından gelir; noktanın bölge içindeki yeri temsilidir.</figcaption>
+    </figure>
   </header>
 
   <section id="matematik">
     <header>
-      <span class="etiket">01 · Matematik</span>
+      <span class="etiket">Matematik</span>
       <h2>Bir şut kaç sayı getirir?</h2>
       <p>Şut başına beklenen sayı, şutun değeri ile isabet oranının çarpımıdır (serbest atışlar hariç): ikilik için 2 × 2P%, üçlük için 3 × 3P%. __ESIK_YIL__ sezonunda bile bir üçlük denemesi ortalama __SB3_ILK__ sayı getiriyordu, bir ikilik denemesi __SB2_ILK__. Yani üçlüğün avantajı verinin başladığı sezonda zaten vardı; sonradan değişen, takımların bu avantajı ne kadar kullandığı oldu.</p>
       <p>Bu, üçlüğün o günden beri her sezon önde olduğu anlamına gelmiyor. İkilik isabet oranı da yükseldi: __IKI_USTUN_YILLAR__ sezonlarında bir ikilik denemesi şut başına üçlüğü yakaladı ya da geçti. __SON_SEZON__ sezonunda ikilik __SB2_SON__, üçlük __SB3_SON__ sayı getirdi.</p>
@@ -381,7 +518,7 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
 
   <section id="lig">
     <header>
-      <span class="etiket">02 · Lig</span>
+      <span class="etiket">Lig</span>
       <h2>Lig nasıl değişti?</h2>
       <p>Şutların üçlük payı ve 100 hücumda üçlük denemesi büyük ölçüde aynı yönde yükseldi. Aynı dönemde ligin şut verimi ve hücum verimi de arttı: TS% __TS_ILK__ → __TS_SON__, 100 hücumda sayı __PTS100_ILK__ → __PTS100_SON__. Bu dört çizginin birlikte yükselmesi, verim artışının tek nedeninin üçlük olduğunu kanıtlamaz.</p>
     </header>
@@ -396,7 +533,7 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
 
   <section id="saha">
     <header>
-      <span class="etiket">03 · Saha</span>
+      <span class="etiket">Saha</span>
       <h2>Üçlükler hangi şutların yerini aldı?</h2>
       <p>Sahayı NBA'in beş şut bölgesine ayırınca tablo netleşiyor. Orta mesafenin şut payı __ORTA_ILK__ iken __ORTA_SON__ oldu; üçlük bölgelerininki __UCLUK_BOLGE_ILK__ → __UCLUK_BOLGE_SON__. Pota altının payı ise neredeyse yerinde kaldı: __POTA_ILK__ → __POTA_SON__. Üçlüğe giden pay, potaya yakın şutlardan değil orta mesafeden eksildi.</p>
       <p>Matematik bu kaymayla uyumlu: __SON_DONEM__ döneminde orta mesafe şut başına __ORTA_SB_SON__ sayıyla en az getiren bölgeydi, köşe üçlük __KOSE_SB_SON__ sayı getirdi. İkiliklerin içinde orta mesafenin payı __ORTA_IKILIK_ILK__ → __ORTA_IKILIK_SON__ düştü; yani ortalama ikilik potaya daha yakın bir şut oldu. Bu, ikilik isabetinin artışıyla uyumlu ama artışın ne kadarının bu bileşimden geldiğini bu veri ayırmaz.</p>
@@ -425,7 +562,7 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
 
   <section id="oyuncular">
     <header>
-      <span class="etiket">04 · Oyuncular</span>
+      <span class="etiket">Oyuncular</span>
       <h2>Üçlük atan oyuncular çoğaldı</h2>
       <p>Maç başı en az __HACIM_ESIK__ üçlük deneyen oyuncu sayısı __ILK_SEZON__ sezonunda __HACIM_ILK__ iken __SON_SEZON__ sezonunda __HACIM_SON__. Üçlük birkaç uzmanın işi olmaktan çıkıp rotasyonun geneline yayıldı. Sayımlar en az __MIN_GP__ maç ve maç başı __MIN_DK__ dakika oynayan oyuncuları kapsar.</p>
     </header>
@@ -448,6 +585,7 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
       <div class="saha-izgara">
         <div>
           <span class="saha-baslik" id="oy-baslik" aria-live="polite"></span>
+          <p class="oy-durum" id="oy-durum" aria-live="polite"></p>
           <svg class="saha" id="g-oyuncu" role="img" aria-label="Seçili oyuncunun seçili dönemdeki şutlarının yarı saha üzerinde nokta haritası"></svg>
           <div class="lejant"><span><i class="lj nokta" style="background: var(--accent)"></i>İsabet</span><span><i class="lj nokta bos"></i>Kaçan</span></div>
         </div>
@@ -459,7 +597,7 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
 
   <section id="tipler">
     <header>
-      <span class="etiket">05 · Oyuncu tipleri</span>
+      <span class="etiket">Oyuncu tipleri</span>
       <h2>Kim azaldı, kim çoğaldı?</h2>
       <p>Oyuncu-sezonlar; üçlük payı, serbest atış oranı, asist ve ribaund payı, 36 dakikada blok ve kullanım oranına göre KMeans ile __K__ tipe ayrıldı. __ARTAN_TIP__ tipinin oyuncular içindeki payı __ILK_SEZON__ sezonunda __ARTAN_ILK__ iken __SON_SEZON__ sezonunda __ARTAN_SON__ oldu. En çok küçülen tip __AZALAN_TIP__: __AZALAN_ILK__ → __AZALAN_SON__.</p>
     </header>
@@ -474,7 +612,7 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
 
   <section id="model">
     <header>
-      <span class="etiket">06 · Model</span>
+      <span class="etiket">Model</span>
       <h2>Model ne diyor?</h2>
       <p>Soru: kullanım, asist ve ribaund payı, serbest atış oranı, yaş, dakika ve sezon aynıyken, üçlük payı yüksek oyuncuların verimi nasıl farklı? İki hedef: TS% ve 2P%. Model LightGBM; kıyas için Ridge regresyon ve eğitim setinin ortalaması.</p>
       <p>Doğrulama sezonlarında (__DOG_ILK__ – __DOG_SON__) LightGBM ikisini de geçti. TS% için ortalama mutlak hata LightGBM'de __TS_DOG_LGBM__ puan, Ridge'de __TS_DOG_RIDGE__, ortalamada __TS_DOG_ORT__. Test sezonlarında (__TEST_ILK__ – __TEST_SON__) ise iki model kabaca berabere: ortalama mutlak hatada (MAE) Ridge biraz daha düşük (TS%: Ridge __TS_TEST_RIDGE__, LightGBM __TS_TEST_LGBM__ puan), büyük hataları daha çok cezalandıran RMSE'de ve R²'de ise LightGBM önde. Doğrusal olmayan model, doğrulamadaki açık üstünlüğünü teste taşıyamadı.</p>
@@ -494,7 +632,7 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
 
   <section id="karsi">
     <header>
-      <span class="etiket">07 · Karşı-olgusal</span>
+      <span class="etiket">Karşı-olgusal</span>
       <h2>Ya daha çok üçlük atsaydı?</h2>
       <p>Seçili oyuncular kural ile belirlenir: __SON_SEZON__'da maç başı en çok dakika alan __KARSI_N__ oyuncu ve ortalama oyuncu (o sezonun medyan profili). Bu oyuncuların üçlük payı __ARTIS__ puan artırılıp diğer her öznitelik aynı tutulduğunda modelin tahmini nasıl değişiyor? TS% tahmini en fazla __KARSI_TS_MAKS__ puan değişiyor ve yönü oyuncuya göre farklı; 2P% tahmini tablodaki her satırda düşüyor.</p>
     </header>
@@ -507,7 +645,7 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
 
   <section id="nasil">
     <header>
-      <span class="etiket">08 · Yöntem</span>
+      <span class="etiket">Yöntem</span>
       <h2>Bu nasıl yapıldı?</h2>
       <p>Uçtan uca tek komutla yeniden üretilebilen bir Python projesi: veri → notebook → site. Tüm analiz tek bir notebook'ta; bu sayfa notebook'un yazdığı dosyalardan üretilir ve elle yazılmış sayı içermez.</p>
     </header>
@@ -536,7 +674,7 @@ make hepsi</pre>
 
   <section id="sinirlar">
     <header>
-      <span class="etiket">09 · Sınırlar</span>
+      <span class="etiket">Sınırlar</span>
       <h2>Bu veri neyi söyleyemez?</h2>
     </header>
     <ul class="adimlar isaretsiz">
@@ -552,6 +690,8 @@ make hepsi</pre>
     <span>Bu bir portföy projesidir; sayfadaki her sayı projenin <code>reports/</code> dosyalarından gelir.</span>
   </footer>
 </div>
+
+<a class="yukari" href="#acilis" aria-label="Başa dön">↑</a>
 
 <script>
 const VERI = __VERI__;
@@ -875,7 +1015,9 @@ const VERI = __VERI__;
       const o = O[durum.o], dn = o.donemler[durum.d];
       svg.textContent = "";
       el("rect", { x: 0, y: 0, width: W, height: D, class: "oy-zemin" }, svg);
-      const n = dn.noktalar;
+      const yuklu = noktaOnbellek[o.id];
+      const n = (yuklu && yuklu[dn.etiket]) || [];
+      if (!yuklu) noktalariYukle(o);
       const kacan = el("g", {}, svg), giren = el("g", {}, svg);
       for (let i = 0; i < n.length; i += 3) {
         const x = n[i] / 10, y = n[i + 1] / 10;
@@ -907,8 +1049,29 @@ const VERI = __VERI__;
       tab.appendChild(tb);
     }
 
+    const noktaOnbellek = {}, istekler = {};
+    const durumYaz = m => { document.getElementById("oy-durum").textContent = m; };
+    function noktalariYukle(o) {
+      if (istekler[o.id]) return;
+      svg.classList.add("yukleniyor");
+      durumYaz("Şut noktaları yükleniyor…");
+      istekler[o.id] = fetch(`oyuncular/${o.id}.json`)
+        .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then(v => {
+          noktaOnbellek[o.id] = v;
+          svg.classList.remove("yukleniyor");
+          durumYaz("");
+          if (O[durum.o].id === o.id) ciz();
+        })
+        .catch(() => {
+          delete istekler[o.id];
+          svg.classList.remove("yukleniyor");
+          durumYaz("Şut noktaları yüklenemedi. Sayfa bir sunucudan açıldığında görünür; tablodaki paylar tüm şutlardan hesaplanmıştır.");
+        });
+    }
+
     function donemDugmeleri() {
-      donemKap.textContent = "";
+      donemKap.querySelectorAll("button").forEach(b => b.remove());
       O[durum.o].donemler.forEach((d, i) => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -982,7 +1145,17 @@ const VERI = __VERI__;
       n.textContent = `${p.n.toLocaleString("tr-TR")} oyuncu-sezon`;
       const o = document.createElement("p");
       o.textContent = "Örnek: " + p.ornek;
-      k.append(h, a, n, o);
+      const olc = document.createElement("div");
+      olc.className = "olcer";
+      [["Üçlük payı", "par3"], ["Asist payı", "ast"], ["Ribaund", "reb"], ["Kullanım", "usg"]].forEach(([ad, anahtar], j) => {
+        const enCok = Math.max(...T.profil.map(x => x[anahtar]));
+        const satir = document.createElement("div");
+        satir.innerHTML = `<span></span><span class="cubuk"><i style="width:${(p[anahtar] / enCok * 100).toFixed(1)}%;--j:${j}"></i></span><b>${yuzde(p[anahtar], 0)}</b>`;
+        satir.firstChild.textContent = ad;
+        olc.appendChild(satir);
+      });
+      olc.setAttribute("aria-hidden", "true");
+      k.append(h, olc, a, n, o);
       kap.appendChild(k);
     });
   })();
@@ -1083,65 +1256,183 @@ const VERI = __VERI__;
     tab.appendChild(tb);
   })();
 
-  /* ---- Hareket: kaydırma ilerlemesi, etkin bölüm, kaydırınca belirme, açılış sayaçları ---- */
+  /* ---- İmza: göç eden şutlar. Lig geneli bölge paylarına göre dağılmış noktalar ilk ve son sezon
+     arasında yer değiştirir. Bölge geometrisi src/saha.py (SAHA, bolge_bul) ile aynıdır. ---- */
+  (function () {
+    const S = VERI.saha, svg = document.getElementById("g-goc");
+    if (!S || !svg) return;
+    const W = 50, D = 47, PX = 25, PY = 5.25, R3 = 23.75, KOSE = 22, RA = 4, N = 200;
+    const KY = PY + Math.sqrt(R3 * R3 - KOSE * KOSE), Y = y => D - 4 - y;
+    const SIRA = ["POTA_ALTI", "BOYALI", "ORTA", "KOSE3", "KAVIS3"];
+    const indeks = Object.fromEntries(S.bolgeler.map((b, i) => [b.kod, i]));
+    const bolgeBul = (x, y) => {
+      const dx = x - PX, u = Math.hypot(dx, y - PY);
+      if (u <= RA) return "POTA_ALTI";
+      if (Math.abs(dx) <= 8 && y <= 19) return "BOYALI";
+      if (Math.abs(dx) >= KOSE && y <= KY) return "KOSE3";
+      if (u > R3 && y > KY) return "KAVIS3";
+      return "ORTA";
+    };
+    /* Tekrar üretilebilir rastgelelik (tohum 42, mulberry32). */
+    let tohum = 42;
+    const rastgele = () => {
+      tohum |= 0; tohum = (tohum + 0x6d2b79f5) | 0;
+      let t = Math.imul(tohum ^ (tohum >>> 15), 1 | tohum);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const nokta = kod => {
+      for (let deneme = 0; deneme < 4000; deneme++) {
+        const x = 0.8 + rastgele() * 48.4, y = 0.6 + rastgele() * 33;
+        if (kod === "KAVIS3" && Math.hypot(x - PX, y - PY) > R3 + 6) continue;
+        if (bolgeBul(x, y) === kod) return [x, y];
+      }
+      return [PX, PY];
+    };
+    /* Payları N noktaya en büyük kalan yöntemiyle böler. */
+    const dagit = paylar => {
+      const ham = paylar.map(v => v * N), taban = ham.map(Math.floor);
+      let kalan = N - taban.reduce((a, b) => a + b, 0);
+      ham.map((v, i) => [v - taban[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (kalan > 0) { taban[i]++; kalan--; } });
+      return taban;
+    };
+    const durumlar = [
+      { yil: S.yillar[0], u: S.sezonlar[0] },
+      { yil: S.yillar[S.yillar.length - 1], u: S.sezonlar[S.sezonlar.length - 1] },
+    ].map(d => {
+      const adet = dagit(SIRA.map(k => d.u[indeks[k]][0]));
+      const yer = [];
+      SIRA.forEach((k, i) => { for (let j = 0; j < adet[i]; j++) yer.push({ kod: k, xy: nokta(k) }); });
+      const pay = k => d.u[indeks[k]][0];
+      return { yil: d.yil, yer, uc: pay("KOSE3") + pay("KAVIS3"), orta: pay("ORTA") };
+    });
+
+    svg.setAttribute("viewBox", `-0.5 -0.5 ${W + 1} ${D - 3}`);
+    el("rect", { x: 0, y: 0, width: W, height: D - 4, rx: 1.2, class: "zemin" }, svg);
+    el("rect", { x: PX - 8, y: Y(19), width: 16, height: 19, class: "boyali" }, svg);
+    const c = { class: "cizgi" };
+    el("rect", Object.assign({ x: PX - 8, y: Y(19), width: 16, height: 19 }, c), svg);
+    el("circle", Object.assign({ cx: PX, cy: Y(PY), r: 0.75 }, c), svg);
+    el("path", Object.assign({ d: `M ${PX - RA} ${Y(PY)} A ${RA} ${RA} 0 0 1 ${PX + RA} ${Y(PY)}` }, c), svg);
+    el("path", Object.assign({ d: `M ${PX - KOSE} ${Y(0)} L ${PX - KOSE} ${Y(KY).toFixed(2)} A ${R3} ${R3} 0 0 1 ${PX + KOSE} ${Y(KY).toFixed(2)} L ${PX + KOSE} ${Y(0)}` }, c), svg);
+    el("line", Object.assign({ x1: 0, x2: W, y1: Y(0), y2: Y(0) }, c), svg);
+    /* Noktalar potadan başlar; ilk gösterimde sahaya saçılır. */
+    const noktalar = durumlar[0].yer.map(() => el("circle", { r: 0.62, class: "sut", style: `--d:${Math.round(rastgele() * 650)}ms; transform: translate(${PX}px, ${Y(PY)}px)` }, svg));
+    svg.getBoundingClientRect();
+    document.getElementById("goc-pay").textContent = `${yuzde(1 / N, 1)} kadarını`;
+
+    let etkin = -1;
+    function goster(k) {
+      if (k === etkin) return;
+      etkin = k;
+      const d = durumlar[k];
+      noktalar.forEach((n, i) => {
+        const y = d.yer[i];
+        n.style.transform = `translate(${y.xy[0].toFixed(2)}px, ${Y(y.xy[1]).toFixed(2)}px)`;
+        n.style.fill = y.kod === "KOSE3" || y.kod === "KAVIS3" ? "var(--top)" : "var(--court)";
+      });
+      document.getElementById("goc-sezon").textContent = sezon(d.yil);
+      document.getElementById("goc-iki").textContent = yuzde(1 - d.uc, 1);
+      document.getElementById("goc-uc").textContent = yuzde(d.uc, 1);
+      document.getElementById("goc-orta").textContent = yuzde(d.orta, 1);
+      dugmeler.forEach((b, j) => b.setAttribute("aria-pressed", String(j === k)));
+    }
+    const kap = document.getElementById("goc-secim");
+    let otomatik = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dugmeler = durumlar.map((d, k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = sezon(d.yil);
+      b.addEventListener("click", () => { otomatik = false; goster(k); });
+      kap.appendChild(b);
+      return b;
+    });
+    /* Önce ilk sezon; sonra görünür olduğu sürece iki sezon arasında gidip gelir. */
+    goster(otomatik ? 0 : 1);
+    let gorunur = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(g => { gorunur = g[0].isIntersecting; }).observe(svg);
+    }
+    setTimeout(() => { if (otomatik) goster(1); }, 1300);
+    setInterval(() => {
+      if (otomatik && gorunur && !document.hidden) goster(1 - etkin);
+    }, 5200);
+  })();
+
+  /* ---- Hareket: kaydırma ilerlemesi, menü, bölümlü kontrollerde kayan hap, kart ışığı,
+     kaydırınca belirme, sayaçlar ---- */
   (function () {
     const kok = document.documentElement;
     const azHareket = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cubuk = document.querySelector(".ilerleme");
+    const cubuk = document.querySelector(".ilerleme"), yukari = document.querySelector(".yukari");
     let bekliyor = false;
     const ilerle = () => {
       bekliyor = false;
       const h = kok.scrollHeight - window.innerHeight;
       cubuk.style.transform = `scaleX(${h > 0 ? Math.min(1, window.scrollY / h) : 0})`;
+      yukari.classList.toggle("gorunur", window.scrollY > 700);
     };
     window.addEventListener("scroll", () => {
       if (!bekliyor) { bekliyor = true; requestAnimationFrame(ilerle); }
     }, { passive: true });
     ilerle();
-    if (!("IntersectionObserver" in window)) return;
 
+    /* Bölümlü kontroller: seçili düğmenin arkasında kayan bir hap (yaylı geçiş). */
+    document.querySelectorAll(".secim").forEach(kap => {
+      const hap = document.createElement("span");
+      hap.className = "secim-hap";
+      hap.setAttribute("aria-hidden", "true");
+      kap.prepend(hap);
+      kap.classList.add("hapli");
+      const yerlestir = () => {
+        const b = kap.querySelector('button[aria-pressed="true"]');
+        hap.style.opacity = b ? "1" : "0";
+        if (!b) return;
+        hap.style.width = b.offsetWidth + "px";
+        hap.style.height = b.offsetHeight + "px";
+        hap.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
+      };
+      new MutationObserver(yerlestir).observe(kap, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed"] });
+      window.addEventListener("resize", yerlestir);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(yerlestir);
+      yerlestir();
+    });
+
+    /* Kart ışığı: imlecin kart içindeki yerini CSS değişkenine yazar. */
+    document.addEventListener("pointermove", e => {
+      const k = e.target.closest && e.target.closest(".kutu");
+      if (!k) return;
+      const r = k.getBoundingClientRect();
+      k.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      k.style.setProperty("--my", `${e.clientY - r.top}px`);
+    }, { passive: true });
+
+    if (!("IntersectionObserver" in window)) return;
     const linkler = new Map([...document.querySelectorAll("nav.menu a[href^='#']")]
       .map(a => [a.getAttribute("href").slice(1), a]));
     const bolumGozcu = new IntersectionObserver(girdiler => girdiler.forEach(g => {
       if (!g.isIntersecting) return;
       linkler.forEach(a => a.classList.remove("aktif"));
       const a = linkler.get(g.target.id);
-      if (a) a.classList.add("aktif");
+      if (a) {
+        a.classList.add("aktif");
+        const menu = a.parentElement;
+        menu.scrollTo({ left: a.offsetLeft - (menu.clientWidth - a.offsetWidth) / 2, behavior: azHareket ? "auto" : "smooth" });
+      }
     }), { rootMargin: "-45% 0px -50% 0px" });
     document.querySelectorAll("section[id]").forEach(b => bolumGozcu.observe(b));
 
-    if (azHareket) return;
-    kok.classList.add("hareket");
-    const hedefler = document.querySelectorAll(
-      "section > header, section > .kutu, section > .izgara2 > *, section > .tablo-kap, " +
-      "section > .uyari, section > p.not, .tipler > .tip, .adimlar > li");
-    const gozcu = new IntersectionObserver(girdiler => girdiler.forEach(g => {
-      if (!g.isIntersecting) return;
-      const h = g.target;
-      h.classList.add("gorundu");
-      gozcu.unobserve(h);
-      /* Animasyon bitince yeniden çizimler (ör. pencere boyutu) tekrar animasyon oynatmasın. */
-      setTimeout(() => h.classList.add("bitti"), 2600);
-    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    const hedefKume = new Set(hedefler);
-    hedefler.forEach(h => {
-      const kardes = [...h.parentElement.children].filter(c => hedefKume.has(c));
-      h.style.setProperty("--gecikme", `${(kardes.indexOf(h) % 4) * 90}ms`);
-      h.classList.add("acil");
-      gozcu.observe(h);
-    });
-
-    /* Açılış şeridindeki sayılar sıfırdan sayar; son metin tam olarak sayfadaki değerdir. */
+    /* Sayaç: metindeki sayılar sıfırdan sayar; son metin her zaman sayfadaki değerin aynısıdır. */
     const SAYI = /\d{1,3}(?:\.\d{3})+|\d+(?:,\d+)?/g;
     const bicimle = (parca, t) => {
       if (parca.includes(".")) return Math.round(Number(parca.replace(/\./g, "")) * t).toLocaleString("tr-TR");
       const ond = (parca.split(",")[1] || "").length;
       return (Number(parca.replace(",", ".")) * t).toFixed(ond).replace(".", ",");
     };
-    document.querySelectorAll(".serit .deger").forEach(d => {
+    const say = (d, gecikme, sure) => {
       const asil = d.textContent, parcalar = asil.match(SAYI);
-      if (!parcalar) return;
-      const sure = 1400, bas = performance.now() + 300;
+      if (!parcalar || azHareket) return;
+      const bas = performance.now() + gecikme;
       const adim = an => {
         const p = Math.min(1, Math.max(0, (an - bas) / sure)), e = 1 - Math.pow(1 - p, 3);
         let i = 0;
@@ -1149,6 +1440,59 @@ const VERI = __VERI__;
         if (p < 1) requestAnimationFrame(adim);
       };
       requestAnimationFrame(adim);
+    };
+
+    /* Bölüm metinlerindeki yüzdeler vurgulanır; bölüm görününce sayarak gelir. */
+    const YUZDE = /%\d+(?:,\d+)?/g;
+    document.querySelectorAll("section > header p, header.giris p.ozet").forEach(par => {
+      const yuruyen = document.createTreeWalker(par, NodeFilter.SHOW_TEXT);
+      const dugumler = [];
+      while (yuruyen.nextNode()) dugumler.push(yuruyen.currentNode);
+      dugumler.forEach(dugum => {
+        const metin = dugum.nodeValue;
+        if (!YUZDE.test(metin)) return;
+        YUZDE.lastIndex = 0;
+        const parca = document.createDocumentFragment();
+        let son = 0;
+        metin.replace(YUZDE, (eslesme, konum) => {
+          parca.append(metin.slice(son, konum));
+          const sp = document.createElement("span");
+          sp.className = "sayi-vurgu";
+          sp.textContent = eslesme;
+          parca.append(sp);
+          son = konum + eslesme.length;
+          return eslesme;
+        });
+        parca.append(metin.slice(son));
+        dugum.replaceWith(parca);
+      });
+    });
+
+    /* Tablo satırları ve lejant öğeleri sıra numarası alır (sıralı giriş için). */
+    document.querySelectorAll("tbody").forEach(tb => [...tb.rows].forEach((r, i) => r.style.setProperty("--r", Math.min(i, 14))));
+    document.querySelectorAll(".lejant").forEach(l => [...l.children].forEach((c, i) => c.style.setProperty("--r", i)));
+
+    if (azHareket) return;
+    kok.classList.add("hareket");
+    document.querySelectorAll(".serit .deger").forEach(d => say(d, 450, 1400));
+    const hedefler = document.querySelectorAll(
+      "section > header, section > .kutu, section > .izgara2 > *, section > .tablo-kap, " +
+      "section > .uyari, section > p.not, .tipler > .tip, .adimlar > li, footer");
+    const gozcu = new IntersectionObserver(girdiler => girdiler.forEach(g => {
+      if (!g.isIntersecting) return;
+      const h = g.target;
+      h.classList.add("gorundu");
+      gozcu.unobserve(h);
+      h.querySelectorAll(".sayi-vurgu").forEach((sp, i) => say(sp, 250 + i * 120, 1100));
+      /* Animasyon bitince yeniden çizimler (ör. pencere boyutu) tekrar animasyon oynatmasın. */
+      setTimeout(() => h.classList.add("bitti"), 2800);
+    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    const hedefKume = new Set(hedefler);
+    hedefler.forEach(h => {
+      const kardes = [...h.parentElement.children].filter(c => hedefKume.has(c));
+      h.style.setProperty("--gecikme", `${(kardes.indexOf(h) % 4) * 90}ms`);
+      h.classList.add("acil");
+      gozcu.observe(h);
     });
   })();
 

@@ -258,6 +258,21 @@ def oyuncu_haritasi_verisi(secilen: pd.DataFrame, oyuncu_bolge: pd.DataFrame,
     return sonuc
 
 
+def oyuncu_noktalarini_ayir(
+    oyuncular: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[int, dict[str, list[int]]]]:
+    """Oyuncu haritası verisinden noktaları ayırır (sayfa yalnızca özet taşır, noktalar ayrı dosya).
+
+    Döner: noktaları çıkarılmış oyuncu listesi (yeni sözlükler) ve {oyuncu_id: {dönem: noktalar}}.
+    """
+    ozet, noktalar = [], {}
+    for o in oyuncular:
+        noktalar[o["id"]] = {d["etiket"]: d["noktalar"] for d in o["donemler"]}
+        ozet.append(dict(o, donemler=[{k: v for k, v in d.items() if k != "noktalar"}
+                                      for d in o["donemler"]]))
+    return ozet, noktalar
+
+
 def saha_anlati_kontrol(saha: dict[str, Any], bulgular: dict[str, Any]) -> list[str]:
     """Şut haritası bölümünün sabit cümlelerini verilere karşı denetler; ihlalleri döndürür.
 
@@ -500,9 +515,9 @@ def site_olustur() -> Path:
     veri["iki_ustun"] = [int(y) for y in bulgular["iki_esit_ustun_yillar"]]
     veri["saha"] = saha
     bolge_sezon = pd.read_csv(r / "bolge_sezon.csv")
-    veri["oyuncu_harita"] = oyuncu_haritasi_verisi(
+    veri["oyuncu_harita"], noktalar = oyuncu_noktalarini_ayir(oyuncu_haritasi_verisi(
         pd.read_csv(r / "harita_oyunculari.csv"), pd.read_csv(r / "oyuncu_bolge.csv"),
-        pd.read_csv(r / "oyuncu_sut_ornek.csv"), bolge_sezon)
+        pd.read_csv(r / "oyuncu_sut_ornek.csv"), bolge_sezon))
     degerler = _degerler(veri, bulgular, lig, hacim, tipler, ayar)
     degerler.update(_saha_degerleri(saha, bulgular))
     degerler["__ORNEK_SUT__"] = str(int(ayar["oyuncu_harita"]["ornek_sut"]))
@@ -520,6 +535,14 @@ def site_olustur() -> Path:
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
         f"{bas}</style>\n</head>\n<body>{govde}\n</body>\n</html>\n"
     )
+    # Oyuncu şut noktaları sayfaya gömülmez; oyuncu seçilince site/oyuncular/<id>.json okunur.
+    nokta_dizini = SITE_DIZIN / "oyuncular"
+    nokta_dizini.mkdir(exist_ok=True)
+    for eski in nokta_dizini.glob("*.json"):
+        eski.unlink()
+    for oyuncu_id, donemler in noktalar.items():
+        (nokta_dizini / f"{oyuncu_id}.json").write_text(
+            json.dumps(donemler, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     yol = site_yolu()
     yol.write_text(html, encoding="utf-8", newline="\n")
     LOG.info("Site yazıldı: %s (%d sezon, %d tip)", yol, len(veri["lig"]["yillar"]),

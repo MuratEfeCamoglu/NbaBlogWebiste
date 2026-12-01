@@ -5,3 +5,6 @@ __pycache__/
 .ruff_cache/
 models/*.joblib
 .superpowers/
+
+# K-039: data/raw/sut önbelleğinden make veri ile yeniden üretilir (~37 MB)
+data/processed/oyuncu_sut.csv

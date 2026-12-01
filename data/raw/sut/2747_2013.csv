@@ -1,0 +1,956 @@
+LOC_X,LOC_Y,SHOT_MADE_FLAG,SHOT_ZONE_BASIC,SHOT_TYPE
+56,53,0,In The Paint (Non-RA),2PT Field Goal
+-131,7,0,Mid-Range,2PT Field Goal
+-125,211,0,Above the Break 3,3PT Field Goal
+-92,15,0,Mid-Range,2PT Field Goal
+-103,228,0,Above the Break 3,3PT Field Goal
+43,93,0,In The Paint (Non-RA),2PT Field Goal
+-100,230,1,Above the Break 3,3PT Field Goal
+-226,60,0,Left Corner 3,3PT Field Goal
+-234,-10,0,Left Corner 3,3PT Field Goal
+-215,123,1,Above the Break 3,3PT Field Goal
+31,247,0,Above the Break 3,3PT Field Goal
+-228,30,1,Left Corner 3,3PT Field Goal
+125,217,1,Above the Break 3,3PT Field Goal
+-150,28,0,Mid-Range,2PT Field Goal
+-224,26,0,Left Corner 3,3PT Field Goal
+53,37,0,In The Paint (Non-RA),2PT Field Goal
+-8,6,1,Restricted Area,2PT Field Goal
+-68,235,0,Above the Break 3,3PT Field Goal
+195,219,0,Above the Break 3,3PT Field Goal
+130,86,0,Mid-Range,2PT Field Goal
+-146,149,0,Mid-Range,2PT Field Goal
+141,176,0,Mid-Range,2PT Field Goal
+32,33,0,In The Paint (Non-RA),2PT Field Goal
+-114,220,1,Above the Break 3,3PT Field Goal
+21,3,0,Restricted Area,2PT Field Goal
+-101,228,0,Above the Break 3,3PT Field Goal
+-108,137,1,Mid-Range,2PT Field Goal
+6,17,1,Restricted Area,2PT Field Goal
+108,175,0,Mid-Range,2PT Field Goal
+-179,178,0,Above the Break 3,3PT Field Goal
+-37,176,0,Mid-Range,2PT Field Goal
+-57,12,0,In The Paint (Non-RA),2PT Field Goal
+-158,190,1,Above the Break 3,3PT Field Goal
+-111,14,0,Mid-Range,2PT Field Goal
+149,441,0,Backcourt,3PT Field Goal
+9,19,0,Restricted Area,2PT Field Goal
+138,53,1,Mid-Range,2PT Field Goal
+-117,53,1,Mid-Range,2PT Field Goal
+-207,132,0,Above the Break 3,3PT Field Goal
+18,9,0,Restricted Area,2PT Field Goal
+-212,123,0,Above the Break 3,3PT Field Goal
+-209,116,1,Above the Break 3,3PT Field Goal
+-160,-11,0,Mid-Range,2PT Field Goal
+-177,172,0,Above the Break 3,3PT Field Goal
+24,23,0,Restricted Area,2PT Field Goal
+-160,-8,0,Mid-Range,2PT Field Goal
+32,85,0,In The Paint (Non-RA),2PT Field Goal
+-108,94,0,Mid-Range,2PT Field Goal
+-175,179,0,Above the Break 3,3PT Field Goal
+217,140,0,Above the Break 3,3PT Field Goal
+215,129,0,Above the Break 3,3PT Field Goal
+-232,-19,0,Left Corner 3,3PT Field Goal
+-228,-24,0,Left Corner 3,3PT Field Goal
+51,7,1,In The Paint (Non-RA),2PT Field Goal
+160,373,0,Above the Break 3,3PT Field Goal
+-147,241,0,Above the Break 3,3PT Field Goal
+-7,3,1,Restricted Area,2PT Field Goal
+-40,296,0,Above the Break 3,3PT Field Goal
+154,213,1,Above the Break 3,3PT Field Goal
+-228,43,0,Left Corner 3,3PT Field Goal
+0,3,1,Restricted Area,2PT Field Goal
+151,211,0,Above the Break 3,3PT Field Goal
+-60,261,1,Above the Break 3,3PT Field Goal
+106,242,0,Above the Break 3,3PT Field Goal
+-134,77,0,Mid-Range,2PT Field Goal
+-8,9,1,Restricted Area,2PT Field Goal
+7,7,1,Restricted Area,2PT Field Goal
+50,263,0,Above the Break 3,3PT Field Goal
+13,23,1,Restricted Area,2PT Field Goal
+-109,222,0,Above the Break 3,3PT Field Goal
+-98,184,1,Mid-Range,2PT Field Goal
+-43,205,0,Mid-Range,2PT Field Goal
+116,170,0,Mid-Range,2PT Field Goal
+-51,173,0,Mid-Range,2PT Field Goal
+-141,203,1,Above the Break 3,3PT Field Goal
+83,241,1,Above the Break 3,3PT Field Goal
+20,261,0,Above the Break 3,3PT Field Goal
+-112,219,0,Above the Break 3,3PT Field Goal
+9,753,0,Backcourt,3PT Field Goal
+4,11,1,Restricted Area,2PT Field Goal
+9,4,1,Restricted Area,2PT Field Goal
+-231,17,1,Left Corner 3,3PT Field Goal
+-229,-19,0,Left Corner 3,3PT Field Goal
+6,16,0,Restricted Area,2PT Field Goal
+32,118,0,In The Paint (Non-RA),2PT Field Goal
+-46,249,0,Above the Break 3,3PT Field Goal
+-52,242,1,Above the Break 3,3PT Field Goal
+-125,220,0,Above the Break 3,3PT Field Goal
+13,19,0,Restricted Area,2PT Field Goal
+-19,60,1,In The Paint (Non-RA),2PT Field Goal
+-105,192,1,Mid-Range,2PT Field Goal
+-131,164,0,Mid-Range,2PT Field Goal
+70,258,0,Above the Break 3,3PT Field Goal
+-2,48,1,In The Paint (Non-RA),2PT Field Goal
+-229,102,1,Above the Break 3,3PT Field Goal
+94,244,0,Above the Break 3,3PT Field Goal
+58,249,1,Above the Break 3,3PT Field Goal
+-46,195,0,Mid-Range,2PT Field Goal
+12,15,0,Restricted Area,2PT Field Goal
+-153,220,1,Above the Break 3,3PT Field Goal
+102,252,0,Above the Break 3,3PT Field Goal
+12,9,1,Restricted Area,2PT Field Goal
+154,197,0,Above the Break 3,3PT Field Goal
+17,-6,0,Restricted Area,2PT Field Goal
+4,22,0,Restricted Area,2PT Field Goal
+95,189,1,Mid-Range,2PT Field Goal
+-142,206,0,Above the Break 3,3PT Field Goal
+-199,102,0,Mid-Range,2PT Field Goal
+-16,-6,0,Restricted Area,2PT Field Goal
+-54,7,0,In The Paint (Non-RA),2PT Field Goal
+-160,-11,0,Mid-Range,2PT Field Goal
+-177,214,1,Above the Break 3,3PT Field Goal
+13,60,0,In The Paint (Non-RA),2PT Field Goal
+-10,22,1,Restricted Area,2PT Field Goal
+-160,-11,0,Mid-Range,2PT Field Goal
+15,22,1,Restricted Area,2PT Field Goal
+-57,3,0,In The Paint (Non-RA),2PT Field Goal
+159,205,0,Above the Break 3,3PT Field Goal
+-188,25,1,Mid-Range,2PT Field Goal
+-204,170,0,Above the Break 3,3PT Field Goal
+174,96,0,Mid-Range,2PT Field Goal
+235,19,0,Right Corner 3,3PT Field Goal
+13,7,1,Restricted Area,2PT Field Goal
+187,186,0,Above the Break 3,3PT Field Goal
+0,22,1,Restricted Area,2PT Field Goal
+-7,282,0,Above the Break 3,3PT Field Goal
+73,183,1,Mid-Range,2PT Field Goal
+86,252,0,Above the Break 3,3PT Field Goal
+103,231,0,Above the Break 3,3PT Field Goal
+122,22,0,Mid-Range,2PT Field Goal
+-202,148,1,Above the Break 3,3PT Field Goal
+-18,12,0,Restricted Area,2PT Field Goal
+-228,28,1,Left Corner 3,3PT Field Goal
+92,242,0,Above the Break 3,3PT Field Goal
+-217,112,0,Above the Break 3,3PT Field Goal
+69,214,1,Mid-Range,2PT Field Goal
+193,22,0,Mid-Range,2PT Field Goal
+73,233,1,Above the Break 3,3PT Field Goal
+4,271,1,Above the Break 3,3PT Field Goal
+-185,172,0,Above the Break 3,3PT Field Goal
+-114,224,0,Above the Break 3,3PT Field Goal
+-8,263,0,Above the Break 3,3PT Field Goal
+-144,146,1,Mid-Range,2PT Field Goal
+203,159,0,Above the Break 3,3PT Field Goal
+165,197,0,Above the Break 3,3PT Field Goal
+18,15,0,Restricted Area,2PT Field Goal
+-218,119,1,Above the Break 3,3PT Field Goal
+54,247,1,Above the Break 3,3PT Field Goal
+204,134,0,Above the Break 3,3PT Field Goal
+237,-27,0,Right Corner 3,3PT Field Goal
+-16,12,0,Restricted Area,2PT Field Goal
+160,192,1,Above the Break 3,3PT Field Goal
+-200,152,1,Above the Break 3,3PT Field Goal
+-201,145,0,Above the Break 3,3PT Field Goal
+-191,146,1,Above the Break 3,3PT Field Goal
+-196,140,1,Above the Break 3,3PT Field Goal
+-180,164,1,Above the Break 3,3PT Field Goal
+211,149,0,Above the Break 3,3PT Field Goal
+18,7,1,Restricted Area,2PT Field Goal
+-16,48,0,In The Paint (Non-RA),2PT Field Goal
+-46,88,0,In The Paint (Non-RA),2PT Field Goal
+15,1,1,Restricted Area,2PT Field Goal
+-10,7,0,Restricted Area,2PT Field Goal
+-108,184,0,Mid-Range,2PT Field Goal
+32,254,0,Above the Break 3,3PT Field Goal
+-147,134,0,Mid-Range,2PT Field Goal
+-172,89,0,Mid-Range,2PT Field Goal
+-111,225,1,Above the Break 3,3PT Field Goal
+105,359,0,Above the Break 3,3PT Field Goal
+-237,9,0,Left Corner 3,3PT Field Goal
+-242,55,1,Left Corner 3,3PT Field Goal
+9,6,0,Restricted Area,2PT Field Goal
+-235,12,0,Left Corner 3,3PT Field Goal
+-92,170,0,Mid-Range,2PT Field Goal
+102,241,1,Above the Break 3,3PT Field Goal
+1,-6,1,Restricted Area,2PT Field Goal
+-190,178,0,Above the Break 3,3PT Field Goal
+-231,55,1,Left Corner 3,3PT Field Goal
+-41,254,0,Above the Break 3,3PT Field Goal
+17,6,0,Restricted Area,2PT Field Goal
+118,151,0,Mid-Range,2PT Field Goal
+-149,197,1,Above the Break 3,3PT Field Goal
+-56,241,0,Above the Break 3,3PT Field Goal
+6,4,1,Restricted Area,2PT Field Goal
+125,216,0,Above the Break 3,3PT Field Goal
+185,183,0,Above the Break 3,3PT Field Goal
+18,257,0,Above the Break 3,3PT Field Goal
+125,3,0,Mid-Range,2PT Field Goal
+-10,3,0,Restricted Area,2PT Field Goal
+-182,-8,1,Mid-Range,2PT Field Goal
+-123,-11,0,Mid-Range,2PT Field Goal
+-188,154,0,Above the Break 3,3PT Field Goal
+-62,211,0,Mid-Range,2PT Field Goal
+-150,1,0,Mid-Range,2PT Field Goal
+196,110,0,Mid-Range,2PT Field Goal
+-146,138,0,Mid-Range,2PT Field Goal
+-67,173,0,Mid-Range,2PT Field Goal
+23,15,0,Restricted Area,2PT Field Goal
+130,209,0,Above the Break 3,3PT Field Goal
+-5,19,0,Restricted Area,2PT Field Goal
+-103,230,1,Above the Break 3,3PT Field Goal
+40,254,0,Above the Break 3,3PT Field Goal
+-202,399,0,Above the Break 3,3PT Field Goal
+233,39,0,Right Corner 3,3PT Field Goal
+174,198,1,Above the Break 3,3PT Field Goal
+-93,227,1,Above the Break 3,3PT Field Goal
+0,12,1,Restricted Area,2PT Field Goal
+130,219,0,Above the Break 3,3PT Field Goal
+67,242,0,Above the Break 3,3PT Field Goal
+-86,231,1,Above the Break 3,3PT Field Goal
+-103,220,1,Above the Break 3,3PT Field Goal
+-57,252,1,Above the Break 3,3PT Field Goal
+-13,208,1,Mid-Range,2PT Field Goal
+166,-11,0,Mid-Range,2PT Field Goal
+-193,187,0,Above the Break 3,3PT Field Goal
+-193,104,0,Mid-Range,2PT Field Goal
+-212,175,0,Above the Break 3,3PT Field Goal
+214,123,1,Above the Break 3,3PT Field Goal
+13,263,0,Above the Break 3,3PT Field Goal
+26,263,0,Above the Break 3,3PT Field Goal
+-101,246,0,Above the Break 3,3PT Field Goal
+-248,74,1,Left Corner 3,3PT Field Goal
+-243,105,0,Above the Break 3,3PT Field Goal
+-10,12,0,Restricted Area,2PT Field Goal
+0,-3,0,Restricted Area,2PT Field Goal
+-228,101,0,Above the Break 3,3PT Field Goal
+-243,190,0,Above the Break 3,3PT Field Goal
+-152,233,0,Above the Break 3,3PT Field Goal
+207,145,0,Above the Break 3,3PT Field Goal
+-245,-14,1,Left Corner 3,3PT Field Goal
+51,260,0,Above the Break 3,3PT Field Goal
+97,231,0,Above the Break 3,3PT Field Goal
+-166,206,1,Above the Break 3,3PT Field Goal
+-15,183,1,Mid-Range,2PT Field Goal
+81,197,1,Mid-Range,2PT Field Goal
+-125,131,1,Mid-Range,2PT Field Goal
+-92,179,1,Mid-Range,2PT Field Goal
+92,78,0,Mid-Range,2PT Field Goal
+-199,78,0,Mid-Range,2PT Field Goal
+-76,203,0,Mid-Range,2PT Field Goal
+138,214,1,Above the Break 3,3PT Field Goal
+-64,195,1,Mid-Range,2PT Field Goal
+-98,94,0,Mid-Range,2PT Field Goal
+-60,242,1,Above the Break 3,3PT Field Goal
+28,20,0,Restricted Area,2PT Field Goal
+196,162,0,Above the Break 3,3PT Field Goal
+20,250,1,Above the Break 3,3PT Field Goal
+-166,146,0,Mid-Range,2PT Field Goal
+-209,4,1,Mid-Range,2PT Field Goal
+-210,134,1,Above the Break 3,3PT Field Goal
+37,105,1,In The Paint (Non-RA),2PT Field Goal
+125,192,0,Mid-Range,2PT Field Goal
+-174,175,1,Above the Break 3,3PT Field Goal
+-166,153,0,Mid-Range,2PT Field Goal
+-45,28,0,In The Paint (Non-RA),2PT Field Goal
+-187,167,0,Above the Break 3,3PT Field Goal
+-237,91,0,Above the Break 3,3PT Field Goal
+-180,116,1,Mid-Range,2PT Field Goal
+138,172,1,Mid-Range,2PT Field Goal
+-122,444,0,Backcourt,3PT Field Goal
+99,113,0,Mid-Range,2PT Field Goal
+-190,112,0,Mid-Range,2PT Field Goal
+-136,165,0,Mid-Range,2PT Field Goal
+-212,115,1,Above the Break 3,3PT Field Goal
+24,6,1,Restricted Area,2PT Field Goal
+130,132,0,Mid-Range,2PT Field Goal
+-179,50,0,Mid-Range,2PT Field Goal
+21,11,1,Restricted Area,2PT Field Goal
+113,227,0,Above the Break 3,3PT Field Goal
+-166,-13,0,Mid-Range,2PT Field Goal
+-221,105,0,Above the Break 3,3PT Field Goal
+201,168,0,Above the Break 3,3PT Field Goal
+-37,25,1,In The Paint (Non-RA),2PT Field Goal
+102,-13,1,Mid-Range,2PT Field Goal
+190,37,0,Mid-Range,2PT Field Goal
+234,107,1,Above the Break 3,3PT Field Goal
+203,149,0,Above the Break 3,3PT Field Goal
+34,4,0,Restricted Area,2PT Field Goal
+182,72,0,Mid-Range,2PT Field Goal
+-108,225,0,Above the Break 3,3PT Field Goal
+-122,124,0,Mid-Range,2PT Field Goal
+-7,31,0,Restricted Area,2PT Field Goal
+-229,-11,1,Left Corner 3,3PT Field Goal
+-157,164,1,Mid-Range,2PT Field Goal
+-190,156,0,Above the Break 3,3PT Field Goal
+-198,153,0,Above the Break 3,3PT Field Goal
+70,3,0,In The Paint (Non-RA),2PT Field Goal
+239,-16,1,Right Corner 3,3PT Field Goal
+-191,148,1,Above the Break 3,3PT Field Goal
+-160,45,1,Mid-Range,2PT Field Goal
+50,254,1,Above the Break 3,3PT Field Goal
+-175,30,0,Mid-Range,2PT Field Goal
+15,1,1,Restricted Area,2PT Field Goal
+228,194,0,Above the Break 3,3PT Field Goal
+-62,93,1,In The Paint (Non-RA),2PT Field Goal
+168,134,0,Mid-Range,2PT Field Goal
+-16,7,0,Restricted Area,2PT Field Goal
+-201,131,0,Above the Break 3,3PT Field Goal
+12,15,1,Restricted Area,2PT Field Goal
+72,242,0,Above the Break 3,3PT Field Goal
+-125,60,0,Mid-Range,2PT Field Goal
+-201,142,0,Above the Break 3,3PT Field Goal
+18,3,0,Restricted Area,2PT Field Goal
+17,3,0,Restricted Area,2PT Field Goal
+12,217,1,Mid-Range,2PT Field Goal
+177,121,0,Mid-Range,2PT Field Goal
+152,183,0,Above the Break 3,3PT Field Goal
+-24,7,0,Restricted Area,2PT Field Goal
+-109,224,1,Above the Break 3,3PT Field Goal
+-166,181,1,Above the Break 3,3PT Field Goal
+-51,235,0,Above the Break 3,3PT Field Goal
+-169,102,1,Mid-Range,2PT Field Goal
+-171,66,0,Mid-Range,2PT Field Goal
+92,222,1,Above the Break 3,3PT Field Goal
+-123,216,0,Above the Break 3,3PT Field Goal
+-199,247,0,Above the Break 3,3PT Field Goal
+-150,-5,0,Mid-Range,2PT Field Goal
+-18,36,0,In The Paint (Non-RA),2PT Field Goal
+62,195,1,Mid-Range,2PT Field Goal
+-111,260,0,Above the Break 3,3PT Field Goal
+24,146,1,Mid-Range,2PT Field Goal
+118,230,1,Above the Break 3,3PT Field Goal
+-109,246,0,Above the Break 3,3PT Field Goal
+50,48,0,In The Paint (Non-RA),2PT Field Goal
+99,170,0,Mid-Range,2PT Field Goal
+45,31,1,In The Paint (Non-RA),2PT Field Goal
+-224,39,0,Left Corner 3,3PT Field Goal
+-111,228,0,Above the Break 3,3PT Field Goal
+133,358,0,Above the Break 3,3PT Field Goal
+-152,134,0,Mid-Range,2PT Field Goal
+-149,135,1,Mid-Range,2PT Field Goal
+-4,254,0,Above the Break 3,3PT Field Goal
+-177,209,0,Above the Break 3,3PT Field Goal
+36,250,0,Above the Break 3,3PT Field Goal
+-182,167,1,Above the Break 3,3PT Field Goal
+-10,206,0,Mid-Range,2PT Field Goal
+147,36,1,Mid-Range,2PT Field Goal
+168,78,0,Mid-Range,2PT Field Goal
+-199,149,0,Above the Break 3,3PT Field Goal
+-169,121,1,Mid-Range,2PT Field Goal
+-172,176,0,Above the Break 3,3PT Field Goal
+-169,115,0,Mid-Range,2PT Field Goal
+-213,116,1,Above the Break 3,3PT Field Goal
+7,19,0,Restricted Area,2PT Field Goal
+-193,151,0,Above the Break 3,3PT Field Goal
+24,9,1,Restricted Area,2PT Field Goal
+-215,113,0,Above the Break 3,3PT Field Goal
+217,162,0,Above the Break 3,3PT Field Goal
+10,249,1,Above the Break 3,3PT Field Goal
+-157,198,1,Above the Break 3,3PT Field Goal
+-201,-16,1,Mid-Range,2PT Field Goal
+-138,115,1,Mid-Range,2PT Field Goal
+122,195,0,Mid-Range,2PT Field Goal
+173,213,0,Above the Break 3,3PT Field Goal
+-7,42,0,In The Paint (Non-RA),2PT Field Goal
+-146,200,1,Above the Break 3,3PT Field Goal
+-93,127,0,Mid-Range,2PT Field Goal
+-10,3,1,Restricted Area,2PT Field Goal
+53,211,0,Mid-Range,2PT Field Goal
+12,6,1,Restricted Area,2PT Field Goal
+176,-25,1,Mid-Range,2PT Field Goal
+-13,17,1,Restricted Area,2PT Field Goal
+-174,-13,0,Mid-Range,2PT Field Goal
+-175,181,0,Above the Break 3,3PT Field Goal
+-141,107,1,Mid-Range,2PT Field Goal
+-141,134,0,Mid-Range,2PT Field Goal
+-210,1,0,Mid-Range,2PT Field Goal
+-160,118,1,Mid-Range,2PT Field Goal
+129,0,1,Mid-Range,2PT Field Goal
+23,209,0,Mid-Range,2PT Field Goal
+127,481,0,Backcourt,3PT Field Goal
+-160,225,0,Above the Break 3,3PT Field Goal
+-155,104,1,Mid-Range,2PT Field Goal
+-180,216,0,Above the Break 3,3PT Field Goal
+-114,142,1,Mid-Range,2PT Field Goal
+-147,127,1,Mid-Range,2PT Field Goal
+-26,195,0,Mid-Range,2PT Field Goal
+18,7,0,Restricted Area,2PT Field Goal
+163,55,1,Mid-Range,2PT Field Goal
+-138,112,0,Mid-Range,2PT Field Goal
+-40,214,1,Mid-Range,2PT Field Goal
+192,168,0,Above the Break 3,3PT Field Goal
+204,146,1,Above the Break 3,3PT Field Goal
+-182,-24,0,Mid-Range,2PT Field Goal
+84,162,1,Mid-Range,2PT Field Goal
+-182,159,0,Above the Break 3,3PT Field Goal
+-13,1,0,Restricted Area,2PT Field Goal
+-188,-2,0,Mid-Range,2PT Field Goal
+162,410,0,Above the Break 3,3PT Field Goal
+225,119,1,Above the Break 3,3PT Field Goal
+138,214,0,Above the Break 3,3PT Field Goal
+-16,42,1,In The Paint (Non-RA),2PT Field Goal
+-19,7,1,Restricted Area,2PT Field Goal
+-175,165,1,Above the Break 3,3PT Field Goal
+-35,198,1,Mid-Range,2PT Field Goal
+163,45,1,Mid-Range,2PT Field Goal
+159,93,0,Mid-Range,2PT Field Goal
+-185,153,1,Above the Break 3,3PT Field Goal
+-139,148,1,Mid-Range,2PT Field Goal
+-146,200,0,Above the Break 3,3PT Field Goal
+155,104,0,Mid-Range,2PT Field Goal
+-198,146,0,Above the Break 3,3PT Field Goal
+159,42,0,Mid-Range,2PT Field Goal
+215,134,0,Above the Break 3,3PT Field Goal
+211,145,1,Above the Break 3,3PT Field Goal
+168,-14,0,Mid-Range,2PT Field Goal
+114,151,0,Mid-Range,2PT Field Goal
+-13,0,0,Restricted Area,2PT Field Goal
+-202,142,1,Above the Break 3,3PT Field Goal
+-212,129,0,Above the Break 3,3PT Field Goal
+-179,15,0,Mid-Range,2PT Field Goal
+-38,25,1,In The Paint (Non-RA),2PT Field Goal
+166,9,0,Mid-Range,2PT Field Goal
+-210,118,1,Above the Break 3,3PT Field Goal
+67,186,0,Mid-Range,2PT Field Goal
+-75,80,0,In The Paint (Non-RA),2PT Field Goal
+203,151,1,Above the Break 3,3PT Field Goal
+75,20,1,In The Paint (Non-RA),2PT Field Goal
+-163,184,0,Above the Break 3,3PT Field Goal
+-131,52,0,Mid-Range,2PT Field Goal
+195,146,1,Above the Break 3,3PT Field Goal
+220,137,0,Above the Break 3,3PT Field Goal
+102,231,0,Above the Break 3,3PT Field Goal
+-160,179,0,Above the Break 3,3PT Field Goal
+220,129,0,Above the Break 3,3PT Field Goal
+86,172,0,Mid-Range,2PT Field Goal
+-19,4,0,Restricted Area,2PT Field Goal
+-169,113,1,Mid-Range,2PT Field Goal
+-198,156,1,Above the Break 3,3PT Field Goal
+13,23,1,Restricted Area,2PT Field Goal
+-133,214,1,Above the Break 3,3PT Field Goal
+174,198,1,Above the Break 3,3PT Field Goal
+-168,83,0,Mid-Range,2PT Field Goal
+-171,198,0,Above the Break 3,3PT Field Goal
+-228,-22,1,Left Corner 3,3PT Field Goal
+114,66,0,Mid-Range,2PT Field Goal
+-48,186,0,Mid-Range,2PT Field Goal
+40,192,0,Mid-Range,2PT Field Goal
+15,6,1,Restricted Area,2PT Field Goal
+-223,-13,1,Left Corner 3,3PT Field Goal
+212,145,0,Above the Break 3,3PT Field Goal
+-144,121,1,Mid-Range,2PT Field Goal
+-231,6,0,Left Corner 3,3PT Field Goal
+193,20,0,Mid-Range,2PT Field Goal
+18,4,1,Restricted Area,2PT Field Goal
+-15,11,1,Restricted Area,2PT Field Goal
+228,105,1,Above the Break 3,3PT Field Goal
+106,228,1,Above the Break 3,3PT Field Goal
+-100,151,0,Mid-Range,2PT Field Goal
+-215,116,0,Above the Break 3,3PT Field Goal
+-5,12,1,Restricted Area,2PT Field Goal
+51,115,0,In The Paint (Non-RA),2PT Field Goal
+-10,0,0,Restricted Area,2PT Field Goal
+121,77,1,Mid-Range,2PT Field Goal
+-169,131,0,Mid-Range,2PT Field Goal
+-191,149,1,Above the Break 3,3PT Field Goal
+-152,22,1,Mid-Range,2PT Field Goal
+-157,-27,0,Mid-Range,2PT Field Goal
+-161,189,0,Above the Break 3,3PT Field Goal
+192,-3,0,Mid-Range,2PT Field Goal
+-193,149,1,Above the Break 3,3PT Field Goal
+-183,162,1,Above the Break 3,3PT Field Goal
+10,1,1,Restricted Area,2PT Field Goal
+-10,12,1,Restricted Area,2PT Field Goal
+-190,484,0,Backcourt,3PT Field Goal
+-141,157,0,Mid-Range,2PT Field Goal
+215,179,0,Above the Break 3,3PT Field Goal
+10,4,0,Restricted Area,2PT Field Goal
+-228,77,0,Left Corner 3,3PT Field Goal
+-174,1,0,Mid-Range,2PT Field Goal
+21,14,0,Restricted Area,2PT Field Goal
+39,198,1,Mid-Range,2PT Field Goal
+209,9,1,Mid-Range,2PT Field Goal
+94,88,0,Mid-Range,2PT Field Goal
+7,-13,1,Restricted Area,2PT Field Goal
+-108,134,1,Mid-Range,2PT Field Goal
+-10,12,1,Restricted Area,2PT Field Goal
+-231,6,1,Left Corner 3,3PT Field Goal
+-228,60,1,Left Corner 3,3PT Field Goal
+-128,224,1,Above the Break 3,3PT Field Goal
+-229,-3,0,Left Corner 3,3PT Field Goal
+-150,99,0,Mid-Range,2PT Field Goal
+0,6,1,Restricted Area,2PT Field Goal
+170,71,0,Mid-Range,2PT Field Goal
+125,224,1,Above the Break 3,3PT Field Goal
+-114,228,0,Above the Break 3,3PT Field Goal
+187,230,0,Above the Break 3,3PT Field Goal
+-152,-2,0,Mid-Range,2PT Field Goal
+-235,-13,0,Left Corner 3,3PT Field Goal
+212,140,1,Above the Break 3,3PT Field Goal
+-8,-3,1,Restricted Area,2PT Field Goal
+42,247,1,Above the Break 3,3PT Field Goal
+-180,198,1,Above the Break 3,3PT Field Goal
+-5,-8,1,Restricted Area,2PT Field Goal
+-10,263,0,Above the Break 3,3PT Field Goal
+-4,-2,0,Restricted Area,2PT Field Goal
+-229,135,0,Above the Break 3,3PT Field Goal
+152,206,1,Above the Break 3,3PT Field Goal
+-52,11,1,In The Paint (Non-RA),2PT Field Goal
+-152,77,0,Mid-Range,2PT Field Goal
+-246,-5,1,Left Corner 3,3PT Field Goal
+105,236,0,Above the Break 3,3PT Field Goal
+-224,127,0,Above the Break 3,3PT Field Goal
+152,200,1,Above the Break 3,3PT Field Goal
+-19,260,0,Above the Break 3,3PT Field Goal
+-41,26,1,In The Paint (Non-RA),2PT Field Goal
+-15,11,1,Restricted Area,2PT Field Goal
+132,34,1,Mid-Range,2PT Field Goal
+-19,11,0,Restricted Area,2PT Field Goal
+-220,115,0,Above the Break 3,3PT Field Goal
+-5,25,0,Restricted Area,2PT Field Goal
+-78,7,1,In The Paint (Non-RA),2PT Field Goal
+192,172,0,Above the Break 3,3PT Field Goal
+83,153,1,Mid-Range,2PT Field Goal
+-122,127,1,Mid-Range,2PT Field Goal
+95,209,0,Mid-Range,2PT Field Goal
+54,15,0,In The Paint (Non-RA),2PT Field Goal
+-133,216,1,Above the Break 3,3PT Field Goal
+-232,52,0,Left Corner 3,3PT Field Goal
+187,-5,0,Mid-Range,2PT Field Goal
+-164,45,1,Mid-Range,2PT Field Goal
+-239,34,0,Left Corner 3,3PT Field Goal
+201,157,0,Above the Break 3,3PT Field Goal
+-169,462,0,Backcourt,3PT Field Goal
+144,41,1,Mid-Range,2PT Field Goal
+-21,55,0,In The Paint (Non-RA),2PT Field Goal
+-172,112,1,Mid-Range,2PT Field Goal
+207,138,1,Above the Break 3,3PT Field Goal
+-147,192,1,Above the Break 3,3PT Field Goal
+-105,131,0,Mid-Range,2PT Field Goal
+13,1,1,Restricted Area,2PT Field Goal
+51,157,0,Mid-Range,2PT Field Goal
+160,280,0,Above the Break 3,3PT Field Goal
+20,4,1,Restricted Area,2PT Field Goal
+127,52,0,Mid-Range,2PT Field Goal
+-2,462,0,Backcourt,3PT Field Goal
+-75,227,0,Above the Break 3,3PT Field Goal
+-220,102,1,Above the Break 3,3PT Field Goal
+152,157,0,Mid-Range,2PT Field Goal
+21,0,0,Restricted Area,2PT Field Goal
+1,6,1,Restricted Area,2PT Field Goal
+12,0,0,Restricted Area,2PT Field Goal
+-15,187,0,Mid-Range,2PT Field Goal
+-139,-14,0,Mid-Range,2PT Field Goal
+-101,225,0,Above the Break 3,3PT Field Goal
+174,93,1,Mid-Range,2PT Field Goal
+31,4,0,Restricted Area,2PT Field Goal
+233,-3,0,Right Corner 3,3PT Field Goal
+-24,45,0,In The Paint (Non-RA),2PT Field Goal
+-185,183,1,Above the Break 3,3PT Field Goal
+23,131,0,In The Paint (Non-RA),2PT Field Goal
+-177,172,1,Above the Break 3,3PT Field Goal
+118,129,1,Mid-Range,2PT Field Goal
+24,12,1,Restricted Area,2PT Field Goal
+-8,6,1,Restricted Area,2PT Field Goal
+-134,159,0,Mid-Range,2PT Field Goal
+-139,356,0,Above the Break 3,3PT Field Goal
+-221,118,1,Above the Break 3,3PT Field Goal
+7,17,1,Restricted Area,2PT Field Goal
+56,71,0,In The Paint (Non-RA),2PT Field Goal
+97,157,0,Mid-Range,2PT Field Goal
+-100,67,0,Mid-Range,2PT Field Goal
+-185,176,0,Above the Break 3,3PT Field Goal
+114,55,1,Mid-Range,2PT Field Goal
+-15,4,1,Restricted Area,2PT Field Goal
+-109,228,1,Above the Break 3,3PT Field Goal
+-191,37,0,Mid-Range,2PT Field Goal
+218,115,1,Above the Break 3,3PT Field Goal
+-161,148,0,Mid-Range,2PT Field Goal
+190,176,0,Above the Break 3,3PT Field Goal
+-26,176,0,Mid-Range,2PT Field Goal
+95,235,0,Above the Break 3,3PT Field Goal
+-7,178,0,Mid-Range,2PT Field Goal
+6,121,0,In The Paint (Non-RA),2PT Field Goal
+-119,225,0,Above the Break 3,3PT Field Goal
+51,86,1,In The Paint (Non-RA),2PT Field Goal
+-4,3,1,Restricted Area,2PT Field Goal
+-32,33,0,In The Paint (Non-RA),2PT Field Goal
+-142,146,0,Mid-Range,2PT Field Goal
+-116,241,0,Above the Break 3,3PT Field Goal
+-161,194,0,Above the Break 3,3PT Field Goal
+-152,88,1,Mid-Range,2PT Field Goal
+182,113,0,Mid-Range,2PT Field Goal
+185,9,0,Mid-Range,2PT Field Goal
+-183,172,0,Above the Break 3,3PT Field Goal
+211,148,1,Above the Break 3,3PT Field Goal
+181,110,0,Mid-Range,2PT Field Goal
+-168,30,0,Mid-Range,2PT Field Goal
+-204,137,0,Above the Break 3,3PT Field Goal
+105,145,1,Mid-Range,2PT Field Goal
+-101,165,1,Mid-Range,2PT Field Goal
+-152,83,1,Mid-Range,2PT Field Goal
+-136,172,1,Mid-Range,2PT Field Goal
+-237,-11,0,Left Corner 3,3PT Field Goal
+-43,110,1,In The Paint (Non-RA),2PT Field Goal
+130,15,0,Mid-Range,2PT Field Goal
+207,149,1,Above the Break 3,3PT Field Goal
+-18,48,0,In The Paint (Non-RA),2PT Field Goal
+80,236,0,Above the Break 3,3PT Field Goal
+152,119,0,Mid-Range,2PT Field Goal
+-147,50,1,Mid-Range,2PT Field Goal
+201,137,0,Above the Break 3,3PT Field Goal
+-163,197,0,Above the Break 3,3PT Field Goal
+-130,173,0,Mid-Range,2PT Field Goal
+-125,115,0,Mid-Range,2PT Field Goal
+155,33,1,Mid-Range,2PT Field Goal
+-68,162,0,Mid-Range,2PT Field Goal
+-13,7,1,Restricted Area,2PT Field Goal
+151,126,0,Mid-Range,2PT Field Goal
+-133,164,1,Mid-Range,2PT Field Goal
+-130,138,0,Mid-Range,2PT Field Goal
+-198,143,0,Above the Break 3,3PT Field Goal
+187,172,1,Above the Break 3,3PT Field Goal
+-117,179,0,Mid-Range,2PT Field Goal
+187,173,0,Above the Break 3,3PT Field Goal
+103,151,1,Mid-Range,2PT Field Goal
+-163,192,1,Above the Break 3,3PT Field Goal
+-172,129,0,Mid-Range,2PT Field Goal
+-171,178,1,Above the Break 3,3PT Field Goal
+125,217,0,Above the Break 3,3PT Field Goal
+-127,168,1,Mid-Range,2PT Field Goal
+23,44,0,In The Paint (Non-RA),2PT Field Goal
+149,203,0,Above the Break 3,3PT Field Goal
+140,214,0,Above the Break 3,3PT Field Goal
+4,190,0,Mid-Range,2PT Field Goal
+-23,7,0,Restricted Area,2PT Field Goal
+-166,187,1,Above the Break 3,3PT Field Goal
+56,170,0,Mid-Range,2PT Field Goal
+-164,131,0,Mid-Range,2PT Field Goal
+-23,96,1,In The Paint (Non-RA),2PT Field Goal
+-92,184,1,Mid-Range,2PT Field Goal
+73,20,0,In The Paint (Non-RA),2PT Field Goal
+0,22,1,Restricted Area,2PT Field Goal
+70,203,1,Mid-Range,2PT Field Goal
+-204,-3,1,Mid-Range,2PT Field Goal
+-18,23,0,Restricted Area,2PT Field Goal
+-163,378,0,Above the Break 3,3PT Field Goal
+-136,126,0,Mid-Range,2PT Field Goal
+170,186,0,Above the Break 3,3PT Field Goal
+-111,203,1,Mid-Range,2PT Field Goal
+-81,198,1,Mid-Range,2PT Field Goal
+81,200,1,Mid-Range,2PT Field Goal
+-175,134,0,Mid-Range,2PT Field Goal
+111,176,0,Mid-Range,2PT Field Goal
+32,189,0,Mid-Range,2PT Field Goal
+97,260,0,Above the Break 3,3PT Field Goal
+-194,168,0,Above the Break 3,3PT Field Goal
+-209,165,0,Above the Break 3,3PT Field Goal
+-40,72,0,In The Paint (Non-RA),2PT Field Goal
+-158,200,0,Above the Break 3,3PT Field Goal
+165,102,0,Mid-Range,2PT Field Goal
+-116,241,0,Above the Break 3,3PT Field Goal
+-114,134,0,Mid-Range,2PT Field Goal
+4,9,0,Restricted Area,2PT Field Goal
+223,131,1,Above the Break 3,3PT Field Goal
+0,3,1,Restricted Area,2PT Field Goal
+160,214,1,Above the Break 3,3PT Field Goal
+-201,142,1,Above the Break 3,3PT Field Goal
+-155,222,0,Above the Break 3,3PT Field Goal
+97,238,0,Above the Break 3,3PT Field Goal
+1,296,1,Above the Break 3,3PT Field Goal
+1,247,1,Above the Break 3,3PT Field Goal
+-95,233,1,Above the Break 3,3PT Field Goal
+94,178,1,Mid-Range,2PT Field Goal
+43,242,0,Above the Break 3,3PT Field Goal
+-161,181,0,Above the Break 3,3PT Field Goal
+-133,156,1,Mid-Range,2PT Field Goal
+170,42,0,Mid-Range,2PT Field Goal
+129,153,1,Mid-Range,2PT Field Goal
+88,146,0,Mid-Range,2PT Field Goal
+190,83,0,Mid-Range,2PT Field Goal
+-106,184,1,Mid-Range,2PT Field Goal
+-114,242,0,Above the Break 3,3PT Field Goal
+111,132,1,Mid-Range,2PT Field Goal
+209,151,1,Above the Break 3,3PT Field Goal
+106,162,0,Mid-Range,2PT Field Goal
+-45,247,1,Above the Break 3,3PT Field Goal
+190,183,1,Above the Break 3,3PT Field Goal
+185,181,0,Above the Break 3,3PT Field Goal
+220,124,0,Above the Break 3,3PT Field Goal
+146,241,0,Above the Break 3,3PT Field Goal
+233,56,1,Right Corner 3,3PT Field Goal
+-139,231,0,Above the Break 3,3PT Field Goal
+-232,0,0,Left Corner 3,3PT Field Goal
+-141,206,1,Above the Break 3,3PT Field Goal
+-210,143,0,Above the Break 3,3PT Field Goal
+124,115,1,Mid-Range,2PT Field Goal
+226,96,1,Above the Break 3,3PT Field Goal
+72,167,0,Mid-Range,2PT Field Goal
+231,94,0,Above the Break 3,3PT Field Goal
+226,72,1,Right Corner 3,3PT Field Goal
+-207,138,1,Above the Break 3,3PT Field Goal
+157,97,0,Mid-Range,2PT Field Goal
+-187,222,1,Above the Break 3,3PT Field Goal
+108,233,0,Above the Break 3,3PT Field Goal
+-8,53,0,In The Paint (Non-RA),2PT Field Goal
+-218,140,0,Above the Break 3,3PT Field Goal
+-209,149,1,Above the Break 3,3PT Field Goal
+-202,132,1,Above the Break 3,3PT Field Goal
+54,244,1,Above the Break 3,3PT Field Goal
+18,3,1,Restricted Area,2PT Field Goal
+201,151,0,Above the Break 3,3PT Field Goal
+-152,194,1,Above the Break 3,3PT Field Goal
+233,-25,0,Right Corner 3,3PT Field Goal
+239,0,0,Right Corner 3,3PT Field Goal
+124,216,0,Above the Break 3,3PT Field Goal
+132,148,1,Mid-Range,2PT Field Goal
+-183,64,0,Mid-Range,2PT Field Goal
+-215,119,0,Above the Break 3,3PT Field Goal
+-187,159,0,Above the Break 3,3PT Field Goal
+10,11,1,Restricted Area,2PT Field Goal
+-97,160,0,Mid-Range,2PT Field Goal
+217,134,1,Above the Break 3,3PT Field Goal
+-119,178,0,Mid-Range,2PT Field Goal
+-57,12,1,In The Paint (Non-RA),2PT Field Goal
+203,154,0,Above the Break 3,3PT Field Goal
+-152,26,0,Mid-Range,2PT Field Goal
+-4,12,1,Restricted Area,2PT Field Goal
+18,4,1,Restricted Area,2PT Field Goal
+-157,89,1,Mid-Range,2PT Field Goal
+-19,3,1,Restricted Area,2PT Field Goal
+-34,216,0,Mid-Range,2PT Field Goal
+166,74,0,Mid-Range,2PT Field Goal
+-157,123,1,Mid-Range,2PT Field Goal
+-152,52,0,Mid-Range,2PT Field Goal
+-138,222,0,Above the Break 3,3PT Field Goal
+24,-3,1,Restricted Area,2PT Field Goal
+28,33,0,In The Paint (Non-RA),2PT Field Goal
+-142,203,1,Above the Break 3,3PT Field Goal
+18,6,1,Restricted Area,2PT Field Goal
+-8,6,1,Restricted Area,2PT Field Goal
+7,4,1,Restricted Area,2PT Field Goal
+-8,567,0,Backcourt,3PT Field Goal
+201,179,1,Above the Break 3,3PT Field Goal
+32,26,1,In The Paint (Non-RA),2PT Field Goal
+-128,131,0,Mid-Range,2PT Field Goal
+-168,179,0,Above the Break 3,3PT Field Goal
+-7,9,0,Restricted Area,2PT Field Goal
+-193,145,1,Above the Break 3,3PT Field Goal
+-81,187,1,Mid-Range,2PT Field Goal
+-4,72,0,In The Paint (Non-RA),2PT Field Goal
+119,119,0,Mid-Range,2PT Field Goal
+223,127,0,Above the Break 3,3PT Field Goal
+193,151,0,Above the Break 3,3PT Field Goal
+-234,0,0,Left Corner 3,3PT Field Goal
+152,219,0,Above the Break 3,3PT Field Goal
+170,-16,0,Mid-Range,2PT Field Goal
+-175,205,0,Above the Break 3,3PT Field Goal
+-199,164,0,Above the Break 3,3PT Field Goal
+144,225,0,Above the Break 3,3PT Field Goal
+189,164,1,Above the Break 3,3PT Field Goal
+-240,-14,1,Left Corner 3,3PT Field Goal
+-213,129,0,Above the Break 3,3PT Field Goal
+-131,50,0,Mid-Range,2PT Field Goal
+-109,15,1,Mid-Range,2PT Field Goal
+40,47,1,In The Paint (Non-RA),2PT Field Goal
+-67,263,1,Above the Break 3,3PT Field Goal
+-7,0,1,Restricted Area,2PT Field Goal
+190,11,0,Mid-Range,2PT Field Goal
+206,146,1,Above the Break 3,3PT Field Goal
+-41,247,0,Above the Break 3,3PT Field Goal
+-147,31,0,Mid-Range,2PT Field Goal
+-228,-13,0,Left Corner 3,3PT Field Goal
+-128,216,0,Above the Break 3,3PT Field Goal
+-179,167,0,Above the Break 3,3PT Field Goal
+61,192,1,Mid-Range,2PT Field Goal
+-19,41,1,In The Paint (Non-RA),2PT Field Goal
+196,181,0,Above the Break 3,3PT Field Goal
+-43,167,1,Mid-Range,2PT Field Goal
+166,208,1,Above the Break 3,3PT Field Goal
+6,20,1,Restricted Area,2PT Field Goal
+18,9,0,Restricted Area,2PT Field Goal
+-228,12,0,Left Corner 3,3PT Field Goal
+24,6,1,Restricted Area,2PT Field Goal
+-169,107,0,Mid-Range,2PT Field Goal
+-160,189,1,Above the Break 3,3PT Field Goal
+-224,45,1,Left Corner 3,3PT Field Goal
+43,175,1,Mid-Range,2PT Field Goal
+-171,184,1,Above the Break 3,3PT Field Goal
+168,184,1,Above the Break 3,3PT Field Goal
+166,146,0,Mid-Range,2PT Field Goal
+-42,4,0,In The Paint (Non-RA),2PT Field Goal
+157,189,1,Above the Break 3,3PT Field Goal
+-226,23,0,Left Corner 3,3PT Field Goal
+-194,36,0,Mid-Range,2PT Field Goal
+234,25,0,Right Corner 3,3PT Field Goal
+222,107,0,Above the Break 3,3PT Field Goal
+47,14,0,In The Paint (Non-RA),2PT Field Goal
+-32,260,1,Above the Break 3,3PT Field Goal
+-133,165,0,Mid-Range,2PT Field Goal
+231,17,1,Right Corner 3,3PT Field Goal
+-122,211,1,Above the Break 3,3PT Field Goal
+-146,197,1,Above the Break 3,3PT Field Goal
+162,0,1,Mid-Range,2PT Field Goal
+-174,189,1,Above the Break 3,3PT Field Goal
+17,266,1,Above the Break 3,3PT Field Goal
+-153,222,0,Above the Break 3,3PT Field Goal
+-10,4,1,Restricted Area,2PT Field Goal
+-131,224,0,Above the Break 3,3PT Field Goal
+-163,189,0,Above the Break 3,3PT Field Goal
+147,260,0,Above the Break 3,3PT Field Goal
+95,26,1,Mid-Range,2PT Field Goal
+9,56,0,In The Paint (Non-RA),2PT Field Goal
+173,351,0,Above the Break 3,3PT Field Goal
+-157,11,0,Mid-Range,2PT Field Goal
+170,190,0,Above the Break 3,3PT Field Goal
+4,75,1,In The Paint (Non-RA),2PT Field Goal
+-158,200,0,Above the Break 3,3PT Field Goal
+-228,3,1,Left Corner 3,3PT Field Goal
+-11,60,0,In The Paint (Non-RA),2PT Field Goal
+2,4,1,Restricted Area,2PT Field Goal
+-180,25,0,Mid-Range,2PT Field Goal
+-109,11,1,Mid-Range,2PT Field Goal
+18,6,1,Restricted Area,2PT Field Goal
+12,23,1,Restricted Area,2PT Field Goal
+-92,244,1,Above the Break 3,3PT Field Goal
+58,28,1,In The Paint (Non-RA),2PT Field Goal
+147,213,1,Above the Break 3,3PT Field Goal
+-5,261,0,Above the Break 3,3PT Field Goal
+144,85,0,Mid-Range,2PT Field Goal
+-191,176,0,Above the Break 3,3PT Field Goal
+-174,208,0,Above the Break 3,3PT Field Goal
+137,474,0,Backcourt,3PT Field Goal
+-35,266,0,Above the Break 3,3PT Field Goal
+-232,25,0,Left Corner 3,3PT Field Goal
+6,170,1,Mid-Range,2PT Field Goal
+89,230,0,Above the Break 3,3PT Field Goal
+-2,33,0,Restricted Area,2PT Field Goal
+42,455,0,Backcourt,3PT Field Goal
+113,225,0,Above the Break 3,3PT Field Goal
+230,22,1,Right Corner 3,3PT Field Goal
+-4,242,0,Above the Break 3,3PT Field Goal
+-161,195,1,Above the Break 3,3PT Field Goal
+-169,181,1,Above the Break 3,3PT Field Goal
+114,225,0,Above the Break 3,3PT Field Goal
+-180,53,1,Mid-Range,2PT Field Goal
+-119,167,0,Mid-Range,2PT Field Goal
+-229,20,0,Left Corner 3,3PT Field Goal
+-157,189,1,Above the Break 3,3PT Field Goal
+165,124,1,Mid-Range,2PT Field Goal
+182,179,0,Above the Break 3,3PT Field Goal
+-179,159,1,Above the Break 3,3PT Field Goal
+204,143,1,Above the Break 3,3PT Field Goal
+-224,-19,0,Left Corner 3,3PT Field Goal
+201,159,0,Above the Break 3,3PT Field Goal
+-204,135,0,Above the Break 3,3PT Field Goal
+135,126,1,Mid-Range,2PT Field Goal
+225,119,1,Above the Break 3,3PT Field Goal
+-164,41,0,Mid-Range,2PT Field Goal
+151,206,0,Above the Break 3,3PT Field Goal
+-193,153,0,Above the Break 3,3PT Field Goal
+-34,47,1,In The Paint (Non-RA),2PT Field Goal
+218,159,1,Above the Break 3,3PT Field Goal
+181,186,1,Above the Break 3,3PT Field Goal
+18,11,1,Restricted Area,2PT Field Goal
+-229,56,1,Left Corner 3,3PT Field Goal
+157,93,1,Mid-Range,2PT Field Goal
+-75,197,0,Mid-Range,2PT Field Goal
+-18,254,0,Above the Break 3,3PT Field Goal
+-112,230,1,Above the Break 3,3PT Field Goal
+-168,179,0,Above the Break 3,3PT Field Goal
+-198,176,1,Above the Break 3,3PT Field Goal
+-163,187,1,Above the Break 3,3PT Field Goal
+132,217,1,Above the Break 3,3PT Field Goal
+-136,326,0,Above the Break 3,3PT Field Goal
+234,6,1,Right Corner 3,3PT Field Goal
+-193,189,0,Above the Break 3,3PT Field Goal
+-75,238,1,Above the Break 3,3PT Field Goal
+89,244,0,Above the Break 3,3PT Field Goal
+-75,44,1,In The Paint (Non-RA),2PT Field Goal
+151,198,1,Above the Break 3,3PT Field Goal
+21,187,1,Mid-Range,2PT Field Goal
+-114,214,0,Above the Break 3,3PT Field Goal
+159,194,0,Above the Break 3,3PT Field Goal
+-21,14,0,Restricted Area,2PT Field Goal
+138,160,0,Mid-Range,2PT Field Goal
+64,241,0,Above the Break 3,3PT Field Goal
+236,20,1,Right Corner 3,3PT Field Goal
+-163,15,0,Mid-Range,2PT Field Goal
+-226,41,1,Left Corner 3,3PT Field Goal
+181,179,0,Above the Break 3,3PT Field Goal
+190,170,0,Above the Break 3,3PT Field Goal
+149,214,1,Above the Break 3,3PT Field Goal
+173,-2,0,Mid-Range,2PT Field Goal
+200,157,0,Above the Break 3,3PT Field Goal
+-201,132,1,Above the Break 3,3PT Field Goal
+-112,50,1,Mid-Range,2PT Field Goal
+88,231,1,Above the Break 3,3PT Field Goal
+-229,42,0,Left Corner 3,3PT Field Goal
+196,17,0,Mid-Range,2PT Field Goal
+192,176,0,Above the Break 3,3PT Field Goal
+192,181,0,Above the Break 3,3PT Field Goal
+-100,318,0,Above the Break 3,3PT Field Goal
+-169,176,1,Above the Break 3,3PT Field Goal
+-177,175,1,Above the Break 3,3PT Field Goal
+-93,30,0,Mid-Range,2PT Field Goal
+58,249,1,Above the Break 3,3PT Field Goal
+242,22,0,Right Corner 3,3PT Field Goal
+214,183,1,Above the Break 3,3PT Field Goal
+200,97,0,Mid-Range,2PT Field Goal
+149,195,0,Above the Break 3,3PT Field Goal
+181,200,1,Above the Break 3,3PT Field Goal
+138,225,0,Above the Break 3,3PT Field Goal
+195,167,0,Above the Break 3,3PT Field Goal
+190,168,0,Above the Break 3,3PT Field Goal
+6,261,0,Above the Break 3,3PT Field Goal
+189,217,1,Above the Break 3,3PT Field Goal
+143,230,0,Above the Break 3,3PT Field Goal
+-128,236,0,Above the Break 3,3PT Field Goal
+77,239,1,Above the Break 3,3PT Field Goal
+-209,145,0,Above the Break 3,3PT Field Goal
+15,217,1,Mid-Range,2PT Field Goal
+-199,154,1,Above the Break 3,3PT Field Goal
+100,242,0,Above the Break 3,3PT Field Goal
+-93,258,0,Above the Break 3,3PT Field Goal
+56,102,0,In The Paint (Non-RA),2PT Field Goal
+-226,25,0,Left Corner 3,3PT Field Goal
+21,9,0,Restricted Area,2PT Field Goal
+95,146,1,Mid-Range,2PT Field Goal
+40,250,0,Above the Break 3,3PT Field Goal
+177,178,1,Above the Break 3,3PT Field Goal
+228,112,1,Above the Break 3,3PT Field Goal
+-168,178,1,Above the Break 3,3PT Field Goal
+198,157,1,Above the Break 3,3PT Field Goal
+-138,203,1,Above the Break 3,3PT Field Goal
+-190,164,0,Above the Break 3,3PT Field Goal
+233,116,0,Above the Break 3,3PT Field Goal
+-13,19,0,Restricted Area,2PT Field Goal
+174,4,0,Mid-Range,2PT Field Goal
+-234,6,1,Left Corner 3,3PT Field Goal
+-67,238,1,Above the Break 3,3PT Field Goal
+-141,197,0,Above the Break 3,3PT Field Goal
+-142,200,0,Above the Break 3,3PT Field Goal
+-174,198,0,Above the Break 3,3PT Field Goal
+-237,3,1,Left Corner 3,3PT Field Goal
+-158,216,0,Above the Break 3,3PT Field Goal
+-153,31,1,Mid-Range,2PT Field Goal
+6,7,1,Restricted Area,2PT Field Goal
+-191,151,0,Above the Break 3,3PT Field Goal
+-172,17,1,Mid-Range,2PT Field Goal
+-194,146,1,Above the Break 3,3PT Field Goal
+-168,200,0,Above the Break 3,3PT Field Goal
+-205,126,1,Above the Break 3,3PT Field Goal
+-194,159,0,Above the Break 3,3PT Field Goal
+-155,134,1,Mid-Range,2PT Field Goal
+105,181,1,Mid-Range,2PT Field Goal
+-152,50,1,Mid-Range,2PT Field Goal
+15,-2,1,Restricted Area,2PT Field Goal
+-23,64,1,In The Paint (Non-RA),2PT Field Goal
+-109,179,0,Mid-Range,2PT Field Goal
+-169,74,0,Mid-Range,2PT Field Goal
+-8,34,1,Restricted Area,2PT Field Goal
+4,4,1,Restricted Area,2PT Field Goal
+20,7,0,Restricted Area,2PT Field Goal
+171,4,1,Mid-Range,2PT Field Goal

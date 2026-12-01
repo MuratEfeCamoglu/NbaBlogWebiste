@@ -17,7 +17,7 @@ matematiğini nasıl değiştirdi? Hem lig geneli hem oyuncular üzerinden.
 - **Veri:** 2000-01 → 2025-26 normal sezonları (`SEZON_YIL` = 2000 … 2025), nba_api
   `LeagueDashPlayerStats` (`Base` + `Advanced`, PerGame), `data/raw/` önbelleğinden; şut haritası
   için `LeagueDashTeamShotLocations` (takım × bölge toplamları, K-036); üçlüğü en çok kullanan
-  12 oyuncunun şut koordinatları için `ShotChartDetail` (K-037).
+  30 oyuncunun şut koordinatları için `ShotChartDetail` (K-037, K-039).
 - **Gözlem birimi:** oyuncu-sezon satırı (`PLAYER_ID`, `SEZON_YIL`); lig analizleri bu
   satırların toplamından türetilen sezon tablosudur.
 - **Çıktılar:** `notebooks/ucluk_devrimi.ipynb` (hikâye + ML, çıktılarıyla commit edilir),
@@ -75,7 +75,7 @@ Bu bilgiler hem analiz tasarımını hem de "sonuç mantıklı mı?" kontrolleri
    `HUCUM = FGA − OREB + TOV + 0,44 × FTA`. Tempo (maç başı hücum) bu yüzden gösterilmez (K-028).
 5. **Şut bölgeleri kaba ve lig genelidir (K-036):** Beş bölge (pota altı, boyalı alan, orta
    mesafe, köşe üçlük, kavis üçlük) takım toplamlarından lig geneli olarak bilinir. Tek tek şut
-   koordinatı yalnızca toplam üçlük denemesine göre seçilen 12 oyuncu için vardır (K-037); bu
+   koordinatı yalnızca toplam üçlük denemesine göre seçilen 30 oyuncu için vardır (K-037, K-039); bu
    oyuncular ligi temsil etmez, iddialar onlarla sınırlıdır. Oyuncu analizleri (hacim, tipler) ve
    model yalnızca 2'lik / 3'lük ayrımını görür. 2P% artışının bileşimden mi bölge içi isabetten mi
    geldiği ayrıştırılmadı.
