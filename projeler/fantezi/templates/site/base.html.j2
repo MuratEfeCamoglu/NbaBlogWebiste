@@ -17,9 +17,14 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<div class="portal">
-  <div class="wrap"><a href="{{ home_href }}"><span aria-hidden="true">←</span> {{ home_label }}</a></div>
-</div>
+<nav class="nba-cubuk" aria-label="NBA Projeleri">
+  <a class="nba-logo" href="{{ home_href }}"><span class="nba-top" aria-hidden="true"></span><span class="nba-logo-metin">{{ home_label }}</span></a>
+  <div class="nba-linkler">
+    {%- for key, label, href in portal %}
+    <a href="{{ href }}"{% if key == portal_active %} aria-current="page"{% endif %}>{{ label }}</a>
+    {%- endfor %}
+  </div>
+</nav>
 <header class="topband">
   <div class="wrap topband-inner">
     <a class="brand" href="index.html"><span class="brand-name">9-Cat <span>Değer</span></span></a>
@@ -43,7 +48,7 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    Veri: stats.nba.com · {{ season }} normal sezonu · havuz {{ league.pool_size }} oyuncu · Değer ölçeği: 1. aday = 100, {{ league.replacement_rank }}. aday (yedek seviyesi) = 0 · Fontlar: Inter ve Barlow Condensed (SIL OFL 1.1)
+    Veri: stats.nba.com · {{ season }} normal sezonu · havuz {{ league.pool_size }} oyuncu · Değer ölçeği: 1. aday = 100, {{ league.replacement_rank }}. aday (yedek seviyesi) = 0 · Fontlar: Unbounded, Manrope ve JetBrains Mono (SIL OFL 1.1)
   </div>
 </footer>
 <script src="assets/app.js"></script>

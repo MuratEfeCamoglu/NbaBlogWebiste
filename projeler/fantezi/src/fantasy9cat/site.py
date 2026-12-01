@@ -235,6 +235,8 @@ def build_site(context: dict[str, Any], site_dir: Path) -> list[Path]:
         "hesaplama_parts": (before_calc, before_chart, after_chart),
         "home_href": config.SITE_HOME_HREF,
         "home_label": config.SITE_HOME_LABEL,
+        "portal": config.SITE_PORTAL,
+        "portal_active": config.SITE_PORTAL_ACTIVE,
     }
     _clear_dir(site_dir)
     (site_dir / "assets").mkdir(parents=True)

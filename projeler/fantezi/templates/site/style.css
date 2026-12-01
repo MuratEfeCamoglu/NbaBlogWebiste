@@ -27,6 +27,8 @@
   --renk-ust-isik: rgba(255, 255, 255, 0.04);
   --bulut-1: rgba(255, 122, 61, 0.13);
   --bulut-2: rgba(126, 166, 255, 0.1);
+  --renk-top-isik: #ffb08a;
+  --renk-top-golge: #c44a14;
   --isi-max: 0.42; /* z ısı haritasının en koyu ton payı */
 
   /* Aralıklar */
@@ -71,6 +73,12 @@
   --sure-orta: 200ms;
   --sure-yavas: 250ms;
   --egri: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --egri-cikis: cubic-bezier(0, 0, 0.2, 1);
+  --egri-yay: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* NBA Projeleri üst menüsü */
+  --cubuk-ust: calc(env(safe-area-inset-top, 0px) + 12px);
+  --cubuk-yukseklik: 46px;
 }
 
 @media (prefers-color-scheme: light) {
@@ -283,7 +291,6 @@ button {
 
 /* ---------- Üst bant ---------- */
 .topband {
-  background: var(--renk-yuzey);
   border-bottom: var(--cizgi) solid var(--renk-cizgi);
 }
 
@@ -296,23 +303,103 @@ button {
   padding-bottom: var(--aralik-3);
 }
 
-/* NBA Projeleri ana sayfasına dönüş şeridi */
-.portal {
-  border-bottom: var(--cizgi) solid var(--renk-cizgi);
-  font-size: var(--yazi-xs);
-  font-weight: 600;
+/* ---------- NBA Projeleri üst menüsü (üç sitede aynı görünüm) ---------- */
+.nba-cubuk {
+  position: sticky;
+  top: var(--cubuk-ust);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--aralik-1);
+  width: min(calc(100% - 2 * var(--aralik-4)), calc(var(--genislik-icerik) - 2 * var(--aralik-4)));
+  height: var(--cubuk-yukseklik);
+  margin: var(--aralik-3) auto 0;
+  padding: 0 var(--aralik-2);
+  background: color-mix(in srgb, var(--renk-yuzey) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: var(--cizgi) solid var(--renk-cizgi);
+  border-radius: 999px;
+  box-shadow: 0 6px 16px -4px var(--renk-golge);
 }
 
-.portal a {
-  display: inline-block;
-  padding: var(--aralik-1) 0;
+.nba-cubuk a {
+  padding: var(--aralik-1) var(--aralik-3);
+  border-radius: 999px;
   color: var(--renk-metin-soluk);
+  font-size: 0.84rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: color var(--sure-hizli) var(--egri);
+  white-space: nowrap;
+  transition:
+    color var(--sure-hizli) var(--egri),
+    background-color var(--sure-yavas) var(--egri);
 }
 
-.portal a:hover {
-  color: var(--renk-vurgu-metin);
+.nba-cubuk a:hover {
+  color: var(--renk-metin);
+  background: var(--renk-yuzey-2);
+}
+
+.nba-cubuk a[aria-current="page"] {
+  color: var(--renk-metin);
+  background: var(--renk-yuzey-3);
+}
+
+.nba-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--aralik-2);
+  margin-right: auto;
+  font-family: var(--font-baslik);
+}
+
+.nba-cubuk .nba-logo {
+  color: var(--renk-metin);
+  font-size: 0.8rem;
+}
+
+.nba-cubuk .nba-logo:hover {
+  background: transparent;
+}
+
+.nba-top {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--renk-top-isik), var(--renk-vurgu) 60%, var(--renk-top-golge));
+  box-shadow: 0 0 0 3px rgba(var(--renk-vurgu-rgb), 0.18);
+  transition: transform var(--sure-yavas) var(--egri-yay);
+}
+
+.nba-logo:hover .nba-top {
+  transform: rotate(180deg) scale(1.15);
+}
+
+/* Dar ekranda bağlantılar kendi içinde kayar; logo hep görünür. */
+.nba-linkler {
+  display: flex;
+  align-items: center;
+  gap: var(--aralik-0);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nba-linkler::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .nba-logo-metin {
+    display: none;
+  }
+
+  .nba-cubuk a {
+    padding: var(--aralik-1) var(--aralik-2);
+  }
 }
 
 .brand {
@@ -587,7 +674,7 @@ button {
 /* ---------- Kontrol çubuğu ---------- */
 .controls {
   position: sticky;
-  top: 0;
+  top: calc(var(--cubuk-ust) + var(--cubuk-yukseklik) + var(--aralik-2));
   z-index: 20;
   display: flex;
   flex-wrap: wrap;
@@ -1362,6 +1449,106 @@ thead th {
 }
 
 /* ---------- Hareket azaltma ---------- */
+/* ---------- Hareket (NBA Projeleri ortak dili: aşağıdan belir, sırayla, kaydırınca aç) ----------
+   "backwards" dolgu: animasyon bitince öğeye hiçbir stil bırakmaz (hover ve tablo dönüşümleri bozulmaz). */
+@keyframes gel {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes gel-ust {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+  }
+}
+
+@keyframes belir {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cubuk-buyu {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nba-cubuk {
+    animation: gel-ust var(--sure-yavas) var(--egri-cikis) backwards;
+  }
+
+  .topband-inner > *,
+  .page-head > *,
+  .doc-layout > .toc {
+    animation: gel var(--sure-yavas) var(--egri-cikis) backwards;
+  }
+
+  .topband-inner > :nth-child(2),
+  .page-head > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .topband-inner > :nth-child(3),
+  .page-head > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+
+  .topband-inner > :nth-child(n + 4) {
+    animation-delay: 240ms;
+  }
+
+  .top-cards > li {
+    animation: gel var(--sure-yavas) var(--egri-cikis) backwards;
+    animation-delay: calc(200ms + var(--i, 0) * 60ms);
+  }
+
+  .top-cards .mini-bar {
+    transform-origin: 50% 100%;
+    animation: cubuk-buyu var(--sure-yavas) var(--egri-yay) backwards;
+    animation-delay: calc(450ms + var(--i, 0) * 60ms);
+  }
+
+  .top-cards .mini-bar.neg {
+    transform-origin: 50% 0;
+  }
+
+  .ilk-cizim .ranking tbody tr:nth-child(-n + 24) {
+    animation: belir var(--sure-yavas) var(--egri-cikis) backwards;
+    animation-delay: calc(var(--r, 0) * 22ms);
+  }
+
+  /* Kaydırınca açılan bloklar (app.js .hareket sınıfını ancak IntersectionObserver varsa ekler) */
+  .hareket .acil {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity var(--sure-yavas) var(--egri-cikis),
+      transform var(--sure-yavas) var(--egri-cikis);
+  }
+
+  .hareket .acil.gorundu {
+    opacity: 1;
+    transform: none;
+  }
+
+  .card,
+  .player-card {
+    transition:
+      transform var(--sure-orta) var(--egri),
+      border-color var(--sure-orta) var(--egri),
+      box-shadow var(--sure-orta) var(--egri);
+  }
+
+  .player-card:hover {
+    box-shadow: 0 14px 28px -14px rgba(var(--renk-vurgu-rgb), 0.45);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

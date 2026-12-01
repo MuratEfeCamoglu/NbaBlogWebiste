@@ -474,8 +474,10 @@ def test_all_links_relative_and_resolvable(site_dir: Path) -> None:
         target = ref.split("#")[0]
         if not target:
             continue
-        if target == config.SITE_HOME_HREF:
-            continue  # NBA Projeleri ana sayfası; site onun /fantezi/ alt yolunda sunulur
+        portal = {h for _, _, h in config.SITE_PORTAL if h.startswith("../")}
+        disari = {config.SITE_HOME_HREF} | portal
+        if target in disari:
+            continue  # NBA Projeleri sayfaları; site onun /fantezi/ alt yolunda sunulur
         resolved = (source.parent / target).resolve()
         assert resolved.is_file(), (source.name, ref)
 
@@ -500,8 +502,11 @@ def test_sticky_rank_column_has_fixed_width() -> None:
 def test_home_link_on_every_page(site_dir: Path) -> None:
     for page in ("index.html", "hesaplama.html"):
         html = (site_dir / page).read_text(encoding="utf-8")
-        assert f'<a href="{config.SITE_HOME_HREF}">' in html, page
+        assert f'class="nba-logo" href="{config.SITE_HOME_HREF}"' in html, page
         assert config.SITE_HOME_LABEL in html, page
+        for key, label, href in config.SITE_PORTAL:
+            current = ' aria-current="page"' if key == config.SITE_PORTAL_ACTIVE else ""
+            assert f'<a href="{href}"{current}>{label}</a>' in html, (page, label)
 
 
 def test_pdf_inside_site(site_dir: Path, dirs: tuple[Path, Path]) -> None:

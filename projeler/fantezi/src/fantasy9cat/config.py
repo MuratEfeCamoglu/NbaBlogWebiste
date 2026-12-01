@@ -189,6 +189,15 @@ SITE_MAX_BYTES = 3 * 1024 * 1024  # F16 (Aşama 7) sonrası sınır
 # "../" oradan NBA Projeleri ana sayfasına çıkar. Tek bilinçli site dışı bağlantı budur.
 SITE_HOME_HREF = "../"
 SITE_HOME_LABEL = "NBA Projeleri"
+# Üç sitede aynı olan üst menü (NBA Projeleri). Yollar /fantezi/ altından görelidir; site dışına
+# çıkan "../" bağlantıları testte bilinçli istisnadır.
+SITE_PORTAL = (
+    ("gunluk", "Günlük", "../blog/index.html"),
+    ("analiz", "Üçlük Devrimi", "../ucluk-devrimi.html"),
+    ("fantezi", "Fantezi", "index.html"),
+    ("altust", "Alt/Üst", "../altust"),
+)
+SITE_PORTAL_ACTIVE = "fantezi"
 # F13: site yalnızca bu dosyalar varsa üretilir (işlenmiş veriler + rapor çıktıları)
 SITE_REQUIRED_OUTPUTS = (HESAPLAMA_MD_FILENAME, DEGER_PDF_FILENAME)
 CALCULATOR_MARKER = "<!-- etki-hesaplayici -->"

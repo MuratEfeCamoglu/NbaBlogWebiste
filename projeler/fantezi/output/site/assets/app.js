@@ -165,6 +165,26 @@
       );
     }
 
+    /* Kart değerleri sıfırdan hedefe sayar (hareket azaltılmışsa doğrudan yazılır). */
+    function countUp(root) {
+      if (reducedMotion || !window.requestAnimationFrame) return;
+      Array.prototype.forEach.call(root.querySelectorAll("strong[data-value]"), function (el, i) {
+        var target = Number(el.getAttribute("data-value"));
+        var start = null;
+        var delay = 300 + i * 60;
+        var duration = 900;
+        el.textContent = fmtNum(0, 1);
+        function step(now) {
+          if (start === null) start = now;
+          var t = Math.min(1, Math.max(0, (now - start - delay) / duration));
+          var eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = fmtNum(target * eased, 1);
+          if (t < 1) window.requestAnimationFrame(step);
+        }
+        window.requestAnimationFrame(step);
+      });
+    }
+
     function renderCards() {
       var top = modes[state.mode]
         .filter(function (p) {
@@ -174,25 +194,27 @@
       cardsCaption.textContent =
         (state.mode === "total" ? "Sezon toplamı" : "Maç başı") + " · karta tıklayınca tablodaki ayrıntı açılır";
       cards.innerHTML = top
-        .map(function (p) {
+        .map(function (p, i) {
           var zs = categories
             .map(function (c) {
               return c.short + " " + fmtNum(p[c.zcol], 2, true);
             })
             .join(", ");
           return (
-            '<li><button type="button" class="card player-card" data-id="' + p.player_id + '" aria-label="' +
+            '<li style="--i:' + i + '"><button type="button" class="card player-card" data-id="' + p.player_id + '" aria-label="' +
             escapeHtml(p.rank + ". " + p.player_name + ", değer " + fmtNum(p.value, 1) + ". " + zs) + '">' +
             '<span class="card-rank">' + p.rank + "</span>" +
             '<span class="card-name">' + escapeHtml(p.player_name) + "</span>" +
             '<span class="card-meta">' + escapeHtml(p.team) + " · " + p.gp + " maç" +
             (state.mode === "per_game" && p.low_sample ? " · az maç" : "") + "</span>" +
             miniChart(p) +
-            '<span class="card-value">Değer <strong>' + fmtNum(p.value, 1) + "</strong></span>" +
+            '<span class="card-value">Değer <strong data-value="' + p.value + '">' + fmtNum(p.value, 1) +
+            "</strong></span>" +
             "</button></li>"
           );
         })
         .join("");
+      countUp(cards);
     }
 
     /* --- Tablo --- */
@@ -519,9 +541,55 @@
     update();
   }
 
+  /* --- Kaydırınca açılan bloklar (NBA Projeleri ortak hareket dili) --- */
+  function initReveal() {
+    if (reducedMotion || !("IntersectionObserver" in window)) return;
+    var targets = document.querySelectorAll(
+      ".section-title, .controls, .ranking-wrap, .doc > *, .calculator, .pe-chart"
+    );
+    if (!targets.length) return;
+    document.documentElement.classList.add("hareket");
+    var observer = new IntersectionObserver(
+      function (entries) {
+        var order = 0;
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var el = entry.target;
+          el.style.transitionDelay = order++ * 70 + "ms";
+          el.classList.add("gorundu");
+          observer.unobserve(el);
+          window.setTimeout(function () {
+            el.style.transitionDelay = "";
+          }, 1200);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px" }
+    );
+    Array.prototype.forEach.call(targets, function (el) {
+      el.classList.add("acil");
+      observer.observe(el);
+    });
+  }
+
+  /* İlk yüklemede tablo satırları sırayla belirir; filtre ve sıralamada tekrar etmez. */
+  function initFirstPaint() {
+    var root = document.documentElement;
+    Array.prototype.forEach.call(document.querySelectorAll(".ranking tbody tr"), function (tr, i) {
+      if (i < 24) tr.style.setProperty("--r", i);
+    });
+    root.classList.add("ilk-cizim");
+    window.setTimeout(function () {
+      root.classList.remove("ilk-cizim");
+    }, 1600);
+  }
+
   initTheme();
   var playersEl = document.getElementById("players-data");
-  if (playersEl) initRanking(JSON.parse(playersEl.textContent));
+  if (playersEl) {
+    initRanking(JSON.parse(playersEl.textContent));
+    initFirstPaint();
+  }
   var calcEl = document.getElementById("calc-params");
   if (calcEl) initCalculator(JSON.parse(calcEl.textContent));
+  initReveal();
 })();
