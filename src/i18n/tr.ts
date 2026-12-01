@@ -9,6 +9,10 @@ export const tr = {
     name: "SEZON TAHMİNİ",
     homeLabel: "Ana sayfa",
   },
+  portal: {
+    label: "NBA Projeleri",
+    href: "/",
+  },
   nav: {
     label: "Adımlar",
     ranking: "01 SIRALAMA",
