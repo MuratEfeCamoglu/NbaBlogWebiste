@@ -36,3 +36,6 @@ Yapılan: `LeagueDashTeamShotLocations` ile 26 sezonun takım × bölge şut top
 
 ## 2026-12-01 — Ek: oyuncu şut haritaları (K-037)
 Yapılan: Toplam üçlük denemesine göre ilk 12 oyuncunun 209 oyuncu-sezon şut kaydı (`ShotChartDetail`) önbelleğe alındı; `src/saha.py` oyuncu fonksiyonları; notebook bölüm 4.1 (12 oyuncu nokta haritası, ilk/son dönem orta mesafe kıyası); sitede Oyuncular bölümünde oyuncu seçicili nokta haritası ve oyuncu/lig bölge tablosu. · Kapılar: `make notebook`, `make site` exit 0; `make test-tam` 92 passed; `make lint` temiz; tarayıcıda masaüstü (koyu tema) ve 375 px kontrol, konsol hatası yok; yerel yol taraması temiz. Model sonuçları ve test bayrağı değişmedi. · Sonraki: kullanıcı push + Vercel.
+
+## 2026-12-01 — Ek: site hareket ve görsel iyileştirme (K-038)
+Yapılan: Tailwind tarzı hareket dili düz CSS + küçük betikle: açılış animasyonları ve sayaçlar, kaydırınca belirme, çizgi çizme, çubuk büyütme, ısı haritası renk geçişi, oyuncu noktaları, etkin bölüm göstergesi, ilerleme çubuğu, hover/active durumları; azaltılmış hareket desteği. · Kapılar: `make site` exit 0; `make test-tam` 92 passed; `make lint` temiz; tarayıcıda masaüstü ve 375 px kontrol, konsol hatası yok. · Sonraki: kullanıcı push + Vercel.
