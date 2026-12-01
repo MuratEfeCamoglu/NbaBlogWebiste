@@ -194,7 +194,7 @@ function PreviewDialog({
         <div className="flex items-center justify-between gap-3">
           <h2
             id="image-preview-title"
-            className="font-display text-2xl leading-none font-extrabold tracking-[0.04em]"
+            className="font-display text-xl leading-none font-extrabold"
           >
             {title}
           </h2>
@@ -243,7 +243,7 @@ function PreviewDialog({
             <button
               type="button"
               onClick={onRetry}
-              className="bg-ink text-bg font-display flex h-12 items-center justify-center rounded-xl px-4 text-lg font-extrabold tracking-[0.06em] hover:bg-white"
+              className="bg-ink text-bg font-display flex h-12 items-center justify-center rounded-xl px-4 text-base font-extrabold hover:bg-white"
             >
               {tr.summary.retry}
             </button>
@@ -280,7 +280,7 @@ function ReadyContent({ image, title }: { image: ReadyImage; title: string }) {
           <button
             type="button"
             onClick={handleShare}
-            className="bg-ink text-bg font-display flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-lg font-extrabold tracking-[0.06em] hover:bg-white"
+            className="bg-ink text-bg font-display flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-base font-extrabold hover:bg-white"
           >
             <svg
               width="18"
@@ -301,7 +301,7 @@ function ReadyContent({ image, title }: { image: ReadyImage; title: string }) {
         <a
           href={image.url}
           download={image.fileName}
-          className={`font-display flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-lg tracking-[0.06em] ${
+          className={`font-display flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-base ${
             image.canShare
               ? "border-border-strong hover:bg-surface-active border font-bold"
               : "bg-ink text-bg font-extrabold hover:bg-white"

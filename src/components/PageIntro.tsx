@@ -18,7 +18,7 @@ export function PageIntro({
         <p className="text-ink-muted text-[13px] font-semibold tracking-[0.14em]">
           {step}
         </p>
-        <h1 className="font-display text-6xl leading-[0.9] font-extrabold tracking-[0.01em] sm:text-7xl lg:text-8xl">
+        <h1 className="font-display text-[2.6rem] leading-[0.95] font-extrabold sm:text-6xl lg:text-7xl">
           {title}
         </h1>
         <p className="text-ink-soft mt-1 max-w-[620px] text-[15px] leading-[1.55] sm:mt-2 sm:text-[17px]">

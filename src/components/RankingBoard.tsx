@@ -66,7 +66,7 @@ export function RankingBoard() {
             >
               <h2
                 id={`ranking-title-${conference}`}
-                className="font-display flex items-baseline gap-3.5 text-3xl leading-none font-extrabold tracking-[0.04em] sm:text-4xl"
+                className="font-display flex items-baseline gap-3.5 text-2xl leading-none font-extrabold sm:text-3xl"
               >
                 {tr.conference[conference]}
                 <span className="text-ink-muted text-base font-semibold tracking-[0.1em] sm:text-lg">
@@ -160,7 +160,7 @@ function ConflictNotice({
 
   return (
     <div className="border-warn/40 bg-warn/8 flex flex-col gap-3 rounded-2xl border px-4 py-3.5 text-sm leading-[1.45] text-[#F3E7B8]">
-      <p className="font-display text-warn flex items-center gap-2 text-lg font-bold tracking-[0.06em]">
+      <p className="font-display text-warn flex items-center gap-2 text-base font-bold tracking-[0.06em]">
         <WarnIcon />
         {tr.ranking.conflictTitle}
       </p>

@@ -65,7 +65,7 @@ export function OverUnderRow({
       className={`border-border flex flex-col border-b last:border-b-0 ${rowTint}`}
     >
       <div className={`grid ${ROW_GRID} ${MOBILE_GRID}`}>
-        <div className="font-display text-ink-faint text-right text-2xl font-bold tabular-nums md:text-3xl">
+        <div className="font-display text-ink-faint text-right text-lg font-bold tabular-nums md:text-2xl">
           {rank ?? "–"}
         </div>
 
@@ -80,14 +80,14 @@ export function OverUnderRow({
             </div>
             <div
               lang="en"
-              className="font-display truncate text-xl leading-none font-bold tracking-[0.03em] uppercase md:text-2xl"
+              className="font-display truncate text-base leading-none font-bold uppercase md:text-xl"
             >
               {team.name}
             </div>
           </div>
         </div>
 
-        <div className="font-display text-right text-3xl leading-none font-extrabold tabular-nums lg:text-[38px]">
+        <div className="font-display text-right text-2xl leading-none font-extrabold tabular-nums lg:text-3xl">
           <span
             aria-hidden="true"
             className="text-ink-muted mb-1 block font-sans text-[10px] font-semibold tracking-[0.12em] md:hidden"
@@ -185,7 +185,7 @@ export function OverUnderRow({
             onChange={(event) =>
               onProjection(parseProjectedWins(event.target.value))
             }
-            className={`bg-bg font-display placeholder:text-ink-faint h-11 w-full max-w-22 rounded-[10px] border text-center text-2xl font-bold tabular-nums ${
+            className={`bg-bg font-display placeholder:text-ink-faint h-11 w-full max-w-22 rounded-[10px] border text-center text-xl font-bold tabular-nums ${
               conflict ? "border-warn" : "border-border-strong"
             }`}
           />
@@ -247,7 +247,7 @@ function SideButton({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
-      className={`font-display flex h-11 flex-1 items-center justify-center gap-1 rounded-[10px] border text-lg font-bold tracking-[0.08em] disabled:cursor-not-allowed ${
+      className={`font-display flex h-11 flex-1 items-center justify-center gap-1 rounded-[10px] border text-sm font-bold disabled:cursor-not-allowed ${
         selected ? selectedStyle : idleStyle
       }`}
     >

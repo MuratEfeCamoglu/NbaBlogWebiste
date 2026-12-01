@@ -1,28 +1,33 @@
 @import "tailwindcss";
 
-/* Design tokens — see docs/TASARIM.md. The site has a single dark theme. */
+/* Design tokens — see docs/TASARIM.md. The site has a single dark theme.
+   Palette and fonts follow the NBA Üçlük Devrimi site (nba-ppg-tahmin.vercel.app), whose
+   /altust path serves this app: night navy ground, ball orange, court blue, glass surfaces. */
 @theme {
-  --color-bg: #070b14;
-  --color-surface: #0a0f1b;
-  --color-surface-raised: #0d1322;
-  --color-surface-active: #131b2d;
-  --color-border: #1e2840;
-  --color-border-strong: #2a3654;
+  --color-bg: #0a1022;
+  --color-surface: #0f172d;
+  --color-surface-raised: #111a33;
+  --color-surface-active: #18223f;
+  --color-border: #243050;
+  --color-border-strong: #2f4566;
 
-  --color-ink: #eef2f8;
-  --color-ink-soft: #b4bfd2;
-  --color-ink-muted: #8d9ab2;
-  --color-ink-faint: #6e7c98;
+  --color-ink: #e8edf7;
+  --color-ink-soft: #c2cbe0;
+  --color-ink-muted: #9aa6c2;
+  --color-ink-faint: #75829f;
 
-  --color-over: #ff8a3d;
+  --color-over: #ff7a3d;
   --color-over-ink: #1c0d02;
-  --color-under: #5aaeff;
+  --color-under: #7ea6ff;
   --color-under-ink: #03111f;
   --color-warn: #ffd447;
   --color-warn-ink: #1a1400;
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-manrope), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-unbounded), "Segoe UI", system-ui, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, "Cascadia Mono", Consolas,
+    monospace;
 }
 
 body {
@@ -31,8 +36,36 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Ambient light, as on the Üçlük Devrimi site: two soft colour clouds behind the page. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.5;
+}
+
+body::before {
+  width: 46vw;
+  height: 46vw;
+  top: -18vw;
+  right: -12vw;
+  background: color-mix(in srgb, var(--color-over) 26%, transparent);
+}
+
+body::after {
+  width: 40vw;
+  height: 40vw;
+  bottom: -16vw;
+  left: -14vw;
+  background: color-mix(in srgb, var(--color-under) 22%, transparent);
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-under);
   outline-offset: 2px;
 }
 
@@ -46,4 +79,11 @@ input[type="number"]::-webkit-inner-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
+}
+
+/* Unbounded is a wide face: the extra tracking that suited the previous condensed display font
+   would push numbers and labels out of their boxes. Display text uses the Üçlük Devrimi site's
+   slightly tight tracking instead, whatever tracking utility a component sets. */
+.font-display {
+  letter-spacing: -0.01em !important;
 }

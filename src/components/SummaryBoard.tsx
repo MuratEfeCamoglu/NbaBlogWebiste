@@ -169,7 +169,7 @@ function Stat({
         {label}
       </dt>
       <dd
-        className={`font-display text-4xl leading-none font-extrabold tabular-nums ${tone}`}
+        className={`font-display text-3xl leading-none font-extrabold tabular-nums ${tone}`}
       >
         {value}
       </dd>
@@ -226,7 +226,7 @@ function Warnings({ summary, draft }: { summary: Summary; draft: Draft }) {
     >
       <h2
         id="summary-warnings"
-        className="font-display text-warn text-xl font-bold tracking-[0.06em]"
+        className="font-display text-warn text-lg font-bold tracking-[0.06em]"
       >
         {tr.summary.warn.title}
       </h2>
@@ -259,7 +259,7 @@ function SummaryLine({ row }: { row: SummaryRow }) {
             : ""
       }`}
     >
-      <div className="font-display text-ink-muted text-right text-xl font-bold tabular-nums sm:text-2xl">
+      <div className="font-display text-ink-muted text-right text-base font-bold tabular-nums sm:text-xl">
         {row.rank ?? "–"}
       </div>
       <TeamBadge teamId={row.teamId} />
@@ -272,18 +272,18 @@ function SummaryLine({ row }: { row: SummaryRow }) {
         </div>
         <div
           lang="en"
-          className="font-display truncate text-lg leading-none font-bold tracking-[0.03em] uppercase sm:text-xl"
+          className="font-display truncate text-sm leading-none font-bold uppercase sm:text-lg"
         >
           {team.name}
         </div>
       </div>
-      <div className="font-display text-right text-xl font-extrabold tabular-nums sm:text-2xl">
+      <div className="font-display text-right text-base font-extrabold tabular-nums sm:text-lg">
         {formatLine(row.line)}
       </div>
       <div className="flex flex-col gap-1">
         {row.side ? (
           <span
-            className={`font-display flex h-7 items-center justify-center rounded-lg text-sm font-bold tracking-[0.06em] sm:h-8 sm:text-base sm:tracking-[0.08em] ${
+            className={`font-display flex h-7 items-center justify-center rounded-lg text-[11px] font-bold sm:h-8 sm:text-sm ${
               row.side === "over"
                 ? "bg-over text-over-ink"
                 : "bg-under text-under-ink"
@@ -311,7 +311,7 @@ function SummaryLine({ row }: { row: SummaryRow }) {
         className={`max-sm:hidden ${tone}`}
       />
       <div
-        className={`font-display text-right text-xl font-bold tabular-nums sm:text-2xl ${
+        className={`font-display text-right text-base font-bold tabular-nums sm:text-lg ${
           row.conflict ? "text-warn" : ""
         }`}
       >

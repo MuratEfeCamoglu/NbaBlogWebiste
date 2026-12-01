@@ -24,14 +24,14 @@ export function WinTotalMeter({ total }: { total: number }) {
         <div className="font-display flex items-baseline gap-2.5 font-extrabold tabular-nums">
           <span
             data-testid="win-total"
-            className={`text-5xl leading-none sm:text-6xl ${off ? "text-warn" : "text-ink"}`}
+            className={`text-4xl leading-none sm:text-5xl ${off ? "text-warn" : "text-ink"}`}
           >
             {total}
           </span>
-          <span className="text-ink-faint text-3xl">/</span>
-          <span className="text-ink-soft text-3xl">{TOTAL_WINS}</span>
+          <span className="text-ink-faint text-2xl">/</span>
+          <span className="text-ink-soft text-2xl">{TOTAL_WINS}</span>
           <span
-            className={`ml-1.5 rounded-md px-2 py-0.5 text-xl ${
+            className={`ml-1.5 rounded-md px-2 py-0.5 text-base ${
               off ? "bg-warn text-warn-ink" : "bg-border text-ink-soft"
             }`}
           >
@@ -86,7 +86,7 @@ export function WinTotalMeter({ total }: { total: number }) {
         </svg>
         <div className="flex flex-col gap-1">
           <div
-            className={`font-display text-xl font-bold tracking-[0.06em] ${
+            className={`font-display text-base font-bold ${
               off ? "text-warn" : "text-ink"
             }`}
           >

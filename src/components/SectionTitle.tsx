@@ -12,7 +12,7 @@ export function SectionTitle({
   return (
     <h2
       id={id}
-      className="font-display flex flex-wrap items-baseline gap-x-3.5 gap-y-1 text-3xl leading-none font-extrabold tracking-[0.04em] sm:text-4xl"
+      className="font-display flex flex-wrap items-baseline gap-x-3.5 gap-y-1 text-2xl leading-none font-extrabold sm:text-3xl"
     >
       {section.division
         ? tr.division[section.division]

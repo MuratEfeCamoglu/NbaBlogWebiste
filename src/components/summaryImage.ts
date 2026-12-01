@@ -16,17 +16,17 @@ export type ImageVariant = "all" | "ranking" | "picks";
 
 // Colors mirror the @theme tokens in globals.css (a canvas cannot read Tailwind classes).
 const COLOR = {
-  bg: "#070B14",
-  surface: "#0A0F1B",
-  surfaceRaised: "#0D1322",
-  border: "#1E2840",
-  ink: "#EEF2F8",
-  inkSoft: "#B4BFD2",
-  inkMuted: "#8D9AB2",
-  inkFaint: "#6E7C98",
-  over: "#FF8A3D",
+  bg: "#0A1022",
+  surface: "#0F172D",
+  surfaceRaised: "#111A33",
+  border: "#243050",
+  ink: "#E8EDF7",
+  inkSoft: "#C2CBE0",
+  inkMuted: "#9AA6C2",
+  inkFaint: "#75829F",
+  over: "#FF7A3D",
   overInk: "#1C0D02",
-  under: "#5AAEFF",
+  under: "#7EA6FF",
   underInk: "#03111F",
   warn: "#FFD447",
 };
@@ -38,6 +38,12 @@ const SECTION_TITLE_HEIGHT = 64;
 const SECTION_GAP = 28;
 const LABEL_ROW_HEIGHT = 40;
 const ROW_HEIGHT = 70;
+/**
+ * The column positions below were laid out for a condensed display face. Unbounded is about
+ * 1.6x wider, so display text on the canvas is drawn at this fraction of its nominal size to
+ * keep every label inside its column.
+ */
+const DISPLAY_SCALE = 0.6;
 const LOGO_TILE = 50;
 const STAR_PATH =
   "M12 2.8l2.83 5.73 6.33.92-4.58 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z";
@@ -78,8 +84,8 @@ function fontFamilies() {
   const read = (name: string, fallback: string) =>
     style.getPropertyValue(name).trim() || fallback;
   return {
-    display: `${read("--font-barlow-condensed", "Arial Narrow")}, sans-serif`,
-    sans: `${read("--font-inter", "system-ui")}, sans-serif`,
+    display: `${read("--font-unbounded", "Segoe UI")}, sans-serif`,
+    sans: `${read("--font-manrope", "system-ui")}, sans-serif`,
   };
 }
 
@@ -128,7 +134,7 @@ export async function renderSummaryImage(
     layout(variant);
   const font = fontFamilies();
   const display = (weight: number, size: number) =>
-    `${weight} ${size}px ${font.display}`;
+    `${weight} ${Math.round(size * DISPLAY_SCALE)}px ${font.display}`;
   const sans = (weight: number, size: number) =>
     `${weight} ${size}px ${font.sans}`;
 

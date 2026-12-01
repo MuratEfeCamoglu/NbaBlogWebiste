@@ -1,6 +1,6 @@
 # TASARIM.md — Görsel Sistem
 
-Bu dosya sitenin görsel dilini tanımlar. Kaynağı, proje klasöründeki `NBA Sezon Öncesi Tahmin.html` prototipidir (Alt/Üst ekranı, 1440 px). Token'ların koddaki karşılığı `src/app/globals.css` içindeki `@theme` bloğudur; renk veya font değeri bileşen içine elle yazılmaz.
+Bu dosya sitenin görsel dilini tanımlar. **2026-12:** Palet ve fontlar, uygulamayı `/altust` altında sunan NBA Üçlük Devrimi sitesine (nba-ppg-tahmin.vercel.app) uyarlandı: gece laciverti zemin, top turuncusu (Üst), saha mavisi (Alt), Unbounded başlıklar, Manrope gövde, arka planda iki yumuşak renk bulutu. Unbounded dar fonttan ~1,6 kat geniş olduğu için ölçek tablosundaki boyutlar bir-iki basamak küçültüldü; güncel değerler bileşenlerdedir. Kaynağı, proje klasöründeki `NBA Sezon Öncesi Tahmin.html` prototipidir (Alt/Üst ekranı, 1440 px). Token'ların koddaki karşılığı `src/app/globals.css` içindeki `@theme` bloğudur; renk veya font değeri bileşen içine elle yazılmaz.
 
 ## 1. İlkeler
 
@@ -14,23 +14,23 @@ Bu dosya sitenin görsel dilini tanımlar. Kaynağı, proje klasöründeki `NBA 
 
 | Token (Tailwind)      | Değer                 | Kullanım                                                   |
 | --------------------- | --------------------- | ---------------------------------------------------------- |
-| `bg`                  | `#070B14`             | Sayfa zemini                                               |
-| `surface`             | `#0A0F1B`             | Tablo / kart gövdesi                                       |
-| `surface-raised`      | `#0D1322`             | Tablo başlığı, sekme zemini, gösterge kartı                |
-| `surface-active`      | `#131B2D`             | Aktif adım, ilerleme çubuğu zemini                         |
-| `border`              | `#1E2840`             | Varsayılan çizgi                                           |
-| `border-strong`       | `#2A3654`             | Düğme ve giriş kenarlığı                                   |
-| `ink`                 | `#EEF2F8`             | Ana metin; birincil düğme zemini                           |
-| `ink-soft`            | `#B4BFD2`             | Açıklama metni                                             |
-| `ink-muted`           | `#8D9AB2`             | Etiket, üst başlık                                         |
-| `ink-faint`           | `#6E7C98`             | Sıra numarası, yer tutucu — yalnızca büyük/dekoratif metin |
-| `over` / `over-ink`   | `#FF8A3D` / `#1C0D02` | **Üst** (turuncu zemin, koyu yazı)                         |
-| `under` / `under-ink` | `#5AAEFF` / `#03111F` | **Alt** (mavi zemin, koyu yazı)                            |
+| `bg`                  | `#0A1022`             | Sayfa zemini                                               |
+| `surface`             | `#0F172D`             | Tablo / kart gövdesi                                       |
+| `surface-raised`      | `#111A33`             | Tablo başlığı, sekme zemini, gösterge kartı                |
+| `surface-active`      | `#18223F`             | Aktif adım, ilerleme çubuğu zemini                         |
+| `border`              | `#243050`             | Varsayılan çizgi                                           |
+| `border-strong`       | `#2F4566`             | Düğme ve giriş kenarlığı                                   |
+| `ink`                 | `#E8EDF7`             | Ana metin; birincil düğme zemini                           |
+| `ink-soft`            | `#C2CBE0`             | Açıklama metni                                             |
+| `ink-muted`           | `#9AA6C2`             | Etiket, üst başlık                                         |
+| `ink-faint`           | `#75829F`             | Sıra numarası, yer tutucu — yalnızca büyük/dekoratif metin |
+| `over` / `over-ink`   | `#FF7A3D` / `#1C0D02` | **Üst** (turuncu zemin, koyu yazı)                         |
+| `under` / `under-ink` | `#7EA6FF` / `#03111F` | **Alt** (mavi zemin, koyu yazı)                            |
 | `warn` / `warn-ink`   | `#FFD447` / `#1A1400` | Uyarı (1230 sapması, tutarsız seçim)                       |
 
-Seçili satır zemini: Üst `rgba(255,138,61,0.05)`, Alt `rgba(90,174,255,0.05)`. Uyarı kutusu: zemin `rgba(255,212,71,0.08)`, kenarlık `rgba(255,212,71,0.4)`, metin `#F3E7B8`.
+Seçili satır zemini: Üst `rgba(255,122,61,0.05)`, Alt `rgba(126,166,255,0.05)`. Uyarı kutusu: zemin `rgba(255,212,71,0.08)`, kenarlık `rgba(255,212,71,0.4)`, metin `#F3E7B8`.
 
-Kontrast (zemin `#070B14` üzerinde): `ink` ≈ 17:1, `ink-soft` ≈ 10:1, `ink-muted` ≈ 6.6:1 — hepsi WCAG AA. `ink-faint` ≈ 4.4:1 olduğu için gövde metninde kullanılmaz.
+Kontrast (zemin `#0A1022` üzerinde; değerler önceki paletten, yeni tonlar aynı aralıkta): `ink` ≈ 17:1, `ink-soft` ≈ 10:1, `ink-muted` ≈ 6.6:1 — hepsi WCAG AA. `ink-faint` ≈ 4.4:1 olduğu için gövde metninde kullanılmaz.
 
 ### Takım renkleri ve logoları
 
@@ -38,12 +38,13 @@ Kontrast (zemin `#070B14` üzerinde): `ink` ≈ 17:1, `ink-soft` ≈ 10:1, `ink-
 
 ## 3. Tipografi
 
-| Rol                          | Font                                  | Ağırlık         | Not                                      |
-| ---------------------------- | ------------------------------------- | --------------- | ---------------------------------------- |
-| Başlık, rakam, düğme, etiket | **Barlow Condensed** (`font-display`) | 600 / 700 / 800 | BÜYÜK HARF, `letter-spacing` 0.03–0.08em |
-| Gövde                        | **Inter** (`font-sans`)               | 400 / 500 / 600 |                                          |
+| Rol                          | Font                             | Ağırlık               | Not                                                |
+| ---------------------------- | -------------------------------- | --------------------- | -------------------------------------------------- |
+| Başlık, rakam, düğme, etiket | **Unbounded** (`font-display`)   | 500 / 600 / 700 / 800 | BÜYÜK HARF, `letter-spacing` −0.01em (globals.css) |
+| Gövde                        | **Manrope** (`font-sans`)        | 400 / 500 / 600       |                                                    |
+| Veri (yedek)                 | **JetBrains Mono** (`font-mono`) | 400 / 500             |                                                    |
 
-- İkisi de açık lisanslı (OFL) Google fontu; `next/font` ile `latin` + `latin-ext` alt kümeleri yüklenir (ğ, ı, İ, ş için şart).
+- Üçü de açık lisanslı (OFL) Google fontu; `next/font` ile `latin` + `latin-ext` alt kümeleri yüklenir (ğ, ı, İ, ş için şart).
 - Rakamlar her zaman `tabular-nums`.
 - Büyük harfli metinler `tr.ts` içinde büyük harfle yazılır (İ/I ayrımı CSS'e bırakılmaz).
 

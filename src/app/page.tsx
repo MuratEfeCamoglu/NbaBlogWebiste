@@ -15,7 +15,7 @@ export default function HomePage() {
           <p className="text-ink-muted text-[13px] font-semibold tracking-[0.14em]">
             {tr.home.eyebrow(SEASON.id)}
           </p>
-          <h1 className="font-display max-w-[900px] text-6xl leading-[0.9] font-extrabold tracking-[0.01em] sm:text-7xl lg:text-8xl">
+          <h1 className="font-display max-w-[1040px] text-[2rem] leading-[0.95] font-extrabold sm:text-6xl lg:text-7xl">
             {tr.home.title}
           </h1>
           <p className="text-ink-soft mt-2 max-w-[620px] text-[15px] leading-[1.55] sm:text-[17px]">
@@ -23,7 +23,7 @@ export default function HomePage() {
           </p>
           <Link
             href="/siralama"
-            className="bg-ink text-bg font-display mt-4 flex h-13 w-full items-center justify-center gap-2 rounded-xl px-7 sm:w-fit text-xl font-extrabold tracking-[0.08em] hover:bg-white"
+            className="bg-ink text-bg font-display mt-4 flex h-13 w-full items-center justify-center gap-2 rounded-xl px-7 sm:w-fit text-base font-extrabold sm:text-lg tracking-[0.08em] hover:bg-white"
           >
             {tr.home.start}
           </Link>
@@ -42,10 +42,10 @@ export default function HomePage() {
                 key={step.number}
                 className="border-border bg-surface-raised flex flex-col gap-2 rounded-2xl border p-5 sm:p-6"
               >
-                <span className="font-display text-ink-faint text-3xl font-bold tabular-nums">
+                <span className="font-display text-ink-faint text-2xl font-bold tabular-nums">
                   {step.number}
                 </span>
-                <span className="font-display text-2xl font-bold tracking-[0.06em]">
+                <span className="font-display text-lg font-bold sm:text-xl">
                   {step.title}
                 </span>
                 <span className="text-ink-soft text-sm leading-[1.5]">
@@ -74,7 +74,7 @@ export default function HomePage() {
                 key={conference}
                 className="border-border bg-surface flex flex-col gap-5 rounded-2xl border p-4 sm:p-6"
               >
-                <h3 className="font-display flex items-baseline gap-3 text-4xl leading-none font-extrabold tracking-[0.04em]">
+                <h3 className="font-display flex items-baseline gap-3 text-2xl leading-none font-extrabold sm:text-3xl">
                   {tr.conference[conference]}
                   <span className="text-ink-muted text-lg font-semibold tracking-[0.1em]">
                     {tr.conference.suffix}

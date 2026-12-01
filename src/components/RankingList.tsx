@@ -194,7 +194,7 @@ function RankingRow({
           ))}
         </svg>
       </button>
-      <span className="font-display text-ink-muted w-6 shrink-0 text-right text-2xl font-bold tabular-nums sm:w-8 sm:text-3xl">
+      <span className="font-display text-ink-muted w-8 shrink-0 text-right text-lg font-bold tabular-nums sm:w-11 sm:text-2xl">
         {rank}
       </span>
       <TeamBadge teamId={teamId} />
@@ -207,7 +207,7 @@ function RankingRow({
         </span>
         <span
           lang="en"
-          className="font-display truncate text-xl leading-none font-bold tracking-[0.03em] uppercase sm:text-2xl"
+          className="font-display truncate text-base leading-none font-bold uppercase sm:text-xl"
         >
           {team.name}
         </span>
@@ -215,7 +215,7 @@ function RankingRow({
       {projectedWins !== undefined && (
         <span
           title={conflict ? tr.ranking.conflictMark : undefined}
-          className={`font-display flex w-9 shrink-0 flex-col items-end text-xl leading-none font-bold tabular-nums sm:w-10 sm:text-2xl ${
+          className={`font-display flex w-12 shrink-0 flex-col items-end text-base leading-none font-bold tabular-nums sm:w-14 sm:text-xl ${
             conflict ? "text-warn" : "text-ink-soft"
           }`}
         >

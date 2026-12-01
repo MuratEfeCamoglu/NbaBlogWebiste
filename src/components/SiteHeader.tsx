@@ -26,10 +26,10 @@ export function SiteHeader({ current }: { current?: Step }) {
         aria-label={tr.brand.homeLabel}
         className="flex items-center gap-3"
       >
-        <span className="bg-ink text-bg font-display flex h-8 items-center rounded-lg px-2.5 text-lg font-extrabold tracking-[0.04em]">
+        <span className="bg-ink text-bg font-display flex h-8 items-center rounded-lg px-2.5 text-base font-extrabold tracking-[0.04em]">
           {shortSeason(SEASON.id)}
         </span>
-        <span className="font-display text-[22px] font-bold tracking-[0.08em]">
+        <span className="font-display text-base font-bold sm:text-lg">
           {tr.brand.name}
         </span>
       </Link>
@@ -38,7 +38,7 @@ export function SiteHeader({ current }: { current?: Step }) {
         aria-label={tr.nav.label}
         className="order-last w-full lg:order-none lg:w-auto"
       >
-        <ol className="font-display grid grid-cols-3 gap-1 text-[15px] font-semibold tracking-[0.06em] sm:text-[17px] sm:tracking-[0.08em] lg:flex lg:gap-2">
+        <ol className="font-display grid grid-cols-3 gap-1 text-[11px] font-semibold sm:text-sm lg:flex lg:gap-2">
           {STEPS.map((step) => (
             <li key={step.id}>
               <Link
@@ -66,7 +66,7 @@ export function SiteHeader({ current }: { current?: Step }) {
         </span>
         <time
           dateTime={SEASON.lockAt}
-          className="font-display text-base font-bold whitespace-nowrap tabular-nums sm:text-xl"
+          className="font-display text-sm font-bold whitespace-nowrap tabular-nums sm:text-base"
         >
           {lockText}
         </time>

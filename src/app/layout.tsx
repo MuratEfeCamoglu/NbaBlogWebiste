@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Inter } from "next/font/google";
+import { JetBrains_Mono, Manrope, Unbounded } from "next/font/google";
 import { tr } from "@/i18n/tr";
 import "./globals.css";
 
-// latin-ext carries the Turkish letters (ğ, ı, İ, ş).
-const inter = Inter({
-  variable: "--font-inter",
+// Same type system as the NBA Üçlük Devrimi site. latin-ext carries the Turkish letters
+// (ğ, ı, İ, ş).
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin", "latin-ext"],
 });
 
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
+const unbounded = Unbounded({
+  variable: "--font-unbounded",
   subsets: ["latin", "latin-ext"],
-  weight: ["600", "700", "800"],
+  weight: ["500", "600", "700", "800"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
@@ -26,7 +32,7 @@ export default function RootLayout({
   return (
     <html
       lang="tr"
-      className={`${inter.variable} ${barlowCondensed.variable} h-full antialiased`}
+      className={`${manrope.variable} ${unbounded.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

@@ -76,7 +76,7 @@ export function OverUnderBoard() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setFilter(option)}
-                    className={`font-display flex h-11 items-center gap-2 rounded-[9px] px-3.5 text-lg sm:px-5 font-bold tracking-[0.08em] ${
+                    className={`font-display flex h-11 items-center gap-2 rounded-[9px] px-3.5 text-sm sm:px-5 sm:text-base font-bold ${
                       selected
                         ? "bg-ink text-bg"
                         : "text-ink-soft hover:text-ink"
@@ -98,7 +98,7 @@ export function OverUnderBoard() {
           </div>
           <div className="flex items-center gap-4">
             <span className="text-ink-soft text-sm">
-              <strong className="font-display text-ink text-[22px] font-bold">
+              <strong className="font-display text-ink text-lg font-bold">
                 {summary.pickedCount}
               </strong>{" "}
               {tr.picks.pickedOf(summary.teamCount)}
@@ -130,7 +130,7 @@ export function OverUnderBoard() {
                   section={section}
                 />
                 <div className="text-ink-soft text-sm">
-                  <strong className="font-display text-ink text-xl font-bold">
+                  <strong className="font-display text-ink text-lg font-bold">
                     {section.rows.filter((row) => row.side).length}
                   </strong>{" "}
                   {tr.picks.conferencePicked(section.rows.length)}

@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 
 /** Secondary button in the sticky action bar: compact on phones, full size from `sm`. */
 export const ACTION_BUTTON =
-  "border-border-strong font-display hover:bg-surface-active flex h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-base font-bold tracking-[0.04em] whitespace-nowrap sm:h-13 sm:gap-2 sm:px-6 sm:text-xl sm:tracking-[0.08em]";
+  "border-border-strong font-display hover:bg-surface-active flex h-11 items-center justify-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold whitespace-nowrap sm:h-13 sm:gap-2 sm:px-6 sm:text-base";
 
 /** Primary (filled) button in the sticky action bar. */
 export const ACTION_PRIMARY =
-  "bg-ink text-bg font-display flex h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-base font-extrabold tracking-[0.04em] whitespace-nowrap hover:bg-white sm:h-13 sm:gap-2 sm:px-7 sm:text-xl sm:tracking-[0.08em]";
+  "bg-ink text-bg font-display flex h-11 items-center justify-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold whitespace-nowrap hover:bg-white sm:h-13 sm:gap-2 sm:px-7 sm:text-base";
 
 /**
  * Bottom bar of a step page. On phones it shrinks to one row of buttons so it
