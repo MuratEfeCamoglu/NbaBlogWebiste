@@ -63,11 +63,14 @@ Tahminler, sezonun ilk maçının başlama anında kilitlenir: **20 Ekim 2026 Sa
 
 ## Kurulum
 
-Node.js 22 ile geliştirildi.
+Node.js 22 ile geliştirildi. Proje [Nba_PPG_Tahmin](../../README.md) deposunun `projeler/altust`
+klasöründe durur; komutlar bu klasörde çalıştırılır. Uygulama `/altust` alt yolunda yayınlanır
+(nba-ppg-tahmin.vercel.app/altust), bu yüzden yerelde de adres `/altust` ile başlar.
 
 ```bash
+cd projeler/altust
 npm install
-npm run dev        # http://localhost:3000
+npm run dev        # http://localhost:3000/altust
 ```
 
 | Komut               | Ne yapar                                        |
