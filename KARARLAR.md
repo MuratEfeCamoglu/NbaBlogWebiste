@@ -340,3 +340,25 @@ Sınır: Alt/Üst'ün tarayıcı testleri gerçek saati kullanır; 20 Ekim 2026 
 kilitlenmemiş akışı deneyen testler bugün değiştirilmemiş kodda da başarısız. Kilit tarihi geçici
 olarak ileri alınınca 35 testten 32'si geçti; kalan ikisi (mobil özet resmi indirme) değiştirilmemiş
 kodda da aynı şekilde başarısız, biri de geçici tarihi kontrol eden test.
+
+## K-053 · Alt/Üst React'tan HTML'e; Fantezi ve Alt/Üst için ortak sade görünüm · 2026-12-02
+Durum: Kullanıcı Fantezi ve Alt/Üst'ün görselliğinin sade, modern, bol animasyonlu, renk uyumlu ve
+mobilde düzgün olmasını; React ile yazılmış Alt/Üst'ün HTML'e çevrilmesini ve gereken
+kütüphanelerin kullanılmasını istedi.
+Karar: Alt/Üst Next.js/React'tan çıkarıldı: dört statik HTML sayfası (`index`, `siralama`,
+`alt-ust`, `ozet`), her birinin TypeScript betiği, Vite ile derleme (`dist/altust/`). İş mantığı,
+veri, metinler ve PNG oluşturucu aynen kaldı. Kütüphaneler: SortableJS (dokunmatik dahil
+sürükle-bırak; klavyeyle taşıma kendi kodu), Motion (giriş, kaydırınca açılma, sayaç, yaylanma),
+Fontsource (fontlar derlemeyle gelir). CSS mobil öncelikli tek dosya. Uçtan uca testler sabit bir
+tarihte çalışacak şekilde düzeltildi (kilit geçtiği için gerçek saatle kırılıyorlardı); 36/36
+geçiyor. Fantezi'ye kütüphane eklenmedi: kendi kuralı (çevrimdışı, harici kütüphane yok, animasyon
+150–250 ms) korunarak başlık, sekmeler, anahtarlar, kartlar ve tablo Alt/Üst ile aynı görünüme
+getirildi. Ortak değerler `docs/TASARIM.md`'de.
+Gerekçe: Kullanıcı isteği; React katmanı yalnızca arayüzdü, mantık zaten çerçeveden bağımsızdı.
+Fantezi'nin mevcut animasyonları kütüphanesiz çalışıyor; kütüphane eklemek kuralını bozacak, yeni
+bir şey kazandırmayacaktı.
+Alternatifler: Alt/Üst'ü lit-html gibi bir şablon kütüphanesiyle yazmak (SortableJS'in DOM'u
+taşımasıyla çakışır) ve elle yazılmış tek bir dev HTML dosyası (test edilen mantık ayrı modüllerde
+kalmalı) reddedildi.
+Not: Vercel'deki `nbaaltust` projesi `projeler/altust/vercel.json` ile Vite olarak derlenir
+(çerçeve, komutlar ve çıktı dizini dosyada); panelde değişiklik gerekmez.

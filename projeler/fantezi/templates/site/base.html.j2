@@ -27,13 +27,13 @@
 </nav>
 <header class="topband">
   <div class="wrap topband-inner">
-    <a class="brand" href="index.html"><span class="brand-name">9-Cat <span>Değer</span></span></a>
+    <a class="brand" href="index.html"><span class="brand-season">{{ season[2:] | replace("-", "–") }}</span><span class="brand-name">9-Cat <span>Değer</span></span></a>
     <ul class="facts" aria-label="Veri ve lig bilgisi">
       <li><strong>{{ season }}</strong> normal sezonu</li>
       <li><strong>{{ league.num_teams }} takım × {{ league.roster_size }}</strong> kadro</li>
       <li>Veri tarihi <strong>{{ data_as_of }}</strong></li>
     </ul>
-    <nav aria-label="Sayfalar">
+    <nav class="page-tabs" aria-label="Sayfalar">
       <a href="index.html"{% if page == "index.html" %} aria-current="page"{% endif %}>Sıralama</a>
       <a href="hesaplama.html"{% if page == "hesaplama.html" %} aria-current="page"{% endif %}>Hesaplama</a>
       <a href="Deger.pdf">PDF</a>

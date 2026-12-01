@@ -8,6 +8,8 @@
   --renk-yuzey: #111a33;
   --renk-yuzey-2: #18223f;
   --renk-yuzey-3: #1f2b4d;
+  --renk-cam: rgba(17, 26, 51, 0.72);
+  --renk-cam-koyu: rgba(17, 26, 51, 0.86);
   --renk-cizgi: #243050;
   --renk-metin: #e8edf7;
   --renk-metin-soluk: #9aa6c2;
@@ -88,6 +90,8 @@
     --renk-yuzey: #ffffff;
     --renk-yuzey-2: #eef1f8;
     --renk-yuzey-3: #e3e8f3;
+  --renk-cam: rgba(255, 255, 255, 0.78);
+  --renk-cam-koyu: rgba(255, 255, 255, 0.9);
     --renk-cizgi: #dde3f0;
     --renk-metin: #0b1430;
     --renk-metin-soluk: #56617e;
@@ -117,6 +121,8 @@
   --renk-yuzey: #ffffff;
   --renk-yuzey-2: #eef1f8;
   --renk-yuzey-3: #e3e8f3;
+  --renk-cam: rgba(255, 255, 255, 0.78);
+  --renk-cam-koyu: rgba(255, 255, 255, 0.9);
   --renk-cizgi: #dde3f0;
   --renk-metin: #0b1430;
   --renk-metin-soluk: #56617e;
@@ -404,7 +410,7 @@ button {
 
 .brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--aralik-2);
   color: var(--renk-metin);
   text-decoration: none;
@@ -420,6 +426,19 @@ button {
 
 .brand-name span {
   color: var(--renk-vurgu-metin);
+}
+
+.brand-season {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--aralik-1) var(--aralik-2);
+  border-radius: var(--yaricap-kucuk);
+  background: var(--renk-metin);
+  color: var(--renk-zemin);
+  font-family: var(--font-baslik);
+  font-size: var(--yazi-sm);
+  font-weight: 700;
+  line-height: 1;
 }
 
 .facts {
@@ -442,10 +461,14 @@ button {
   display: flex;
   gap: var(--aralik-1);
   margin-left: auto;
+  padding: var(--aralik-1);
+  border: var(--cizgi) solid var(--renk-cizgi);
+  border-radius: var(--yaricap);
+  background: var(--renk-cam);
 }
 
 .topband nav a {
-  padding: var(--aralik-1) var(--aralik-3);
+  padding: var(--aralik-2) var(--aralik-4);
   border-radius: var(--yaricap-kucuk);
   color: var(--renk-metin-soluk);
   text-decoration: none;
@@ -462,8 +485,8 @@ button {
 }
 
 .topband nav a[aria-current="page"] {
-  color: var(--renk-metin);
-  box-shadow: inset 0 -2px 0 var(--renk-vurgu);
+  color: var(--renk-zemin);
+  background: var(--renk-metin);
 }
 
 .theme-toggle {
@@ -498,12 +521,25 @@ button {
 }
 
 .eyebrow {
-  margin: 0 0 var(--aralik-1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aralik-2);
+  margin: 0 0 var(--aralik-2);
   color: var(--renk-vurgu-metin);
-  font-size: var(--yazi-xs);
+  font-family: var(--font-mono);
+  font-size: var(--yazi-2xs);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0.25rem rgba(var(--renk-vurgu-rgb), 0.2);
 }
 
 .page-head h1 {
@@ -555,7 +591,9 @@ button {
 }
 
 .card {
-  background: var(--renk-yuzey);
+  background: var(--renk-cam);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   border: var(--cizgi) solid var(--renk-cizgi);
   border-radius: var(--yaricap);
   box-shadow:
@@ -682,7 +720,9 @@ button {
   gap: var(--aralik-2) var(--aralik-3);
   margin: var(--aralik-4) 0 var(--aralik-3);
   padding: var(--aralik-3) var(--aralik-4);
-  background: var(--renk-yuzey);
+  background: var(--renk-cam-koyu);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
   border: var(--cizgi) solid var(--renk-cizgi);
   border-radius: var(--yaricap);
   box-shadow: 0 8px 20px var(--renk-golge);
@@ -699,9 +739,11 @@ button {
 
 .segmented {
   display: inline-flex;
-  padding: var(--aralik-0);
-  border-radius: var(--yaricap-kucuk);
-  background: var(--renk-yuzey-3);
+  gap: var(--aralik-0);
+  padding: var(--aralik-1);
+  border: var(--cizgi) solid var(--renk-cizgi);
+  border-radius: var(--yaricap);
+  background: var(--renk-cam);
 }
 
 .segmented button {
@@ -718,8 +760,8 @@ button {
 }
 
 .segmented button[aria-pressed="true"] {
-  background: var(--renk-vurgu);
-  color: var(--renk-vurgu-uzeri);
+  background: var(--renk-metin);
+  color: var(--renk-zemin);
 }
 
 .field input,
@@ -825,11 +867,12 @@ td {
 }
 
 thead th {
-  background: var(--renk-yuzey-3);
-  color: var(--renk-metin);
-  font-size: var(--yazi-xs);
+  background: var(--renk-yuzey-2);
+  color: var(--renk-metin-soluk);
+  font-family: var(--font-mono);
+  font-size: var(--yazi-2xs);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 

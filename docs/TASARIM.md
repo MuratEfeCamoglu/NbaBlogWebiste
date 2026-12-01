@@ -10,7 +10,7 @@ belgedeki değerlerin her sitede aynı yazılmasıyla sağlanır. Bir değer de�
 | Ana sayfa, günlük | `site/blog_sablon.html` (`<style>`) |
 | Üçlük Devrimi | `site/sablon.html` (`<style>`) |
 | Fantezi | `projeler/fantezi/templates/site/style.css` (`--renk-*` değişkenleri) |
-| Alt/Üst | `projeler/altust/src/app/globals.css` (`@theme` + ortak bloklar) |
+| Alt/Üst | `projeler/altust/src/styles/main.css` (`:root` token'ları) |
 
 ## Renk
 
@@ -37,8 +37,8 @@ Alt/Üst yalnızca koyu temayı kullanır.
 - **JetBrains Mono**: küçük üst etiketler, veri ve kod.
 - Günlük ve ana sayfadaki uzun okuma metinleri **Newsreader** (serif) ile yazılır.
 
-Fantezi fontları yerel woff2 dosyalarıdır (çevrimdışı çalışma kuralı); diğer iki site Google
-Fonts'tan yükler.
+Fantezi fontları yerel woff2 dosyalarıdır (çevrimdışı çalışma kuralı); Alt/Üst onları Fontsource
+paketleriyle derlemeye katar; ana site Google Fonts'tan yükler.
 
 ## Üst menü: "NBA Projeleri"
 
@@ -68,6 +68,11 @@ no-preference` içinde; hareket azaltılmışsa içerik doğrudan görünür.
 | Liste ve tablo satırları | ilk 16 satır 35 ms arayla belirir |
 | Kaydırınca görünen bloklar | `IntersectionObserver` ile görünür alana girince açılır (`.acil` / `data-acil`) |
 | Fantezi ilk 10 kartı | kategori çubukları tabandan büyür, değer sıfırdan sayar |
+| Alt/Üst | Motion kütüphanesi: giriş, kaydırınca açılma, toplam galibiyet sayacı, seçilen taraf ve yıldızda kısa yaylanma, sürüklemede SortableJS animasyonu |
+
+Ortak öğeler: marka çipi (sezon, ör. `25–26`, açık zemin üstünde koyu yazı) ve sayfa sekmeleri
+(çerçeveli hap; seçili sekme açık zemin, koyu yazı). Mod ve görünüm anahtarları aynı "açık hap"
+görünümünü kullanır. Kartlar ve yapışkan çubuklar yarı saydam cam yüzeydir (`backdrop-filter`).
 
 Kurallar:
 

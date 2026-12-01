@@ -212,7 +212,7 @@ sunar (`vercel.json`, derleme adımı yok).
   Grafikler tarayıcıda JSON'dan SVG olarak çizilir ve koyu temayı destekler.
 - **NBA Günlüğü** (`site/blog/`): kişisel notlar.
 - **Diğer projeler** (`projeler/`): Fantezi 9-cat (`projeler/fantezi`, Python → statik site) ve
-  Alt/Üst (`projeler/altust`, Next.js) bu depoda, geçmişleriyle birlikte duruyor. Her biri kendi
+  Alt/Üst (`projeler/altust`, HTML + TypeScript, Vite) bu depoda, geçmişleriyle birlikte duruyor. Her biri kendi
   Vercel projesiyle yayınlanır ve bu site `/fantezi/` ile `/altust` adreslerinden onları aynı alan
   adı altında gösterir. Kurulum ve testler için klasörlerdeki README'lere bakın.
 
@@ -303,7 +303,7 @@ tests/                # pytest (sentetik birim testleri + gerçek veri + çıkt�
 data/raw/             # API önbelleği (silinmez) · data/processed/ birleşik tablo
 projeler/             # aynı alan adında sunulan diğer NBA projeleri (kendi testleri ve Vercel projeleri)
   fantezi/            #   Fantezi 9-cat değerleri: Python → statik output/site/ → /fantezi
-  altust/             #   Sezon öncesi Alt/Üst tahmin oyunu: Next.js → /altust
+  altust/             #   Sezon öncesi Alt/Üst tahmin oyunu: HTML + TypeScript (Vite) → /altust
 docs/TASARIM.md       # üç sitenin ortak tasarım dili: renkler, fontlar, üst menü, hareket
 CLAUDE.md, İskelet.md, .claude/agents/Agent.md   # proje rehberi ve otonom ajan tanımı
 KARARLAR.md           # her kararın gerekçesi

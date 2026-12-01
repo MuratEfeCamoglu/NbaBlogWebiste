@@ -67,7 +67,7 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 ├── projeler/                  # Ayrı NBA projeleri, geçmişleriyle taşındı (K-051); kendi kuralları,
 │   │                          # testleri ve Vercel projeleri var; bu projenin make hedefleri dokunmaz
 │   ├── fantezi/               # Fantezi 9-cat değerleri (Python → statik output/site/) → /fantezi
-│   └── altust/                # Sezon öncesi Alt/Üst tahmin oyunu (Next.js, basePath /altust)
+│   └── altust/                # Sezon öncesi Alt/Üst tahmin oyunu (HTML + TypeScript, Vite; /altust)
 └── logs/
     ├── DURUM.md               # Anlık durum
     ├── ilerleme.md            # Kronolojik günlük (yalnızca eklenir)
