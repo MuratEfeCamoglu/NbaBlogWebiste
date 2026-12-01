@@ -266,8 +266,8 @@ def menu_html(kok: str, site: dict[str, Any], aktif: str) -> str:
     """
     ogeler = (("gunluk", "Günlük", f"{kok}blog/index.html", False),
               ("analiz", "Üçlük Devrimi", f"{kok}{site['analiz_sayfa']}", False),
-              ("fantezi", "Fantezi", str(site["fantezi_url"]), True),
-              ("alt_ust", "Alt/Üst", str(site["alt_ust_url"]), True))
+              ("fantezi", "Fantezi", f"{kok}{site['fantezi_url']}", False),
+              ("alt_ust", "Alt/Üst", f"{kok}{site['alt_ust_url']}", False))
     parca = []
     for anahtar, ad, href, dis in ogeler:
         siniflar = [s for s, var in (("dis", dis), ("aktif", anahtar == aktif)) if var]

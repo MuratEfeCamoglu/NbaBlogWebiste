@@ -286,3 +286,19 @@ Gerekçe: Analiz dosyası kökte kalınca göreli yollar (`oyuncular/*.js`, `blo
 sayı içermez; altın kural analiz sayfası için geçerliliğini korur.
 Alternatifler: Analizi `site/analiz/` alt dizinine taşımak (tüm göreli yollar ve oyuncu betikleri
 değişirdi) ve ana sayfayı ayrı bir şablonla yazmak (günlükle iki ayrı tasarım) reddedildi.
+
+## K-050 · Fantezi ve Alt/Üst aynı alan adı altında (Vercel rewrite) · 2026-12-01
+Durum: Kullanıcı ayrı depolardaki iki siteyi bu sitenin içinde, aynı adres altında açmak istedi
+(iframe yerine gerçek alt yol).
+Karar: `vercel.json` `rewrites`: `/fantezi/*` → nbaplayersfantasyvalue-site.vercel.app (statik site,
+tüm yolları göreli; değişiklik gerekmedi), `/altust/*` → nbaaltust.vercel.app/altust. Alt/Üst
+(NbaWebsite, Next.js) `basePath: "/altust"` ile yeniden derlenir; eski adresleri `/altust/...`'a
+yönlendirir. Menü, kartlar ve altbilgi site içi yolları kullanır (`site.fantezi_url`,
+`site.alt_ust_url`).
+Gerekçe: Tek alan adı: bağlantılar paylaşılabilir, adres çubuğu doğru, iframe'in depolama ve
+yükseklik sorunları yok. `/alt-ust` Alt/Üst uygulamasında zaten bir sayfa olduğu için alt yol `/altust`.
+Alternatifler: iframe (adres çubuğu sabit, Safari'de gömülü sitenin kayıtları ayrı) ve depoları tek
+projede birleştirmek (üç farklı yapı: Python statik, Next.js, Python+Jinja) reddedildi.
+Sınır: Alt/Üst tahminleri tarayıcıda alan adına göre saklanır; nbaaltust.vercel.app'te yapılmış
+tahminler bu adreste görünmez. Fantezi sitesinin "PDF" bağlantısı (`../Deger.pdf`) kendi
+yayınında da 404; bu proje kapsamında değil.

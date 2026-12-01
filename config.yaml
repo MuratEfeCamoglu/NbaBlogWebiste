@@ -32,9 +32,11 @@ site:
   # K-044: oyuncu fotoğrafları NBA'in portre servisinden bağlantıyla gösterilir, depoya kopyalanmaz.
   # K-049: kök adres (index.html) blog düzenindeki ana sayfadır; analiz bu dosyada yaşar.
   analiz_sayfa: &analiz ucluk-devrimi.html
-  # K-048: kullanıcının diğer NBA projeleri; menüdeki dış bağlantılar.
-  fantezi_url: &fantezi "https://nbaplayersfantasyvalue-site.vercel.app/"
-  alt_ust_url: &alt_ust "https://nbaaltust.vercel.app/"
+  # K-048, K-050: kullanıcının diğer NBA projeleri. Bu site içindeki yollardır (site köküne göre);
+  # vercel.json bu yolları diğer projelere iletir (rewrite): /fantezi/* →
+  # nbaplayersfantasyvalue-site.vercel.app, /altust/* → nbaaltust.vercel.app/altust (basePath).
+  fantezi_url: &fantezi "fantezi/"
+  alt_ust_url: &alt_ust "altust"
   foto_url: "https://cdn.nba.com/headshots/nba/latest/260x190/{id}.png"
 model:
   random_state: 42
@@ -70,12 +72,12 @@ ana_sayfa:
       etiket: "Fantezi"
       aciklama: "Head-to-head 9 kategori ligleri için oyuncuların z-skor değerleri ve sıralaması."
       url: *fantezi
-      dis: true
+      dis: false
     - ad: "Alt / Üst"
       etiket: "Tahmin oyunu"
       aciklama: "Sezon başlamadan konferansları sırala, her takımın galibiyet baremine Alt ya da Üst de."
       url: *alt_ust
-      dis: true
+      dis: false
     - ad: "NBA Günlüğü"
       etiket: "Günlük"
       aciklama: "Maçlardan, oyunculardan ve sezonun akışından kısa notlar."
