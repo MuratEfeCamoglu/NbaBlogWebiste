@@ -2,9 +2,13 @@
 
 Kaynak: `LeagueDashPlayerStats` (Normal Sezon, PerGame), `Base` ve `Advanced` ölçümleri;
 şut bölgeleri için `LeagueDashTeamShotLocations` (By Zone, Totals; K-036); seçili
-oyuncuların şut koordinatları için `ShotChartDetail` (K-037).
-Önbellek: `data/raw/{olcum}_{yil}.csv` ve `data/raw/Bolge_{yil}.csv`. Önbellekte dosya
-varsa API'ye gidilmez; önbellek hiçbir koşulda silinmez (İskelet.md §7.3).
+oyuncuların şut koordinatları için `ShotChartDetail` (K-037); resmi lig toplamları ve
+1979-80'e uzanan tarihçe için franchise başına `TeamYearByYearStats` (K-040, K-041); resmi
+hücum sayıları için `LeagueDashTeamStats` (Advanced, Totals); 5 feet'lik mesafe dilimleri
+(`LeagueDashTeamShotLocations`, 5ft Range) ve tüm oyuncuların bölge toplamları
+(`LeagueDashPlayerShotLocations`, K-043).
+Önbellek: `data/raw/` altında uç nokta ve sezon (ya da franchise) başına bir dosya. Önbellekte
+dosya varsa API'ye gidilmez; önbellek hiçbir koşulda silinmez (İskelet.md §7.3).
 """
 
 from __future__ import annotations
@@ -14,6 +18,7 @@ import logging
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.ayarlar import ayarlari_yukle, loglama_kur, yol_al
@@ -251,6 +256,220 @@ def oyuncu_sut_yolu() -> Path:
     return yol_al("islenmis") / "oyuncu_sut.csv"
 
 
+# --- Takım toplamları, mesafe dilimleri ve oyuncu bölgeleri (K-040 – K-043) ---------------
+
+TAKIM_SUTUNLARI: list[str] = [
+    "TEAM_ID", "TEAM_CITY", "TEAM_NAME", "SEZON_YIL", "GP", "FGM", "FGA", "FG3M", "FG3A",
+    "FTM", "FTA", "OREB", "TOV", "PTS",
+]
+TAKIM_GELISMIS_SUTUNLARI: list[str] = ["TEAM_ID", "TEAM_NAME", "GP", "MIN", "POSS", "PACE"]
+
+# 5 feet'lik mesafe dilimleri (`LeagueDashTeamShotLocations`, distance_range="5ft Range").
+MESAFE_ESLEME: dict[str, str] = {
+    "Less Than 5 ft.": "0-4", "5-9 ft.": "5-9", "10-14 ft.": "10-14", "15-19 ft.": "15-19",
+    "20-24 ft.": "20-24", "25-29 ft.": "25-29", "30-34 ft.": "30-34", "35-39 ft.": "35-39",
+    "40+ ft.": "40+",
+}
+
+
+def takim_kimlikleri() -> list[int]:
+    """Bugünkü 30 franchise'ın TEAM_ID listesi (nba_api'nin statik listesi; ağ gerekmez).
+
+    Taşınan franchise'ların eski şehirleri (ör. Seattle → Oklahoma City) aynı kimliğin
+    yıllık tablosundadır; 1979-80'den beri kapanan franchise olmadığı için lig eksiksizdir.
+    """
+    from nba_api.stats.static import teams
+
+    return sorted(int(t["id"]) for t in teams.get_teams())
+
+
+def takim_onbellek_yolu(takim_id: int) -> Path:
+    """Bir franchise'ın yıllık takım toplamları önbellek dosya yolunu döndürür."""
+    dizin = yol_al("ham") / "takim"
+    dizin.mkdir(parents=True, exist_ok=True)
+    return dizin / f"Takim_{takim_id}.csv"
+
+
+def _takim_istegi(takim_id: int, timeout: float) -> pd.DataFrame:
+    """Bir franchise'ın tüm normal sezon toplamlarını (`TeamYearByYearStats`) API'den çeker."""
+    from nba_api.stats.endpoints import teamyearbyyearstats
+
+    yanit = teamyearbyyearstats.TeamYearByYearStats(
+        team_id=takim_id,
+        per_mode_simple="Totals",
+        season_type_all_star="Regular Season",
+        timeout=timeout,
+    )
+    df = yanit.get_data_frames()[0]
+    if df.empty:
+        raise ValueError(f"{takim_id}: yıllık takım tablosu boş")
+    return df
+
+
+def takim_cek(takim_id: int) -> pd.DataFrame:
+    """Bir franchise'ın yıllık takım toplamlarını döndürür (önbellek öncelikli)."""
+    return _onbellekli_cek(
+        takim_onbellek_yolu(takim_id),
+        lambda timeout: _takim_istegi(takim_id, timeout),
+        f"{takim_id} Takim",
+    )
+
+
+def takim_tablosu_hazirla(ham: pd.DataFrame, bas: int, bit: int) -> pd.DataFrame:
+    """Franchise yıllık tablolarını takım × sezon toplamlarına çevirir (`bas`..`bit`).
+
+    SEZON_YIL, YEAR'ın ilk dört hanesidir ("1994-95" → 1994). API 1979-80 → 1981-82 için
+    FGA ve FG3A'yı 0 verir (kayıt yok, isabetler var): FGA ≤ 0 olan satırlarda ikisi de NaN
+    yapılır; sıfır gibi kullanılmaz (K-041). Girdi değiştirilmez.
+    """
+    d = ham.copy()
+    d["SEZON_YIL"] = d["YEAR"].astype(str).str[:4].astype(int)
+    d = d[d["SEZON_YIL"].between(bas, bit)].copy()
+    d[["FGA", "FG3A"]] = d[["FGA", "FG3A"]].astype(float)
+    d.loc[d["FGA"] <= 0, ["FGA", "FG3A"]] = np.nan
+    return d[TAKIM_SUTUNLARI].sort_values(["SEZON_YIL", "TEAM_ID"]).reset_index(drop=True)
+
+
+def tum_takimlari_topla(bas: int, bit: int) -> pd.DataFrame:
+    """Tüm franchise'ların `bas`..`bit` sezonlarındaki takım toplamlarını birleştirir."""
+    ham = pd.concat([takim_cek(t) for t in takim_kimlikleri()], ignore_index=True)
+    return takim_tablosu_hazirla(ham, bas, bit)
+
+
+def takim_ham_yolu() -> Path:
+    """Takım × sezon toplamları ara dosyasının yolu."""
+    return yol_al("islenmis") / "takim_ham.csv"
+
+
+def takim_gelismis_onbellek_yolu(yil: int) -> Path:
+    """Bir sezonun resmi takım hücum sayıları (Advanced, Totals) önbellek yolu."""
+    return yol_al("ham") / f"TakimGelismis_{yil}.csv"
+
+
+def _takim_gelismis_istegi(yil: int, timeout: float) -> pd.DataFrame:
+    """Bir sezonun takım Advanced toplamlarını (resmi POSS, PACE) API'den çeker."""
+    from nba_api.stats.endpoints import leaguedashteamstats
+
+    yanit = leaguedashteamstats.LeagueDashTeamStats(
+        season=sezon_dizgesi(yil),
+        season_type_all_star="Regular Season",
+        measure_type_detailed_defense="Advanced",
+        per_mode_detailed="Totals",
+        timeout=timeout,
+    )
+    df = yanit.get_data_frames()[0]
+    if df.empty:
+        raise ValueError(f"{sezon_dizgesi(yil)}: takım Advanced tablosu boş")
+    return df[TAKIM_GELISMIS_SUTUNLARI]
+
+
+def takim_gelismis_cek(yil: int) -> pd.DataFrame:
+    """Bir sezonun resmi takım hücum sayılarını döndürür (önbellek öncelikli)."""
+    return _onbellekli_cek(
+        takim_gelismis_onbellek_yolu(yil),
+        lambda timeout: _takim_gelismis_istegi(yil, timeout),
+        f"{sezon_dizgesi(yil)} TakimGelismis",
+    )
+
+
+def konum_yanitini_duzlestir(sozluk: dict, esleme: dict[str, str], kategori: str,
+                             kimlik: list[str]) -> pd.DataFrame:
+    """Şut konumu uç noktalarının (takım/oyuncu, bölge/mesafe) ham yanıtını uzun tabloya çevirir.
+
+    Yanıtın ilk başlığı kategori adlarını ve baştaki kimlik sütunu sayısını (`columnsToSkip`)
+    verir; her kategori için FGM, FGA, FG_PCT üçlüsü gelir. `esleme`'de olmayan kategoriler
+    alınmaz. Çıktı: `kimlik` sütunları, `kategori`, FGM, FGA.
+    """
+    sonuc = sozluk["resultSets"]
+    ust = sonuc["headers"][0]
+    atla = int(ust["columnsToSkip"])
+    adlar = sonuc["headers"][1]["columnNames"][:atla]
+    satirlar = []
+    for satir in sonuc["rowSet"]:
+        temel = {ad: deger for ad, deger in zip(adlar, satir[:atla], strict=True) if ad in kimlik}
+        for i, ad in enumerate(ust["columnNames"]):
+            if ad not in esleme:
+                continue
+            fgm, fga = satir[atla + 3 * i], satir[atla + 1 + 3 * i]
+            satirlar.append({**temel, kategori: esleme[ad], "FGM": fgm or 0, "FGA": fga or 0})
+    df = pd.DataFrame(satirlar)
+    if df.empty:
+        raise ValueError("Şut konumu yanıtı boş")
+    return df[kimlik + [kategori, "FGM", "FGA"]]
+
+
+def mesafe_onbellek_yolu(yil: int) -> Path:
+    """Bir sezonun takım × mesafe dilimi önbellek dosya yolu."""
+    return yol_al("ham") / f"Mesafe_{yil}.csv"
+
+
+def _mesafe_istegi(yil: int, timeout: float) -> pd.DataFrame:
+    """Bir sezonun takım şutlarını 5 feet'lik mesafe dilimlerine göre API'den çeker."""
+    from nba_api.stats.endpoints import leaguedashteamshotlocations
+
+    yanit = leaguedashteamshotlocations.LeagueDashTeamShotLocations(
+        season=sezon_dizgesi(yil),
+        season_type_all_star="Regular Season",
+        distance_range="5ft Range",
+        per_mode_detailed="Totals",
+        timeout=timeout,
+    )
+    return konum_yanitini_duzlestir(yanit.get_dict(), MESAFE_ESLEME, "MESAFE", ["TEAM_ID"])
+
+
+def mesafe_cek(yil: int) -> pd.DataFrame:
+    """Bir sezonun takım × mesafe dilimi tablosunu döndürür (önbellek öncelikli)."""
+    return _onbellekli_cek(
+        mesafe_onbellek_yolu(yil),
+        lambda timeout: _mesafe_istegi(yil, timeout),
+        f"{sezon_dizgesi(yil)} Mesafe",
+    )
+
+
+def oyuncu_bolge_onbellek_yolu(yil: int) -> Path:
+    """Bir sezonun oyuncu × şut bölgesi önbellek dosya yolu."""
+    return yol_al("ham") / f"OyuncuBolge_{yil}.csv"
+
+
+def _oyuncu_bolge_istegi(yil: int, timeout: float) -> pd.DataFrame:
+    """Bir sezonda her oyuncunun bölge bazında şut toplamlarını API'den çeker."""
+    from nba_api.stats.endpoints import leaguedashplayershotlocations
+
+    yanit = leaguedashplayershotlocations.LeagueDashPlayerShotLocations(
+        season=sezon_dizgesi(yil),
+        season_type_all_star="Regular Season",
+        distance_range="By Zone",
+        per_mode_detailed="Totals",
+        timeout=timeout,
+    )
+    return konum_yanitini_duzlestir(yanit.get_dict(), BOLGE_ESLEME, "BOLGE",
+                                    ["PLAYER_ID", "PLAYER_NAME", "TEAM_ID"])
+
+
+def oyuncu_bolge_cek(yil: int) -> pd.DataFrame:
+    """Bir sezonun oyuncu × bölge şut tablosunu döndürür (önbellek öncelikli)."""
+    return _onbellekli_cek(
+        oyuncu_bolge_onbellek_yolu(yil),
+        lambda timeout: _oyuncu_bolge_istegi(yil, timeout),
+        f"{sezon_dizgesi(yil)} OyuncuBolge",
+    )
+
+
+def sezonlari_topla(cek, bas: int, bit: int) -> pd.DataFrame:
+    """`cek(yil)` ile gelen sezon tablolarını SEZON_YIL sütunuyla birleştirir."""
+    parcalar = []
+    for yil in range(bas, bit + 1):
+        df = cek(yil).copy()
+        df.insert(0, "SEZON_YIL", yil)
+        parcalar.append(df)
+    return pd.concat(parcalar, ignore_index=True)
+
+
+def islenmis_yolu(ad: str) -> Path:
+    """`data/processed/<ad>.csv` yolu (takim_gelismis, mesafe_ham, oyuncu_bolge_ham, …)."""
+    return yol_al("islenmis") / f"{ad}.csv"
+
+
 def takaslari_birlestir(df: pd.DataFrame) -> pd.DataFrame:
     """Aynı (PLAYER_ID, SEZON_YIL) için birden fazla satırı GP ağırlıklı ortalama ile birleştirir.
 
@@ -349,6 +568,19 @@ def main(argumanlar: list[str] | None = None) -> None:
         bolge = tum_bolgeleri_topla(secenek.bas, secenek.bit)
         bolge.to_csv(bolge_ham_yolu(), index=False)
         LOG.info("Yazıldı: %s (%d satır)", bolge_ham_yolu(), len(bolge))
+        ek_dosyalar = {
+            # Lig tarihçesi ve resmi lig toplamları: tüm franchise'ların yıllık toplamları.
+            "takim_ham": tum_takimlari_topla(int(ayar["tarihce_baslangic_yil"]), secenek.bit),
+            "takim_gelismis": sezonlari_topla(takim_gelismis_cek, secenek.bas, secenek.bit),
+            "mesafe_ham": sezonlari_topla(mesafe_cek, secenek.bas, secenek.bit),
+            "oyuncu_bolge_ham": sezonlari_topla(oyuncu_bolge_cek, secenek.bas, secenek.bit),
+            # Bölge verisinin başladığı sezondan ana aralığa kadar: kısa çizgi kıyası (K-042).
+            "bolge_erken_ham": tum_bolgeleri_topla(int(ayar["bolge_baslangic_yil"]),
+                                                   secenek.bas - 1),
+        }
+        for ad, tablo in ek_dosyalar.items():
+            tablo.to_csv(islenmis_yolu(ad), index=False)
+            LOG.info("Yazıldı: %s (%d satır)", islenmis_yolu(ad), len(tablo))
         sut = tum_sutlari_topla(df, int(ayarlari_yukle()["oyuncu_harita"]["oyuncu_sayisi"]))
         sut.to_csv(oyuncu_sut_yolu(), index=False)
         LOG.info("Yazıldı: %s (%d şut)", oyuncu_sut_yolu(), len(sut))

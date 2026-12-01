@@ -15,7 +15,7 @@ from src import web_sitesi
 from src.ayarlar import ayarlari_yukle
 
 LIG_SERILERI = ["PAR3", "FG3A_100", "TS_PCT", "PTS_100", "SUT_BASI_2", "SUT_BASI_3",
-                "FG3_PCT", "FG2_PCT"]
+                "FG3_PCT", "FG2_PCT", "TEMPO", "UCLUK_SAYI_PAYI"]
 HEDEFLER = ["TS_PCT", "FG2_PCT"]
 
 
@@ -27,11 +27,13 @@ def _sentetik_girdiler() -> tuple[Any, ...]:
         "TS_PCT": [0.52, 0.52, 0.53], "PTS_100": [100.0, 101.0, 102.0],
         "SUT_BASI_2": [0.92, 0.93, 0.94], "SUT_BASI_3": [1.06, 1.05, 1.07],
         "FG3_PCT": [0.354, 0.35, 0.357], "FG2_PCT": [0.46, 0.465, 0.47], "FGA": [1.0, 2.0, 3.0],
+        "TEMPO": [94.6, 94.0, 94.4], "UCLUK_SAYI_PAYI": [0.15, 0.16, 0.16],
     })
     hacim = pd.DataFrame({"SEZON_YIL": yillar, "ESIK_3": [58, 69, 70], "ESIK_5": [10, 13, 12],
                           "ESIK_8": [0, 1, 0]})
     liderler = pd.DataFrame({"DONEM": ["2000-2004", "2000-2004"], "PLAYER_NAME": ["A", "B"],
-                             "FG3A": [6.8, 6.2], "FG3_PCT": [0.40, 0.33], "SIRA": [1, 2]})
+                             "FG3A": [6.8, 6.2], "FG3_PCT": [0.40, 0.33], "PLAYER_ID": [5, 6],
+                             "SIRA": [1, 2]})
     profil = {"PAR3": 0.03, "FTR": 0.4, "AST_PCT": 0.07, "REB_PCT": 0.15, "BLK_36": 2.0,
               "USG_PCT": 0.16, "N": 10, "ORNEK_OYUNCULAR": "X, Y"}
     tipler = {
@@ -62,6 +64,7 @@ def test_site_verisi_anahtarlari() -> None:
     assert set(veri["modeller"]) == set(HEDEFLER)
     assert set(veri["shap"]) == set(HEDEFLER)
     assert len(veri["hacim"]["yillar"]) == 3
+    assert [r["id"] for r in veri["liderler"]] == [5, 6]
     json.dumps(veri, ensure_ascii=False)
 
 
@@ -177,18 +180,25 @@ def test_site_uretildi() -> None:
         assert komut in html
     ayr = _Ayristirici()
     ayr.feed(html)
-    for kimlik in ("acilis", "matematik", "lig", "oyuncular", "tipler", "model", "karsi",
-                   "nasil", "sinirlar"):
+    for kimlik in ("acilis", "matematik", "lig", "tarih", "deney", "saha", "oyuncular", "tipler",
+                   "model", "karsi", "nasil", "sinirlar"):
         assert kimlik in ayr.kimlikler
     betik = "".join(ayr.betikler)
     eslesme = re.search(r"const VERI = (\{.*?\});\n", betik, re.S)
     assert eslesme
     veri = json.loads(eslesme.group(1))
     assert len(veri["lig"]["yillar"]) == len(veri["lig"]["PAR3"])
-    # Her harita oyuncusunun noktaları ayrı dosyada; sayfada nokta yok.
+    for anahtar in ("tarihce", "deney", "mesafe", "orta", "ayristirma", "foto"):
+        assert anahtar in veri, anahtar
+    assert "{id}" in veri["foto"]
+    # Her harita oyuncusunun noktaları ayrı betik dosyasında (file:// için); sayfada nokta yok.
+    assert not list((yol.parent / "oyuncular").glob("*.json"))
     for o in veri["oyuncu_harita"]:
-        dosya = yol.parent / "oyuncular" / f"{o['id']}.json"
-        noktalar = json.loads(dosya.read_text(encoding="utf-8"))
+        dosya = yol.parent / "oyuncular" / f"{o['id']}.js"
+        govde = re.fullmatch(r"window\.__oyuncuNokta&&window\.__oyuncuNokta\((\d+),(.*)\);\n",
+                             dosya.read_text(encoding="utf-8"), re.S)
+        assert govde and int(govde.group(1)) == o["id"]
+        noktalar = json.loads(govde.group(2))
         assert set(noktalar) == {d["etiket"] for d in o["donemler"]}
         assert all("noktalar" not in d for d in o["donemler"])
 
@@ -273,3 +283,50 @@ def test_oyuncu_noktalarini_ayir() -> None:
     assert all("noktalar" not in d for d in ozet[0]["donemler"])
     assert ozet[0]["donemler"][0]["n"] == 2
     assert "noktalar" in girdi[0]["donemler"][0]
+
+
+def test_nokta_betigi_bicimi() -> None:
+    """Nokta betiği sayfadaki yükleyiciyi kimlik ve JSON gövdeyle çağırır."""
+    b = web_sitesi.nokta_betigi(7, {"2000": [1, 2, 1]})
+    assert b == 'window.__oyuncuNokta&&window.__oyuncuNokta(7,{"2000":[1,2,1]});\n'
+
+
+def test_tarihce_verisi_denemesiz_sezonlari_ayirir() -> None:
+    """Sayı payı tüm sezonlarda; denemeye dayanan seriler deneme kaydının ilk sezonundan."""
+    t = pd.DataFrame({"SEZON_YIL": [1979, 1980, 1981], "UCLUK_SAYI_PAYI": [0.02, 0.01, 0.03],
+                      "FGA": [float("nan"), 7000.0, 7100.0], "PAR3": [float("nan"), 0.02, 0.03],
+                      "SUT_BASI_2": [float("nan"), 0.98, 0.97],
+                      "SUT_BASI_3": [float("nan"), 0.7, 0.75], "TEMPO": [float("nan"), 106, 105]})
+    v = web_sitesi.tarihce_verisi(t)
+    assert v["yillar"] == [1979, 1980, 1981] and v["fga_ilk"] == 1980
+    assert v["PAR3"] == [0.02, 0.03] and len(v["USP"]) == 3
+    json.dumps(v, allow_nan=False)
+
+
+def _genisleme_girdileri() -> tuple[dict[str, Any], ...]:
+    """`genisleme_anlati_kontrol` için anlatıyla uyumlu sentetik girdiler."""
+    bulgular = {"hucum_fark_min": 0.013, "tov_hep_eksik": True, "pts100_fark_maks": 0.8,
+                "tarihce_fga_ilk_yil": 1982, "tarihce_ustun_yil": 1989, "orta_oyuncu_ilk": 128,
+                "orta_oyuncu_son": 21, "orta_ucluk_kesisim_yili": 2012}
+    deney = {"ilk": 1994, "son": 1996, "lig": {"PAR3": {"once": 0.11, "kisa_ilk": 0.19,
+                                                       "kisa_son": 0.21, "sonra": 0.16}},
+             "kisalma_artis_sirasi": 1, "uzama_azalis_sirasi": 1, "kisalma_artan": 27,
+             "kisalma_n": 27, "uzama_azalan": 28, "uzama_n": 29, "plasebo_min": 0.4,
+             "plasebo_maks": 0.87, "bolge_kontrol": {"yil": 1996, "bolge_ucluk": 0.1, "par3": 0.21}}
+    ayr = {"bilesim": 0.03, "isabet": 0.06, "bolgeler": [
+        {"kod": "POTA_ALTI", "p_ilk": 0.6, "p_son": 0.67},
+        {"kod": "BOYALI", "p_ilk": 0.37, "p_son": 0.45}]}
+    tarihce = pd.DataFrame({"SEZON_YIL": [1982], "SUT_BASI_2": [0.98], "SUT_BASI_3": [0.71]})
+    artis = pd.DataFrame({"SEZON_YIL": [1994, 1997], "PAY": [1.0, 0.03]})
+    return bulgular, deney, ayr, tarihce, artis
+
+
+def test_genisleme_anlati_kontrol() -> None:
+    """Uyumlu girdilerde ihlal yok; doğal deney sırası bozulunca ihlal bildirilir."""
+    g = _genisleme_girdileri()
+    assert web_sitesi.genisleme_anlati_kontrol(*g) == []
+    g[1]["uzama_azalis_sirasi"] = 2
+    g[2]["bilesim"] = 0.07
+    ihlal = web_sitesi.genisleme_anlati_kontrol(*g)
+    assert any("en büyük" in i for i in ihlal)
+    assert any("bölge içi isabet" in i for i in ihlal)

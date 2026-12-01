@@ -138,3 +138,111 @@ def test_oyuncu_sutlari_istatistikle_tutarli(veri: pd.DataFrame) -> None:
     oran = kayit / beklenen
     # Satırlar 1 ondalığa yuvarlanmış maç başı değerlerden geldiği için küçük sapma beklenir.
     assert ((oran - 1).abs() < 0.03).all(), oran[(oran - 1).abs() >= 0.03]
+
+
+# --- Takım toplamları, mesafe dilimleri, tüm oyuncuların bölgeleri (K-040 – K-043) ----------
+
+# NBA'deki takım sayısı (genişlemeler: 1980 Dallas; 1988 Charlotte, Miami; 1989 Minnesota,
+# Orlando; 1995 Toronto, Vancouver; 2004 Charlotte Bobcats).
+TAKIM_SAYISI = {1979: 22, 1980: 23, 1988: 25, 1989: 27, 1995: 29, 2004: 30}
+
+
+@pytest.fixture(scope="module")
+def takim() -> pd.DataFrame:
+    """Gerçek takım × sezon toplamları (takim_ham.csv)."""
+    from src.veri_topla import takim_ham_yolu
+
+    assert takim_ham_yolu().exists(), "takim_ham.csv yok — önce `make veri` çalıştırın"
+    return pd.read_csv(takim_ham_yolu())
+
+
+@pytest.fixture(scope="module")
+def takim_lig(takim: pd.DataFrame) -> pd.DataFrame:
+    """Takım toplamlarından lig tarihçesi (SEZON_YIL indeksli)."""
+    from src.lig import takim_lig_tablosu
+
+    return takim_lig_tablosu(takim).set_index("SEZON_YIL")
+
+
+def test_takim_sayilari_ve_kapsam(takim: pd.DataFrame) -> None:
+    """1979-2025 her sezon var; takım sayıları ligin genişleme tarihçesiyle aynı; (takım, sezon)
+    benzersiz; takım başına maç en çok 82."""
+    sayim = takim.groupby("SEZON_YIL").size()
+    assert list(sayim.index) == list(range(1979, 2026))
+    # 1995-2003 arası 29 takım: 2002-03 ve 2003-04'te Charlotte yoktu (Hornets New Orleans'a
+    # taşındı, Bobcats 2004-05'te geldi).
+    beklenen = pd.Series(TAKIM_SAYISI).reindex(sayim.index).ffill()
+    assert (sayim == beklenen).all(), sayim[sayim != beklenen]
+    assert not takim.duplicated(["TEAM_ID", "SEZON_YIL"]).any()
+    assert takim["GP"].between(1, 82).all()
+
+
+def test_takim_denemeleri_yalniz_ilk_uc_sezonda_eksik(takim: pd.DataFrame) -> None:
+    """API 1979-80 → 1981-82 için deneme (FGA, FG3A) vermez; sonrası eksiksiz, isabetler hep var."""
+    eksik = sorted(takim.loc[takim["FGA"].isna(), "SEZON_YIL"].unique())
+    assert eksik == [1979, 1980, 1981]
+    sonra = takim[takim["SEZON_YIL"] >= 1982]
+    assert sonra[["FGA", "FG3A"]].notna().all().all()
+    assert takim[["FGM", "FG3M", "FTA", "OREB", "TOV", "PTS"]].notna().all().all()
+
+
+def test_oyuncu_toplami_takim_toplamina_yakin(veri: pd.DataFrame, takim_lig: pd.DataFrame) -> None:
+    """Şut ve sayı toplamlarında oyuncu satırları resmi takım toplamına %0,5 yakın; top kayıpları
+    ise takıma yazılan kayıplar (ör. 24 saniye ihlali) yüzünden oyuncu toplamında hiçbir sezon
+    takım toplamından fazla değil."""
+    from src.lig import lig_sezon_tablosu, toplam_karsilastirma
+
+    k = toplam_karsilastirma(lig_sezon_tablosu(veri), takim_lig.reset_index())
+    for sutun in ("FARK_FGA", "FARK_FG3A", "FARK_FTA", "FARK_PTS"):
+        assert (k[sutun].abs() < 0.005).all(), (sutun, k[sutun].abs().max())
+    assert (k["FARK_TOV"] < 0.001).all(), k["FARK_TOV"].max()
+
+
+def test_formul_hucumu_resmi_hucuma_yakin(takim_lig: pd.DataFrame) -> None:
+    """Formülle hesaplanan hücum sayısı NBA'in resmi hücum sayısından en çok %3 farklı."""
+    from src.lig import hucum_karsilastirma
+    from src.veri_topla import islenmis_yolu
+
+    h = hucum_karsilastirma(takim_lig.reset_index(), pd.read_csv(islenmis_yolu("takim_gelismis")))
+    assert h["SEZON_YIL"].nunique() == 26
+    assert (h["FARK"].abs() < 0.03).all(), h[["SEZON_YIL", "FARK"]]
+
+
+def test_takim_lig_makullugu(takim_lig: pd.DataFrame) -> None:
+    """1982-83'ten beri lig 3P% 0,20-0,40, PAR3 0,02-0,45, tempo 85-110 hücum; kısa çizgi
+    sezonunda (1994-95) üçlük payı arttı, geri dönüşte (1997-98) düştü."""
+    t = takim_lig.loc[1982:]
+    assert t["FG3_PCT"].between(0.20, 0.40).all()
+    assert t["PAR3"].between(0.02, 0.45).all()
+    assert t["TEMPO"].between(85, 110).all()
+    assert takim_lig.loc[1994, "PAR3"] > takim_lig.loc[1993, "PAR3"]
+    assert takim_lig.loc[1997, "PAR3"] < takim_lig.loc[1996, "PAR3"]
+
+
+def test_mesafe_dilimleri_takim_toplamina_esit(takim_lig: pd.DataFrame) -> None:
+    """Mesafe dilimlerinin toplam denemesi her sezon takım toplamına %1 yakın."""
+    from src.saha import mesafe_sezon_tablosu
+    from src.veri_topla import islenmis_yolu
+
+    m = mesafe_sezon_tablosu(pd.read_csv(islenmis_yolu("mesafe_ham")))
+    oran = m.groupby("SEZON_YIL")["FGA"].sum() / takim_lig["FGA"]
+    oran = oran.dropna()
+    assert len(oran) == 26
+    assert ((oran - 1).abs() < 0.01).all(), oran
+
+
+def test_oyuncu_bolgeleri_istatistikle_tutarli(veri: pd.DataFrame) -> None:
+    """Oyuncu-sezon başına tek satır (bölge başına); en az 200 denemeli oyuncu-sezonlarda bölge
+    toplamı FGA × GP'ye %3 yakın."""
+    from src.veri_topla import islenmis_yolu
+
+    ob = pd.read_csv(islenmis_yolu("oyuncu_bolge_ham"))
+    assert not ob.duplicated(["PLAYER_ID", "SEZON_YIL", "BOLGE"]).any()
+    toplam = ob.groupby(["PLAYER_ID", "SEZON_YIL"])["FGA"].sum()
+    v = veri.set_index(["PLAYER_ID", "SEZON_YIL"])
+    beklenen = (v["FGA"] * v["GP"])
+    ortak = toplam.index.intersection(beklenen.index)
+    buyuk = beklenen.loc[ortak] >= 200
+    oran = toplam.loc[ortak][buyuk] / beklenen.loc[ortak][buyuk]
+    assert len(oran) > 5000
+    assert ((oran - 1).abs() < 0.03).all(), oran[(oran - 1).abs() >= 0.03]

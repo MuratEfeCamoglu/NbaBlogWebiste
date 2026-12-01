@@ -169,3 +169,105 @@ def test_karsilastirma_donemleri_az_sutlu_donemi_atlar() -> None:
     })
     assert karsilastirma_donemleri(t, 1, 300) == ("2000-2004", "2005-2009")
     assert karsilastirma_donemleri(t, 2, 300) is None
+
+
+def test_mesafe_sezon_tablosu_uzak_dilimler_birlesir() -> None:
+    """30 ft ve ötesi tek dilimde; paylar sezon içinde 1'e toplanır; sıra MESAFELER."""
+    from src.saha import mesafe_sezon_tablosu
+
+    ham = pd.DataFrame({
+        "SEZON_YIL": [2000] * 4 + [2001] * 2, "TEAM_ID": [1, 1, 1, 2, 1, 1],
+        "MESAFE": ["0-4", "30-34", "40+", "0-4", "25-29", "0-4"],
+        "FGM": [30, 1, 0, 20, 10, 40], "FGA": [50, 4, 6, 40, 30, 70],
+    })
+    t = mesafe_sezon_tablosu(ham)
+    y0 = t[t.SEZON_YIL == 2000].set_index("MESAFE")
+    assert list(y0.index) == ["0-4", "30+"]
+    assert y0.loc["30+", "FGA"] == 10 and y0.loc["0-4", "FGA"] == 90
+    assert y0["FGA_PAYI"].sum() == pytest.approx(1.0)
+    assert y0.loc["0-4", "FG_PCT"] == pytest.approx(50 / 90)
+    assert list(t[t.SEZON_YIL == 2001]["MESAFE"]) == ["0-4", "25-29"]
+
+
+def _iki_sezon_bolge(p_orta_son: float) -> pd.DataFrame:
+    """İki sezonluk sezon × bölge tablosu (yalnızca ikilik bölgeleri yeterli)."""
+    fga = {2000: {"POTA_ALTI": 300, "BOYALI": 200, "ORTA": 500},
+           2025: {"POTA_ALTI": 500, "BOYALI": 300, "ORTA": 200}}
+    isabet = {2000: {"POTA_ALTI": 0.6, "BOYALI": 0.4, "ORTA": 0.4},
+              2025: {"POTA_ALTI": 0.6, "BOYALI": 0.4, "ORTA": p_orta_son}}
+    return pd.DataFrame([
+        {"SEZON_YIL": y, "BOLGE": b, "FGA": fga[y][b], "FGM": fga[y][b] * isabet[y][b]}
+        for y in (2000, 2025) for b in ("POTA_ALTI", "BOYALI", "ORTA")
+    ])
+
+
+def test_iki_sayilik_ayristirma_saf_bilesim() -> None:
+    """Bölge isabetleri değişmezse tüm fark bileşimden gelir."""
+    from src.saha import iki_sayilik_ayristirma
+
+    a = iki_sayilik_ayristirma(_iki_sezon_bolge(0.4), 2000, 2025)
+    assert a["fg2_ilk"] == pytest.approx(0.3 * 0.6 + 0.2 * 0.4 + 0.5 * 0.4)
+    assert a["fg2_son"] == pytest.approx(0.5 * 0.6 + 0.3 * 0.4 + 0.2 * 0.4)
+    assert a["isabet"] == pytest.approx(0.0)
+    assert a["bilesim"] == pytest.approx(a["fark"])
+    assert a["bilesim_payi"] == pytest.approx(1.0)
+
+
+def test_iki_sayilik_ayristirma_toplam_tam() -> None:
+    """İsabet de değişince bileşim + isabet = fark (artık terim yok); bölge katkıları toplanır."""
+    from src.saha import iki_sayilik_ayristirma
+
+    a = iki_sayilik_ayristirma(_iki_sezon_bolge(0.45), 2000, 2025)
+    assert a["bilesim"] + a["isabet"] == pytest.approx(a["fark"])
+    assert sum(b["bilesim"] + b["isabet"] for b in a["bolgeler"]) == pytest.approx(a["fark"])
+    orta = next(b for b in a["bolgeler"] if b["kod"] == "ORTA")
+    assert orta["isabet"] == pytest.approx((0.5 + 0.2) / 2 * 0.05)
+
+
+def _oyuncu_bolge_ham() -> pd.DataFrame:
+    """Üç oyuncu-sezon; oyuncu 1'in iki takım satırı var (toplanmalı)."""
+    satirlar = []
+    for pid, takim, orta, kavis in ((1, 10, 100, 50), (1, 11, 50, 50), (2, 12, 20, 200),
+                                    (3, 13, 80, 0)):
+        for bolge, fga in (("POTA_ALTI", 100), ("ORTA", orta), ("SOL_KOSE3", 10),
+                           ("SAG_KOSE3", 10), ("KAVIS3", kavis), ("GERI_SAHA", 3)):
+            satirlar.append({"PLAYER_ID": pid, "SEZON_YIL": 2000, "TEAM_ID": takim,
+                             "BOLGE": bolge, "FGM": fga // 2, "FGA": fga})
+    return pd.DataFrame(satirlar)
+
+
+def test_oyuncu_bolge_sezon_tablosu() -> None:
+    """Filtrelenen oyuncu-sezonlar kalır; takım satırları toplanır; köşeler birleşir."""
+    from src.saha import oyuncu_bolge_sezon_tablosu
+
+    oyuncular = pd.DataFrame({"PLAYER_ID": [1, 2], "SEZON_YIL": [2000, 2000], "GP": [50, 40]})
+    t = oyuncu_bolge_sezon_tablosu(_oyuncu_bolge_ham(), oyuncular).set_index("PLAYER_ID")
+    assert list(t.index) == [1, 2]
+    assert t.loc[1, "FGA_ORTA"] == 150 and t.loc[1, "FGA_KOSE3"] == 40
+    assert t.loc[1, "FGA_TOPLAM"] == 200 + 150 + 40 + 100
+    assert t.loc[2, "PAY_KAVIS3"] == pytest.approx(200 / (100 + 20 + 20 + 200))
+
+
+def test_orta_mesafe_sayilari_yuvarlama() -> None:
+    """Maç başı deneme 1 ondalığa yuvarlanıp eşikle karşılaştırılır (2,96 → 3,0 sayılır)."""
+    from src.saha import orta_mesafe_sayilari
+
+    ob = pd.DataFrame({"SEZON_YIL": [2000, 2000, 2000], "GP": [50, 50, 50],
+                       "FGA_ORTA": [148, 140, 300], "PAY_ORTA": [0.3, 0.2, 0.5]})
+    s = orta_mesafe_sayilari(ob, 3).set_index("SEZON_YIL")
+    assert s.loc[2000, "ORTA_OYUNCU"] == 2
+    assert s.loc[2000, "ORTA_PAY_MEDYAN"] == pytest.approx(0.3)
+
+
+def test_grup_orta_payi() -> None:
+    """Grup × dönem orta payı toplamlardan; dönem sütunları kronolojik."""
+    from src.saha import grup_orta_payi
+
+    ob = pd.DataFrame({"PLAYER_ID": [1, 1, 2], "SEZON_YIL": [2000, 2010, 2010],
+                       "FGA_ORTA": [50, 20, 30], "FGA_TOPLAM": [100, 100, 50]})
+    gruplar = pd.DataFrame({"PLAYER_ID": [1, 1, 2], "SEZON_YIL": [2000, 2010, 2010],
+                            "GRUP": ["A", "A", "A"]})
+    p = grup_orta_payi(ob, gruplar, 5, 2000, 2010)
+    assert list(p.columns) == ["2000-2004", "2010"]
+    assert p.loc["A", "2000-2004"] == pytest.approx(0.5)
+    assert p.loc["A", "2010"] == pytest.approx(50 / 150)

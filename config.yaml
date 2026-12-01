@@ -1,6 +1,8 @@
 veri:
   baslangic_yil: 2000
   bitis_yil: 2025
+  tarihce_baslangic_yil: 1979   # K-041: lig tarihçesi takım toplamlarından (üçlük çizgisinin ilk sezonu)
+  bolge_baslangic_yil: 1996     # K-042: takım şut bölgesi verisinin başladığı sezon (kısa çizgi kıyası)
   bekleme_sn: 1.0
   max_deneme: 5          # üstel geri çekilme: 2, 4, 8, 16, 32 sn
   timeout_sn: 60         # Agent.md §8: nba_api istek zaman aşımı
@@ -20,8 +22,13 @@ saha:                    # şut bölgesi ısı haritası (K-036); dönemler oyun
     FGA_PAYI: [0.08, 0.16, 0.24, 0.32]
     FG_PCT: [0.38, 0.44, 0.50, 0.56]
     SUT_BASI: [0.85, 0.95, 1.05, 1.15]
+dogal_deney: {kisa_cizgi: [1994, 1996]}   # K-042: üçlük çizgisinin her noktada 22 ft olduğu sezonlar (1994-95 → 1996-97)
+oyuncu_bolge: {mac_basi_esik: 3}           # K-043: maç başı en az 3 orta mesafe / üçlük denemesi
 oyuncu_harita: {oyuncu_sayisi: 30, ornek_sut: 700, min_donem_sut: 300}   # K-037, K-039: toplam FG3A'ya göre ilk 30; sitede dönem başına en çok 700 nokta; ilk/son dönem kıyası ≥ 300 şutlu dönemlerle
-site: {notebook_url: "https://github.com/MuratEfeCamoglu/Nba_PPG_Tahmin/blob/master/notebooks/ucluk_devrimi.ipynb"}
+site:
+  notebook_url: "https://github.com/MuratEfeCamoglu/Nba_PPG_Tahmin/blob/master/notebooks/ucluk_devrimi.ipynb"
+  # K-044: oyuncu fotoğrafları NBA'in portre servisinden bağlantıyla gösterilir, depoya kopyalanmaz.
+  foto_url: "https://cdn.nba.com/headshots/nba/latest/260x190/{id}.png"
 model:
   random_state: 42
 yollar:

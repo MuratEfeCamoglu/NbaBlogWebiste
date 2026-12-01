@@ -1,13 +1,16 @@
 # NBA Üçlük Devrimi (2000-01 → 2025-26)
 
 2000-01 sezonunda NBA'de atılan şutların yaklaşık altıda biri üçlüktü; 2025-26'da bu oran
-beşte ikiyi geçti. Bu proje, 26 sezonluk oyuncu istatistiklerinden bu değişimin oyunun
-matematiğini, ligin yapısını ve oyuncu verimini nasıl değiştirdiğini anlatıyor: önce şut başına
-beklenen sayı ve lig geneli trendler, sonra üçlüğün kimin işi haline geldiği ve oyuncu tipleri
+beşte ikiyi geçti. Bu proje, 26 sezonluk oyuncu istatistiklerinden ve 1979-80'e uzanan resmi
+takım toplamlarından bu değişimin oyunun matematiğini, ligin yapısını ve oyuncu verimini nasıl
+değiştirdiğini anlatıyor: şut başına beklenen sayı ve lig geneli trendler, üçlük çizgisinin
+geldiği yıllardan bugüne tarihçe, çizginin 1994-97'de kısaltılmasının yarattığı **doğal deney**,
+şutların bölgelere ve mesafeye göre dağılımı, üçlüğün kimin işi haline geldiği ve oyuncu tipleri
 (KMeans), son olarak da şut profilinin oyuncu verimiyle ilişkisini açıklayan bir LightGBM modeli
 (SHAP, kısmi bağımlılık, küçük bir karşı-olgusal bölüm). Analiz bir Jupyter notebook'ta adım adım
 yürür, bulgular statik bir web sitesinde sunulur. Model sonuçları **ilişkiseldir, nedensel
-değildir**. Aşağıdaki her sayı `reports/` altındaki bir dosyadan gelir.
+değildir**; nedensel okumaya yaklaşan tek kanıt doğal deneydir. Aşağıdaki her sayı `reports/`
+altındaki bir dosyadan gelir.
 
 > Not: Depo adı (`Nba_PPG_Tahmin`) projenin önceki hâlinden, yani gelecek sezon sayı ortalaması
 > tahmininden kalmıştır. O amaç tamamen kaldırıldı (bkz. `KARARLAR.md` K-026); eski hâl git
@@ -15,33 +18,68 @@ değildir**. Aşağıdaki her sayı `reports/` altındaki bir dosyadan gelir.
 
 ## Ana bulgular
 
-**Lig geneli** — kaynak: `reports/bulgular.json`, `reports/lig_sezon.csv`
+**Lig geneli** — kaynak: `reports/bulgular.json`, `reports/lig_sezon.csv` (resmi takım toplamları)
 
 - Şutların üçlük payı (3PAr) 2000-01'de **%17,0** iken 2025-26'da **%41,5**. 100 hücumda üçlük
-  denemesi **14,6**'dan **36,3**'e çıktı.
+  denemesi **14,5**'ten **36,1**'e çıktı; sayıların üçlükten gelen payı **%15,3** → **%34,5**.
 - Lig üçlük isabeti tüm dönem boyunca **%34,7-%36,7** bandında kaldı. Devrim üçlüğün daha
   isabetli hale gelmesinden değil, zaten daha verimli olan şutun çok daha sık seçilmesinden geldi.
-- **2000-01'de bile** üçlük şut başına ikilikten fazla getiriyordu (**1,064** sayıya karşı
+- **2000-01'de bile** üçlük şut başına ikilikten fazla getiriyordu (**1,061** sayıya karşı
   **0,922**).
 - Üçlük payı arttıkça ikiliklerin isabeti de yükseldi (2P% **%46,1** → **%55,0**). **2021-22,
   2022-23, 2024-25 ve 2025-26**'da ikilik, şut başına getiride üçlüğü yakaladı ya da geçti
-  (2025-26: ikilik **1,101**, üçlük **1,079**).
-- Aynı dönemde lig TS% **0,518** → **0,582**, 100 hücumda sayı **100,9** → **113,6**. İki eğri
-  birlikte hareket ediyor; bu tek başına nedensellik göstermez.
+  (2025-26: ikilik **1,100**, üçlük **1,079**).
+- Aynı dönemde lig TS% **0,518** → **0,581**, 100 hücumda sayı **100,2** → **112,7**, tempo
+  (takım maçı başına hücum) **94,6** → **102,6**. Eğriler birlikte hareket ediyor; bu tek başına
+  nedensellik göstermez.
 
 ![Şutların üçlük payı](reports/figures/lig_par3.png)
+
+**Lig toplamı: oyuncu satırları mı, resmi takım toplamları mı?** — kaynak:
+`reports/toplam_karsilastirma.csv`, `reports/hucum_karsilastirma.csv`
+
+- Projenin ilk sürümü lig toplamlarını oyuncu satırlarından topluyordu. Resmi takım toplamlarıyla
+  karşılaştırınca şut ve sayıda fark en çok **%0,20**; top kayıplarında ise oyuncu toplamı her
+  sezon eksik, en çok **%5,5** (takıma yazılan top kayıpları hiçbir oyuncunun satırında yok). Bu,
+  100 hücumda sayıyı en çok **0,88** sayı yüksek gösteriyordu. Lig tablosu artık takım
+  toplamlarından.
+- Formülle hesaplanan hücum (`FGA − OREB + TOV + 0,44 × FTA`) NBA'in resmi hücum sayısından her
+  sezon **%1,3-%1,9** yüksek.
+
+**Tarihçe ve doğal deney** — kaynak: `reports/lig_tarihce.csv`, `reports/dogal_deney.json`,
+`reports/takim_artis_paylari.csv`
+
+- 1979-80'de sayıların yalnızca **%2,1**'i üçlükten geliyordu. Şut denemelerinin kayıtlı olduğu
+  ilk sezonda (1982-83; API daha önceki üç sezon için deneme vermiyor) 3P% **%23,8**'di: bir üçlük
+  denemesi **0,71**, bir ikilik **0,98** sayı getiriyordu. Üçlük şut başına ilk kez **1989-90**'da
+  ikilikten fazla getirdi; o sezon şutların yalnızca **%7,6**'sı üçlüktü.
+- NBA 1994-95'te çizgiyi her noktada 22 feet'e indirdi, 1997-98'de geri aldı. Çizgi kısalınca
+  3PAr **%11,7** → **%18,8** (43 yıllık değişimin en büyük artışı) ve **27/27** takımda arttı;
+  geri gelince **%21,2** → **%15,9** (en büyük düşüş) ve **28/29** takımda düştü (iki işaret
+  testi de p < 0,0001). Kural değişmeyen 41 sezonda takımların ortalama **%63**'ü üçlük payını
+  artırıyor (**%40-%87**). Açılıp kapanan bir kuralın iki yönde de beklenen tepkiyi üretmesi,
+  üçlüğün maliyeti ile ne kadar denendiği arasındaki bağ için nedensel bir kanıttır; 2000 sonrası
+  artışın nedenlerini ya da üçlüğün verime etkisini sınamaz.
+- Şut bölgesi verisi 1996-97'de başlıyor ama kısa çizgiyi tanımıyor (o sezon bölge verisinde
+  üçlük payı **%10,7**, resmi istatistikte **%21,2**); bu yüzden köşe/kavis karşılaştırması
+  yapılmadı.
+
+![Kısa çizgi doğal deneyi](reports/figures/dogal_deney.png)
 
 **Saha** — kaynak: `reports/bulgular.json`, `reports/bolge_sezon.csv`, `reports/bolge_donem.csv`
 
 - Orta mesafenin şut payı 2000-01'de **%38,0**, 2025-26'da **%10,1**. Üçlük bölgelerinin (köşe +
   kavis) payı **%16,9** → **%41,5**. Pota altının payı neredeyse yerinde kaldı: **%29,4** → **%28,4**.
   Üçlüğe giden pay potaya yakın şutlardan değil, orta mesafeden eksildi.
-- İkiliklerin içinde orta mesafenin payı **%45,7** → **%17,2**. Bu bileşim değişikliği 2P%
-  artışıyla uyumlu, ama artışın ne kadarının bileşimden geldiğini bu veri ayırmaz.
+- İkiliklerin içinde orta mesafenin payı **%45,7** → **%17,2**. 2P%'nin **8,9** puanlık artışı
+  ayrıştırıldı: **3,1** puanı (**%35**) bu bileşimden, **5,8** puanı (**%65**) bölgelerin kendi
+  isabetinden geldi (pota altı **%60,0** → **%67,1**, boyalı alan **%37,0** → **%44,6**).
+- 5 feet'lik dilimlerde en çok pay kaybeden **15–19 ft** (**%21,3** → **%4,9**), en çok kazanan
+  **25–29 ft** (**%7,6** → **%25,9**); potaya 5 feet'ten yakın şutlar **%31,7** → **%32,1**.
 - 2025-26'da şut başına sayı: pota altı **1,34**, köşe üçlük **1,16**, kavis üçlük **1,05**,
   boyalı alan **0,89**, orta mesafe **0,83** (en az getiren bölge).
-- Veri takım × bölge toplamlarıdır (`LeagueDashTeamShotLocations`): bölge içi dağılım ve oyuncu
-  bazında bölge yok.
+
+![Mesafe dağılımı ve 2P% ayrıştırması](reports/figures/mesafe_ayristirma.png)
 
 ![Dönemlere göre şut bölgeleri](reports/figures/saha_pay.png)
 
@@ -53,6 +91,11 @@ değildir**. Aşağıdaki her sayı `reports/` altındaki bir dosyadan gelir.
 - En az 300 şutlu en az iki dönemi olan **30** oyuncunun
   **26** tanesinde orta mesafenin şut payı ilk dönemden son döneme düştü.
 - Şutlarının en büyük kısmını üçlükten kullanan: **Kyle Korver** (%61,6).
+- Tüm oyuncuların bölge toplamlarında (`LeagueDashPlayerShotLocations`, **9.605** oyuncu-sezon):
+  maç başı en az 3 orta mesafe deneyen oyuncu **128** → **21**, aynı eşikte üçlükçü **58** →
+  **236**; üçlükçüler orta mesafecileri ilk kez **2012-13**'te geçti. Orta mesafe payı dört oyuncu
+  tipinin **dördünde** de düştü.
+- Sitede oyuncu fotoğrafları NBA'in portre servisinden bağlantıyla gösterilir, depoya kopyalanmaz.
 
 ![Oyuncu şut haritaları](reports/figures/oyuncu_sut_haritalari.png)
 
@@ -103,9 +146,15 @@ mekanik bağı olmayan kontrol hedefi).
   `LeagueDashPlayerStats` (normal sezon, maç başı, `Base` + `Advanced`). Her sezon `data/raw/`
   altına önbelleğe alınır; önbellek varsa API'ye gidilmez. Aynı sezonda takas edilen oyuncular GP
   ağırlıklı tek satırda birleştirilir: `data/processed/birlesik_ham.csv`, **12.810** oyuncu-sezon.
-- **Lig toplamları:** Σ(maç başı değer × GP), filtresiz. Takım maç sayısı veride olmadığı için
-  payda hücumdur: `HUCUM = FGA − OREB + TOV + 0,44 × FTA`. Şut başına beklenen sayı: `2P% × 2` ve
-  `3P% × 3` (%33,3'lük üçlük = %50'lik ikilik).
+- **Lig toplamları:** her franchise'ın resmi yıllık takım toplamları (`TeamYearByYearStats`,
+  1979-80 → 2025-26) toplanır. Hücum `HUCUM = FGA − OREB + TOV + 0,44 × FTA`; tempo takım maçı
+  başına hücum. Resmi hücum sayısı (`LeagueDashTeamStats`, Advanced) yalnızca formülü sınamak
+  için. Şut başına beklenen sayı: `2P% × 2` ve `3P% × 3` (%33,3'lük üçlük = %50'lik ikilik).
+- **Şut konumu:** takım × bölge ve 5 feet'lik mesafe toplamları (`LeagueDashTeamShotLocations`),
+  her oyuncunun bölge toplamları (`LeagueDashPlayerShotLocations`), en çok üçlük deneyen 30
+  oyuncunun tek tek şutları (`ShotChartDetail`).
+- **Doğal deney:** kısa çizginin açıldığı ve kapandığı iki geçişte her takım kendi önceki
+  sezonuyla karşılaştırılır; kesin işaret testi ve kural değişmeyen sezonların dağılımı (plasebo).
 - **Oyuncu analizleri:** GP ≥ 20 ve MIN ≥ 10 (**9.605** oyuncu-sezon). Hacim eşikleri (3 / 5 / 8
   deneme), 5 yıllık dönem liderleri.
 - **Oyuncu tipleri:** 3PAr, FTr, AST%, REB%, 36 dakikada blok, USG% standartlaştırılır; tüm
@@ -126,7 +175,8 @@ mekanik bağı olmayan kontrol hedefi).
 
 Analizin tamamı, çıktılarıyla birlikte: [`notebooks/ucluk_devrimi.ipynb`](notebooks/ucluk_devrimi.ipynb)
 
-Sekiz bölüm: giriş ve veri · oyunun matematiği · lig geneli değişim · oyuncular · oyuncu tipleri ·
+Sekiz bölüm: giriş ve veri · oyunun matematiği · lig geneli değişim (resmi toplamlar, 1979-80'den
+tarihçe, doğal deney, şut haritası, mesafe ve 2P% ayrıştırması) · oyuncular · oyuncu tipleri ·
 verim modeli · karşı-olgusal · sonuç ve sınırlar. Kod hücreleri yalnızca `src/` altındaki test
 edilmiş fonksiyonları çağırır ve grafik çizer; `make notebook` notebook'u baştan, yerinde çalıştırır.
 
@@ -154,17 +204,22 @@ Windows'ta Git Bash'te `./make <hedef>` veya `make.bat <hedef>` kullanın; GNU m
 
 ## Sınırlar
 
-- **İlişkisel, nedensel değil.** İyi şutörlerin daha çok üçlüğe yönlendirilmesi (ters
-  nedensellik) ve rol seçimi model ilişkilerinin içindedir.
+İlk sürümdeki dört sınır (şut bölgeleri, erken dönem, nedensellik, lig toplamı) bu sürümde
+veriyle ele alındı; kalanlar:
+
+- **Model ilişkiseldir.** İyi şutörlerin daha çok üçlüğe yönlendirilmesi (ters nedensellik) ve rol
+  seçimi model ilişkilerinin içindedir. Nedensel kanıt yalnızca doğal deneyden gelir ve o da
+  üçlüğün maliyeti ile ne kadar denendiğiyle sınırlıdır; 1994-95'teki diğer kural değişiklikleri
+  ayrıştırılamaz, kontrol ligi yoktur.
 - **TS% üçlüğü mekanik olarak ödüllendirir.** 3PAr–TS% ilişkisinin bir kısmı tanım gereğidir;
   2P% hedefi bunu dengelemek için var.
-- **Şut bölgeleri kaba ve lig genelidir.** Beş bölge takım toplamlarından gelir; tek tek şut
-  koordinatı yalnızca üçlük hacmine göre seçilen 30 oyuncu için var ve bu oyuncular ligi temsil
-  etmez. Oyuncu analizleri ve model yalnızca
-  2'lik / 3'lük ayrımını görür; 2P% artışının nedeni ayrıştırılamaz.
-- **2000 öncesi yok.** Üçlük çizgisi 1979-80'de geldi; bu veri 2000-01'de başlar.
-- **Lig toplamı bir yaklaşımdır.** Oyuncu satırlarından toplanır; hücum formülü yaklaşıktır,
-  tempo gösterilmez.
+- **Model hâlâ yalnızca 2'lik / 3'lük ayrımını görür.** Test seti bir kez kullanıldığı için
+  öznitelikler sonradan değiştirilmedi. 2P% artışı bileşim ve bölge içi isabet olarak ayrıştırıldı;
+  bölge içi isabetin neden arttığı ayrıştırılamaz. Bölge verisi 1996-97'de başlar.
+- **Erken dönem lig düzeyindedir.** Şut denemesi kaydı 1982-83'te başlar; oyuncu analizleri, tipler
+  ve model 2000-01'de başlar.
+- **Hücum sayısı bir tahmindir.** Resmi hücum sayısından %1,3-%1,9 yüksek; 1996-97 öncesinde resmi
+  sayı olmadığı için tüm tarihçede aynı formül kullanıldı.
 - **Seçim etkisi.** Oyuncu analizleri ve model GP ≥ 20, MIN ≥ 10 olan oyuncu-sezonlarla sınırlı.
 - **Kümeler betimsel.** Silüet skorları düşük; tipler sürekli bir yelpazenin kaba bölümlemesidir.
 

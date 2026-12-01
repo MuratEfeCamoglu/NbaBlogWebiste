@@ -1,0 +1,55 @@
+{
+  "ilk": 1994,
+  "son": 1996,
+  "yillar": {
+    "once": 1993,
+    "kisa_ilk": 1994,
+    "kisa_son": 1996,
+    "sonra": 1997
+  },
+  "lig": {
+    "PAR3": {
+      "once": 0.11718043765478654,
+      "kisa_ilk": 0.18783081979570232,
+      "kisa_son": 0.21179358834321346,
+      "sonra": 0.15949920068377152
+    },
+    "FG3_PCT": {
+      "once": 0.33327246998676224,
+      "kisa_ilk": 0.35861193897724924,
+      "kisa_son": 0.36008812557895,
+      "sonra": 0.34567166153947937
+    },
+    "SUT_BASI_2": {
+      "once": 0.9665664913598798,
+      "kisa_ilk": 0.9820519469884122,
+      "kisa_son": 0.9605586238908584,
+      "sonra": 0.9407429726438427
+    },
+    "SUT_BASI_3": {
+      "once": 0.9998174099602868,
+      "kisa_ilk": 1.0758358169317477,
+      "kisa_son": 1.0802643767368498,
+      "sonra": 1.037014984618438
+    }
+  },
+  "kisalma_artis_sirasi": 1,
+  "uzama_azalis_sirasi": 1,
+  "degisim_sayisi": 43,
+  "degisim_ilk_yil": 1983,
+  "kisalma_n": 27,
+  "kisalma_artan": 27,
+  "kisalma_p": 1.4901161193847656e-08,
+  "uzama_n": 29,
+  "uzama_azalan": 28,
+  "uzama_p": 1.1175870895385742e-07,
+  "plasebo_ortalama": 0.6323865419206773,
+  "plasebo_min": 0.4,
+  "plasebo_maks": 0.8695652173913043,
+  "plasebo_n": 41,
+  "bolge_kontrol": {
+    "yil": 1996,
+    "bolge_ucluk": 0.10687326814663821,
+    "par3": 0.21179358834321346
+  }
+}

@@ -42,3 +42,6 @@ Yapılan: Tailwind tarzı hareket dili düz CSS + küçük betikle: açılış a
 
 ## 2026-12-01 — Ek: 30 oyuncu, modern tasarım, yaygın animasyon (K-039)
 Yapılan: Harita oyuncuları 12 → 30 (499 oyuncu-sezon, 481.788 şut; indirme bir kez DNS hatasıyla kesildi, önbellekle tamamlandı); oyuncu noktaları `site/oyuncular/<id>.json` dosyalarına taşındı (sayfa ~157 KB); site yeniden tasarlandı (cam kartlar, yüzen hap menü, Unbounded / Manrope / JetBrains Mono, "göç eden şutlar" açılış sahası); animasyonlar tüm bölümlere yayıldı; `oyuncu_sut.csv` git dışında. · Kapılar: `make veri`, `make notebook`, `make site` exit 0; `make test-tam` 93 passed; `make lint` temiz; tarayıcıda masaüstü ve 375 px, konsol hatası yok; model çıktıları değişmedi. · Sonraki: kullanıcı push + Vercel.
+
+## 2026-12-01 — Sınırların ele alınması (K-040 – K-044)
+Yapılan: resmi takım toplamları ve tempo; 1979-80'den lig tarihçesi; kısa çizgi doğal deneyi (takım düzeyi, işaret testi, plasebo); 5 ft mesafe dilimleri, tüm oyuncuların bölge toplamları, 2P% ayrıştırması; oyuncu fotoğrafları; noktaların betikle yüklenmesi (file:// düzeltmesi). Notebook'a 3.1-3.5 ve 4.2 bölümleri, siteye Tarih ve Deney bölümleri eklendi; sınırlar metni yeniden yazıldı. · Kapılar: `make test-tam` 121 passed, `make lint` temiz, model çıktıları ve test bayrağı değişmedi. · Sonraki: kullanıcı incelemesi.

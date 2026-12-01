@@ -81,3 +81,6 @@ def test_donem_liderleri_gp_agirlikli() -> None:
     assert p.iloc[0].SIRA == 1
     assert p.iloc[1].SIRA == 2
     assert (d.DONEM == "2025").sum() == 1
+    assert "PLAYER_ID" not in d.columns
+    kimlikli = donem_liderleri(df.assign(PLAYER_ID=[7, 7, 9, 7]), 5, 5)
+    assert kimlikli.set_index("PLAYER_NAME").loc["B", "PLAYER_ID"] == 9

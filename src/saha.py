@@ -2,11 +2,14 @@
 
 Kaynak `data/processed/bolge_ham.csv` (takım × bölge × sezon toplamları,
 `LeagueDashTeamShotLocations`). Takımlar toplanınca lig toplamı elde edilir.
-Veri bölge düzeyindedir, tek tek şut koordinatı yoktur: ısı haritası beş bölgenin
-renklendirilmesidir, bölge içi dağılım hakkında bilgi taşımaz.
+Lig ısı haritası beş bölgenin renklendirilmesidir; bölge içi dağılım için seçili oyuncuların
+şut koordinatları (K-037), daha ince mesafe için 5 feet'lik dilimler ve tüm oyuncuların bölge
+toplamları (K-043) ayrıca okunur.
 """
 
 from __future__ import annotations
+
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -202,3 +205,118 @@ def sut_ornekle(sut: pd.DataFrame, n: int, random_state: int) -> pd.DataFrame:
 def oyuncu_sut_oku() -> pd.DataFrame:
     """`data/processed/oyuncu_sut.csv` dosyasını okur (`make veri` üretir)."""
     return pd.read_csv(yol_al("islenmis") / "oyuncu_sut.csv")
+
+
+# --- Mesafe dilimleri, ikilik isabetinin ayrıştırılması, tüm oyuncularda bölgeler (K-043) --
+
+# 5 feet'lik dilimler; 30 feet ve ötesi (çoğu yarı saha gerisi ve son saniye atışı) birleşik.
+MESAFELER: list[str] = ["0-4", "5-9", "10-14", "15-19", "20-24", "25-29", "30+"]
+MESAFE_ADLARI: dict[str, str] = {
+    "0-4": "5 ft'ten yakın", "5-9": "5–9 ft", "10-14": "10–14 ft", "15-19": "15–19 ft",
+    "20-24": "20–24 ft", "25-29": "25–29 ft", "30+": "30 ft ve ötesi",
+}
+_UZAK_ESLEME: dict[str, str] = {"30-34": "30+", "35-39": "30+", "40+": "30+"}
+IKILIK_BOLGELERI: list[str] = ["POTA_ALTI", "BOYALI", "ORTA"]
+
+
+def mesafe_sezon_tablosu(ham: pd.DataFrame) -> pd.DataFrame:
+    """Takım × mesafe dilimi ham tablosundan (`mesafe_ham.csv`) sezon × dilim lig tablosu.
+
+    30 feet ve ötesi tek dilimde ("30+") birleşir. Sütunlar: SEZON_YIL, MESAFE, FGM, FGA,
+    FGA_PAYI (sezonun tüm şutlarına göre), FG_PCT; dilimler `MESAFELER` sırasındadır.
+    """
+    d = ham.assign(MESAFE=ham["MESAFE"].replace(_UZAK_ESLEME))
+    t = d.groupby(["SEZON_YIL", "MESAFE"], as_index=False)[["FGM", "FGA"]].sum()
+    t["MESAFE"] = pd.Categorical(t["MESAFE"], categories=MESAFELER, ordered=True)
+    t = t.sort_values(["SEZON_YIL", "MESAFE"]).reset_index(drop=True)
+    t["MESAFE"] = t["MESAFE"].astype(str)
+    t["FGA_PAYI"] = t["FGA"] / t.groupby("SEZON_YIL")["FGA"].transform("sum")
+    t["FG_PCT"] = t["FGM"] / t["FGA"].where(t["FGA"] > 0)
+    return t
+
+
+def iki_sayilik_ayristirma(bolge_sezon: pd.DataFrame, ilk: int, son: int) -> dict[str, Any]:
+    """İkilik isabetinin (2P%) `ilk` → `son` sezon değişimini iki parçaya ayırır.
+
+    2P% = Σ w_b · p_b; b: pota altı, boyalı alan, orta mesafe; w_b: ikilik denemeleri içindeki
+    pay, p_b: bölgenin isabet oranı. Δ2P% = Σ Δw_b · p̄_b (bileşim: denemelerin bölgeler
+    arasında kayması) + Σ w̄_b · Δp_b (bölge içi isabet); çubuklu değerler iki sezonun
+    ortalamasıdır, iki parçanın toplamı Δ'ya tam eşittir (artık terim yoktur).
+    Döner: ilk, son, fg2_ilk, fg2_son, fark, bilesim, isabet, bilesim_payi (bileşim / fark) ve
+    `bolgeler`: her ikilik bölgesi için kod, w_ilk, w_son, p_ilk, p_son, bilesim, isabet.
+    """
+    d = bolge_sezon[bolge_sezon["BOLGE"].isin(IKILIK_BOLGELERI)]
+
+    def sezon_degerleri(yil: int) -> tuple[pd.Series, pd.Series]:
+        s = d[d["SEZON_YIL"] == yil].set_index("BOLGE").loc[IKILIK_BOLGELERI]
+        return s["FGA"] / s["FGA"].sum(), s["FGM"] / s["FGA"]
+
+    w0, p0 = sezon_degerleri(ilk)
+    w1, p1 = sezon_degerleri(son)
+    bilesim = (w1 - w0) * (p0 + p1) / 2
+    isabet = (w0 + w1) / 2 * (p1 - p0)
+    fg2_ilk, fg2_son = float((w0 * p0).sum()), float((w1 * p1).sum())
+    fark = fg2_son - fg2_ilk
+    return {
+        "ilk": int(ilk), "son": int(son), "fg2_ilk": fg2_ilk, "fg2_son": fg2_son, "fark": fark,
+        "bilesim": float(bilesim.sum()), "isabet": float(isabet.sum()),
+        "bilesim_payi": float(bilesim.sum() / fark) if fark else float("nan"),
+        "bolgeler": [
+            {"kod": b, "w_ilk": float(w0[b]), "w_son": float(w1[b]), "p_ilk": float(p0[b]),
+             "p_son": float(p1[b]), "bilesim": float(bilesim[b]), "isabet": float(isabet[b])}
+            for b in IKILIK_BOLGELERI
+        ],
+    }
+
+
+def oyuncu_bolge_sezon_tablosu(ham: pd.DataFrame, oyuncular: pd.DataFrame) -> pd.DataFrame:
+    """Tüm oyuncuların bölge toplamlarını (`oyuncu_bolge_ham.csv`) oyuncu-sezonlarla eşleştirir.
+
+    `oyuncular`: en az PLAYER_ID, SEZON_YIL, GP sütunlu (filtrelenmiş) oyuncu-sezon tablosu;
+    yalnızca bu satırlar kalır. Aynı oyuncu-sezonun birden fazla satırı toplanır; köşeler
+    birleşir, geri saha alınmaz. Çıktı (geniş): PLAYER_ID, SEZON_YIL, GP, her bölge için
+    FGA_<BOLGE>, FGA_TOPLAM (beş bölge) ve PAY_<BOLGE> (FGA_TOPLAM = 0 ise NaN).
+    """
+    d = ham.assign(BOLGE=ham["BOLGE"].replace(_KOSE_ESLEME))
+    d = d[d["BOLGE"].isin(BOLGELER)]
+    p = d.pivot_table(index=["PLAYER_ID", "SEZON_YIL"], columns="BOLGE", values="FGA",
+                      aggfunc="sum", fill_value=0).reindex(columns=BOLGELER, fill_value=0)
+    p.columns = [f"FGA_{b}" for b in BOLGELER]
+    t = oyuncular[["PLAYER_ID", "SEZON_YIL", "GP"]].merge(
+        p.reset_index(), on=["PLAYER_ID", "SEZON_YIL"], how="inner")
+    t["FGA_TOPLAM"] = t[[f"FGA_{b}" for b in BOLGELER]].sum(axis=1)
+    toplam = t["FGA_TOPLAM"].where(t["FGA_TOPLAM"] > 0)
+    for b in BOLGELER:
+        t[f"PAY_{b}"] = t[f"FGA_{b}"] / toplam
+    return t.sort_values(["PLAYER_ID", "SEZON_YIL"]).reset_index(drop=True)
+
+
+def orta_mesafe_sayilari(oyuncu_bolge: pd.DataFrame, esik: float) -> pd.DataFrame:
+    """Sezon başına maç başı en az `esik` orta mesafe deneyen oyuncu sayısı ve medyan pay.
+
+    Maç başı deneme, `hacim_esikleri` ile aynı ölçekte olsun diye 1 ondalığa yuvarlanır
+    (API'nin maç başı FG3A'sı da öyledir). Çıktı: SEZON_YIL, ORTA_OYUNCU, ORTA_PAY_MEDYAN
+    (oyuncuların şutları içinde orta mesafe payının medyanı).
+    """
+    mac_basi = (oyuncu_bolge["FGA_ORTA"] / oyuncu_bolge["GP"]).round(1)
+    g = oyuncu_bolge.assign(_UYGUN=mac_basi >= esik).groupby("SEZON_YIL")
+    return pd.DataFrame({
+        "ORTA_OYUNCU": g["_UYGUN"].sum().astype(int),
+        "ORTA_PAY_MEDYAN": g["PAY_ORTA"].median(),
+    }).reset_index()
+
+
+def grup_orta_payi(oyuncu_bolge: pd.DataFrame, gruplar: pd.DataFrame, donem_uzunluk: int,
+                   ilk: int, son: int) -> pd.DataFrame:
+    """Grup (ör. oyuncu tipi) × dönem bazında orta mesafenin şut payı (toplamlardan).
+
+    `gruplar`: PLAYER_ID, SEZON_YIL, GRUP sütunları. Pay = Σ FGA_ORTA / Σ FGA_TOPLAM.
+    Çıktı: index GRUP, sütunlar dönem etiketleri (`donem_etiketi`, `ilk`/`son` hizalı).
+    """
+    d = oyuncu_bolge.merge(gruplar[["PLAYER_ID", "SEZON_YIL", "GRUP"]],
+                           on=["PLAYER_ID", "SEZON_YIL"], how="inner")
+    d["DONEM"] = donem_etiketi(d["SEZON_YIL"], donem_uzunluk, ilk, son)
+    t = d.groupby(["GRUP", "DONEM"], sort=False)[["FGA_ORTA", "FGA_TOPLAM"]].sum()
+    pay = (t["FGA_ORTA"] / t["FGA_TOPLAM"]).unstack("DONEM")
+    sira = sorted(pay.columns, key=lambda e: int(str(e).split("-")[0]))
+    return pay[sira]

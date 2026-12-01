@@ -88,3 +88,36 @@ def test_bolge_yaniti_duzlesir_kose_toplami_alinmaz() -> None:
         {"TEAM_ID": 1, "BOLGE": "POTA_ALTI", "FGM": 10, "FGA": 20},
         {"TEAM_ID": 1, "BOLGE": "SOL_KOSE3", "FGM": 3, "FGA": 9},
     ]
+
+
+def test_konum_yaniti_kimlik_sutunlariyla_duzlesir() -> None:
+    """columnsToSkip kadar kimlik sütunu atlanır; istenen kimlikler ve eşlenen kategoriler kalır,
+    boş (None) değerler 0 olur."""
+    sozluk = {"resultSets": {
+        "headers": [
+            {"columnsToSkip": 3, "columnNames": ["Mid-Range", "Corner 3", "Backcourt"]},
+            {"columnNames": ["PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "FGM", "FGA", "FG_PCT"]},
+        ],
+        "rowSet": [[5, "Ad", 9, 4, 10, 0.4, 2, 5, 0.4, None, None, None]],
+    }}
+    df = veri_topla.konum_yanitini_duzlestir(
+        sozluk, {"Mid-Range": "ORTA", "Backcourt": "GERI_SAHA"}, "BOLGE", ["PLAYER_ID", "TEAM_ID"])
+    assert df.to_dict("records") == [
+        {"PLAYER_ID": 5, "TEAM_ID": 9, "BOLGE": "ORTA", "FGM": 4, "FGA": 10},
+        {"PLAYER_ID": 5, "TEAM_ID": 9, "BOLGE": "GERI_SAHA", "FGM": 0, "FGA": 0},
+    ]
+
+
+def test_takim_tablosu_hazirla_eksik_denemeyi_nan_yapar() -> None:
+    """YEAR → SEZON_YIL; aralık dışı atılır; FGA = 0 (kayıt yok) satırında FGA ve FG3A NaN."""
+    ham = pd.DataFrame({c: [0, 0, 0] for c in veri_topla.TAKIM_SUTUNLARI if c != "SEZON_YIL"})
+    ham["YEAR"] = ["1978-79", "1980-81", "1990-91"]
+    ham["TEAM_ID"] = [1, 1, 1]
+    ham["FGA"] = [0, 0, 7000]
+    ham["FG3A"] = [0, 0, 300]
+    ham["FG3M"] = [0, 10, 100]
+    t = veri_topla.takim_tablosu_hazirla(ham, 1979, 2025)
+    assert list(t["SEZON_YIL"]) == [1980, 1990]
+    assert t["FGA"].isna().tolist() == [True, False]
+    assert t["FG3A"].isna().tolist() == [True, False]
+    assert t.loc[0, "FG3M"] == 10

@@ -17,9 +17,12 @@ matematiğini nasıl değiştirdi? Hem lig geneli hem oyuncular üzerinden.
 - **Veri:** 2000-01 → 2025-26 normal sezonları (`SEZON_YIL` = 2000 … 2025), nba_api
   `LeagueDashPlayerStats` (`Base` + `Advanced`, PerGame), `data/raw/` önbelleğinden; şut haritası
   için `LeagueDashTeamShotLocations` (takım × bölge toplamları, K-036); üçlüğü en çok kullanan
-  30 oyuncunun şut koordinatları için `ShotChartDetail` (K-037, K-039).
-- **Gözlem birimi:** oyuncu-sezon satırı (`PLAYER_ID`, `SEZON_YIL`); lig analizleri bu
-  satırların toplamından türetilen sezon tablosudur.
+  30 oyuncunun şut koordinatları için `ShotChartDetail` (K-037, K-039); resmi lig toplamları ve
+  1979-80'e uzanan tarihçe için franchise başına `TeamYearByYearStats`, resmi hücum sayısı için
+  `LeagueDashTeamStats` (K-040, K-041); 5 ft mesafe dilimleri ve tüm oyuncuların bölge toplamları
+  için `LeagueDashTeamShotLocations` / `LeagueDashPlayerShotLocations` (K-043).
+- **Gözlem birimi:** oyuncu-sezon satırı (`PLAYER_ID`, `SEZON_YIL`); lig analizleri resmi takım
+  toplamlarından türetilen sezon tablosudur (`lig_sezon.csv`, tarihçe `lig_tarihce.csv`).
 - **Çıktılar:** `notebooks/ucluk_devrimi.ipynb` (hikâye + ML, çıktılarıyla commit edilir),
   `reports/` (sayılar ve grafikler), `site/index.html` (Vercel'de statik sunulan tek sayfa).
 - **Altın kural:** Sitede, README'de veya notebook metninde bir proje dosyasından gelmeyen,
@@ -69,16 +72,20 @@ Bu bilgiler hem analiz tasarımını hem de "sonuç mantıklı mı?" kontrolleri
    `EFG_PCT`, `PTS`, `FGM`, `FG3M`, `FG_PCT` hedefi doğrudan içerdiği için öznitelik olamaz.
 3. **OFF_RATING oyuncu verimi değildir:** Advanced tablosundaki `OFF_RATING`, oyuncu sahadayken
    takımın 100 hücumda attığı sayıdır. Model hedefi olarak kullanılmaz (K-027).
-4. **Lig toplamı yaklaşımı:** Lig toplamı = Σ(maç başı değer × GP), filtre uygulanmadan.
-   LeagueDashPlayerStats tüm oyuncuları içerdiği için gerçek lig toplamına yakındır ama
-   yaklaşıktır. Takım maç sayısı veride olmadığından payda hücumdur:
-   `HUCUM = FGA − OREB + TOV + 0,44 × FTA`. Tempo (maç başı hücum) bu yüzden gösterilmez (K-028).
-5. **Şut bölgeleri kaba ve lig genelidir (K-036):** Beş bölge (pota altı, boyalı alan, orta
-   mesafe, köşe üçlük, kavis üçlük) takım toplamlarından lig geneli olarak bilinir. Tek tek şut
-   koordinatı yalnızca toplam üçlük denemesine göre seçilen 30 oyuncu için vardır (K-037, K-039); bu
-   oyuncular ligi temsil etmez, iddialar onlarla sınırlıdır. Oyuncu analizleri (hacim, tipler) ve
-   model yalnızca 2'lik / 3'lük ayrımını görür. 2P% artışının bileşimden mi bölge içi isabetten mi
-   geldiği ayrıştırılmadı.
+4. **Lig toplamları resmi takım toplamlarıdır (K-040):** her franchise'ın yıllık toplamları
+   toplanır; hücum `HUCUM = FGA − OREB + TOV + 0,44 × FTA` ile tahmin edilir (resmi POSS'tan
+   %1-2 yüksek, tarihçe boyunca tek ölçü için korunur), tempo = hücum / takım maçı. Oyuncu
+   satırlarının toplamı takım top kayıplarını içermez; yalnızca karşılaştırma için kullanılır.
+   API 1979-80 → 1981-82 için FGA/FG3A vermez: bu sezonlarda yalnızca isabet ve sayıya dayanan
+   ölçüler vardır (K-041). Oyuncu analizleri, tipler ve model 2000-01'de başlar.
+5. **Şut konumu (K-036, K-037, K-043):** lig geneli beş bölge ve 5 ft mesafe dilimleri takım
+   toplamlarından; her oyuncu-sezonun bölge toplamları ve en çok üçlük deneyen 30 oyuncunun tek tek
+   şutları var (bu 30 oyuncu ligi temsil etmez). Model yalnızca 2'lik / 3'lük ayrımını görür (test
+   seti bir kez kullanıldı). 2P% değişimi bileşim + bölge içi isabet olarak ayrıştırılır; bölge
+   içi isabetin nedeni ayrıştırılmaz. Bölge verisi 1996-97'de başlar ve kısa çizgiyi tanımaz.
+5a. **Doğal deney (K-042):** üçlük çizgisi 1994-95 → 1996-97 arası 22 ft'ti. Açılıp kapanan bu
+   kural üçlüğün maliyeti ile denenme sıklığı arasındaki bağ için nedensel kanıttır; nedensel dil
+   yalnızca bu bağ için ve sınırlarıyla (diğer kural değişiklikleri, kontrol ligi yok) kullanılır.
 6. **Seçim ve ters nedensellik:** Oyuncu analizleri GP ≥ 20 ve MIN ≥ 10 ile sınırlı; sonuçlar
    anlamlı süre alan oyuncular için geçerlidir. İyi şutörler daha çok üçlüğe yönlendirilir:
    3PAr ile verim arasındaki ilişki rol seçimini ve ters nedenselliği içerir.

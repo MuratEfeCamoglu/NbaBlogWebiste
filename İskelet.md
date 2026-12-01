@@ -28,14 +28,16 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 ├── .gitignore                 # .venv/, __pycache__/, önbellekler, .superpowers/
 ├── data/
 │   ├── raw/                   # API önbelleği: {olcum}_{yil}.csv — ASLA silinmez
-│   └── processed/             # birlesik_ham.csv, bolge_ham.csv, oyuncu_sut.csv (make veri)
+│   └── processed/             # birlesik_ham, bolge_ham, takim_ham, takim_gelismis, mesafe_ham,
+│                              # oyuncu_bolge_ham, bolge_erken_ham, oyuncu_sut (make veri)
 ├── src/
 │   ├── __init__.py
 │   ├── ayarlar.py             # config.yaml okuyucu, yollar, loglama
 │   ├── veri_topla.py          # nba_api + önbellek + takas birleştirme
-│   ├── lig.py                 # Lig geneli sezon tablosu ve şut matematiği
+│   ├── lig.py                 # Lig tablosu (resmi takım toplamları), tarihçe, karşılaştırmalar
+│   ├── dogal_deney.py         # Kısa üçlük çizgisi doğal deneyi (K-042)
 │   ├── oyuncu.py              # Oyuncu öznitelikleri, hacim eşikleri, dönem liderleri
-│   ├── saha.py                # Şut bölgeleri: sezon/dönem tabloları, saha geometrisi
+│   ├── saha.py                # Şut bölgeleri, mesafe dilimleri, 2P% ayrıştırması, oyuncu bölgeleri
 │   ├── tipler.py              # KMeans oyuncu tipleri ve sezon payları
 │   ├── verim_model.py         # Bölme, baseline'lar, LightGBM, test koruması, SHAP, karşı-olgusal
 │   └── web_sitesi.py          # reports/ → site/index.html, anlati_kontrol
@@ -292,9 +294,10 @@ testler ilgili dosya yoksa **atlanmaz, başarısız olur**.
 |---|---|
 | `test_duman.py` | Tüm `src` modülleri import ediliyor; config okunuyor; sentetik veri sözleşmeye uyuyor |
 | `test_veri_topla.py` | Sezon dizgesi, önbellek varsa API çağrılmaz, geri çekilme, takas birleştirme |
-| `test_veri.py` (veri) | Benzersiz anahtar, zorunlu sütunlar, değer aralıkları, 26 yıl, satır sayısı; lig makullük aralıkları; PAR3 2025 > 2000; bölge toplamları oyuncu toplamına %2 yakın, bölge isabet makullüğü; harita oyuncularının şut kaydı sayısı FGA × GP'ye %3 yakın |
-| `test_lig.py` | Toplamlar = maç başı × GP, hücum ve oran formülleri, girdi değişmez, sıralı sezonlar |
-| `test_saha.py` | Takımlar toplanır, köşeler birleşir, geri saha alınmaz, paylar 1'e toplanır, FGA 0 → NaN, dönemler toplamlardan, saha geometrisi |
+| `test_veri.py` (veri) | Benzersiz anahtar, zorunlu sütunlar, değer aralıkları, 26 yıl, satır sayısı; lig makullük aralıkları; PAR3 2025 > 2000; bölge toplamları oyuncu toplamına %2 yakın, bölge isabet makullüğü; harita oyuncularının şut kaydı sayısı FGA × GP'ye %3 yakın; takım sayıları genişleme tarihçesiyle aynı, denemeler yalnızca 1979-81'de eksik, oyuncu/takım toplamı ve formül/resmi hücum yakınlığı, tarihçe makullüğü, mesafe ve oyuncu bölge toplamlarının tutarlılığı |
+| `test_lig.py` | Toplamlar = maç başı × GP, hücum ve oran formülleri, girdi değişmez, sıralı sezonlar; takım toplamları, eksik denemede kısmi toplam yok, tempo, oyuncu/takım ve formül/resmi hücum karşılaştırmaları |
+| `test_dogal_deney.py` | Kısalma/uzama farkları, artan takım payları, yıllık değişim sıraları, kesin işaret testi, bölge üçlük kontrolü, özet |
+| `test_saha.py` | Takımlar toplanır, köşeler birleşir, geri saha alınmaz, paylar 1'e toplanır, FGA 0 → NaN, dönemler toplamlardan, saha geometrisi; mesafe dilimleri, 2P% ayrıştırması tam, oyuncu bölge tablosu, orta mesafe sayımları |
 | `test_oyuncu.py` | PAR3/FTR/FG2_PCT, payda 0 → NaN, filtre eşikleri, hacim eşikleri, GP ağırlıklı dönem liderleri |
 | `test_tipler.py` | Determinizm, k aralığı, belirgin kümeler bulunur, paylar toplamı 1, NaN satırlar atılır, adlandırma kuralları |
 | `test_verim_model.py` | Bölme ayrık, hedef NaN atılır, Ridge NaN'la çalışır, LightGBM sentetik ilişkiyi öğrenir, bayrak farklı ayarı reddeder, karşı-olgusal kırpılır, kısmi bağımlılık, yasak öznitelik, alarm |

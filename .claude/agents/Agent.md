@@ -257,9 +257,10 @@ Alternatifler: Reddedilenler ve nedeni.
    "modele göre", "birlikte hareket etti".) Karşı-olgusal "ilişkisel, nedensel değil" uyarısını
    taşıyor mu?
 6. TS%'nin üçlükle mekanik bağı anlatıldı mı; 2P% kontrol hedefi sonucu nasıl dengeliyor?
-7. Şut bölgeleri hakkında veriyle desteklenmeyen iddia var mı? (Bölge iddiaları yalnızca lig
-   geneli; şut koordinatı yalnızca seçili oyuncular için var ve ligi temsil etmez; 2P% artışının
-   bileşime ayrıştırılması yok.)
+7. Şut konumu ve doğal deney hakkında veriyle desteklenmeyen iddia var mı? (Şut koordinatı
+   yalnızca seçili oyuncular için var ve ligi temsil etmez; 2P% ayrıştırması muhasebedir, nedenini
+   söylemez; doğal deneyin nedensel yorumu yalnızca üçlüğün maliyeti ile denenme sıklığı arasındaki
+   bağ içindir; 1996-97 bölge verisi kısa çizgiyi tanımaz.)
 8. Test setine `test_degerlendir` dışında dokundum mu; test sonucuna bakıp bir şey değiştirdim mi?
 9. Sitede / README'de yazacağım her sayı `reports/` altındaki bir dosyadan mı geliyor?
 10. Commit edeceğim notebook çıktılarında veya dosyalarda yerel mutlak yol var mı?

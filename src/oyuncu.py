@@ -78,6 +78,10 @@ def donem_liderleri(df: pd.DataFrame, donem_uzunluk: int, n: int) -> pd.DataFram
                 "FG3_PCT": _bol(g["M"], g["A"]),
             }
         )
+        if "PLAYER_ID" in dilim.columns:
+            # Sitedeki fotoğraflar için: adın dönemdeki son PLAYER_ID'si.
+            kimlik = dilim.sort_values("SEZON_YIL").groupby("PLAYER_NAME")["PLAYER_ID"].last()
+            t["PLAYER_ID"] = t["PLAYER_NAME"].map(kimlik).astype(int)
         t = t.sort_values("FG3A", ascending=False, kind="stable").head(n)
         t["SIRA"] = np.arange(1, len(t) + 1)
         parcalar.append(t)
