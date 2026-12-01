@@ -1126,7 +1126,7 @@ ul {
   gap: 32px;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .rank-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 32px 40px;
@@ -1718,13 +1718,14 @@ ul {
   }
 }
 
-@media (min-width: 768px) {
+/* One row per team from 1024px; below that the two-row layout leaves the name more room. */
+@media (min-width: 1024px) {
   .pick-grid {
-    grid-template-columns: 36px minmax(0, 1fr) 72px 170px 124px 76px;
+    grid-template-columns: 40px minmax(0, 1fr) 84px 184px 128px 84px;
     grid-template-areas: "rank team line sides stars proj";
-    gap: 0 14px;
+    gap: 0 16px;
     min-height: 76px;
-    padding: 0 16px;
+    padding: 0 18px;
   }
 
   .list-head.pick-grid {
@@ -1748,7 +1749,7 @@ ul {
   }
 
   .pick-conflict {
-    margin: -4px 16px 14px 66px;
+    margin: -4px 18px 14px 74px;
   }
 
   .pick-rank {
@@ -1760,7 +1761,7 @@ ul {
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .pick-grid {
     grid-template-columns: 48px minmax(0, 1fr) 100px 210px 140px 96px;
     gap: 0 22px;
@@ -1999,10 +2000,12 @@ ul {
 }
 
 @media (max-width: 639px) {
+  /* Each button starts at its own width and the row shares what is left; nothing is squeezed
+     to an ellipsis while it fits. */
   .action-buttons > * {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-width: 0;
-    padding: 0 6px;
+    padding: 0 8px;
     gap: 4px;
   }
 
@@ -2163,4 +2166,130 @@ ul {
   font-family: var(--font-mono);
   font-size: 12px;
   word-break: break-all;
+}
+
+/* Phones: the ranking row is the tightest; a smaller badge and name keep full team names. */
+@media (max-width: 639px) {
+  .rank-row .badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .rank-row .badge img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .rank-row .team-nick {
+    font-size: 13px;
+  }
+
+  .rank-row .team-city {
+    font-size: 10px;
+  }
+
+  .rank-row .rank-number {
+    width: 22px;
+    font-size: 15px;
+  }
+
+  .move-buttons .icon-button {
+    width: 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  /* No projection yet: the empty slot gives its width to the team name. */
+  .rank-projection:empty {
+    display: none;
+  }
+
+  .pick-team .badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .pick-team .badge img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .pick-team .team-nick {
+    font-size: 13px;
+  }
+
+  /* Summary: six narrow columns; the name gets what is left (about 150px at 360px). */
+  .summary-row {
+    grid-template-columns: 16px 30px minmax(0, 1fr) 34px 46px 30px;
+    gap: 0 5px;
+    min-height: 56px;
+    padding: 0 8px;
+  }
+
+  .summary-row .badge {
+    width: 30px;
+    height: 30px;
+    border-width: 1.5px;
+    border-radius: 9px;
+  }
+
+  .summary-row .badge img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .summary-row .team-nick {
+    font-size: 12px;
+  }
+
+  .summary-row .team-city {
+    font-size: 9px;
+  }
+
+  .summary-rank,
+  .summary-line,
+  .summary-projection {
+    font-size: 13px;
+  }
+
+  .summary-side .chip {
+    height: 24px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Room for the longest names (Timberwolves, Trail Blazers) next to a projection at 360px.
+     Controls stay 44px tall and at least 24px wide. */
+  .rank-row {
+    gap: 3px;
+  }
+
+  .handle {
+    width: 28px;
+  }
+
+  .move-buttons .icon-button {
+    width: 28px;
+  }
+
+  .rank-projection {
+    width: 24px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 640px) {
+  /* Tighter fixed columns so the longest names fit in the two-column summary (1200px+). */
+  .summary-row {
+    grid-template-columns: 32px 46px minmax(0, 1fr) 52px 70px 60px 48px;
+    gap: 0 10px;
+  }
+
+  .summary-row .team-nick {
+    font-size: 15px;
+  }
 }
