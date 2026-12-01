@@ -35,7 +35,8 @@ site:
   # K-048, K-050: kullanıcının diğer NBA projeleri. Bu site içindeki yollardır (site köküne göre);
   # vercel.json bu yolları diğer projelere iletir (rewrite): /fantezi/* →
   # nbaplayersfantasyvalue-site.vercel.app, /altust/* → nbaaltust.vercel.app/altust (basePath).
-  fantezi_url: &fantezi "fantezi/"
+  # `fantezi/` (sondaki eğik çizgiyle) Vercel rewrite'ında eşleşmiyor; sayfa adı açıkça yazılır.
+  fantezi_url: &fantezi "fantezi/index.html"
   alt_ust_url: &alt_ust "altust"
   foto_url: "https://cdn.nba.com/headshots/nba/latest/260x190/{id}.png"
 model:

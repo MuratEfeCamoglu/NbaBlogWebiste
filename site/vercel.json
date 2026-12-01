@@ -13,5 +13,17 @@
       "source": "/altust/:path*",
       "destination": "https://nbaaltust.vercel.app/altust/:path*"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/fantezi",
+      "destination": "/fantezi/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/fantezi/",
+      "destination": "/fantezi/index.html",
+      "permanent": false
+    }
   ]
 }

@@ -383,5 +383,6 @@ def test_vercel_yonlendirmeleri_esit() -> None:
     kok = json.loads((KOK_DIZIN / "vercel.json").read_text(encoding="utf-8"))
     site = json.loads((KOK_DIZIN / "site" / "vercel.json").read_text(encoding="utf-8"))
     assert kok["rewrites"] == site["rewrites"]
+    assert kok.get("redirects") == site.get("redirects")
     kaynaklar = {k["source"] for k in kok["rewrites"]}
     assert {"/fantezi/:path*", "/altust", "/altust/:path*"} <= kaynaklar
