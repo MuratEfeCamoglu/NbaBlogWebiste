@@ -4,26 +4,29 @@
   color-scheme: dark;
 
   /* Renkler — koyu tema (varsayılan) */
-  --renk-zemin: #0d141f;
-  --renk-yuzey: #141d2b;
-  --renk-yuzey-2: #1a2535;
-  --renk-yuzey-3: #223047;
-  --renk-cizgi: #2a374a;
-  --renk-metin: #e8edf4;
-  --renk-metin-soluk: #a3b0c2;
-  --renk-vurgu: #ff8a2b;
-  --renk-vurgu-metin: #ff9d4d;
+  --renk-zemin: #0a1022;
+  --renk-yuzey: #111a33;
+  --renk-yuzey-2: #18223f;
+  --renk-yuzey-3: #1f2b4d;
+  --renk-cizgi: #243050;
+  --renk-metin: #e8edf7;
+  --renk-metin-soluk: #9aa6c2;
+  --renk-vurgu: #ff7a3d;
+  --renk-vurgu-metin: #ff8f5c;
   --renk-vurgu-uzeri: #1a0e04;
-  --renk-vurgu-rgb: 255, 138, 43;
-  --renk-poz: #4cc983;
-  --renk-neg: #ff7070;
-  --renk-poz-rgb: 46, 184, 106;
-  --renk-neg-rgb: 232, 72, 72;
-  --renk-rozet-zemin: #4a3410;
-  --renk-rozet-metin: #ffd38a;
-  --renk-hata: #ff8080;
+  --renk-vurgu-rgb: 255, 122, 61;
+  --renk-poz: #5fbf85;
+  --renk-neg: #ec7b7b;
+  --renk-poz-rgb: 95, 191, 133;
+  --renk-neg-rgb: 236, 123, 123;
+  --renk-saha: #7ea6ff;
+  --renk-rozet-zemin: #3d2414;
+  --renk-rozet-metin: #ffc29e;
+  --renk-hata: #ec7b7b;
   --renk-golge: rgba(0, 0, 0, 0.35);
   --renk-ust-isik: rgba(255, 255, 255, 0.04);
+  --bulut-1: rgba(255, 122, 61, 0.13);
+  --bulut-2: rgba(126, 166, 255, 0.1);
   --isi-max: 0.42; /* z ısı haritasının en koyu ton payı */
 
   /* Aralıklar */
@@ -37,9 +40,9 @@
   --aralik-7: 3rem;
 
   /* Yazı */
-  --font-baslik: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
-  --font-govde: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --font-baslik: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --font-govde: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --yazi-2xs: 0.6875rem;
   --yazi-xs: 0.75rem;
   --yazi-sm: 0.8125rem;
@@ -73,50 +76,58 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --renk-zemin: #f3f5f8;
+    --renk-zemin: #f4f6fb;
     --renk-yuzey: #ffffff;
-    --renk-yuzey-2: #f0f3f7;
-    --renk-yuzey-3: #e4e9f0;
-    --renk-cizgi: #d3dae4;
-    --renk-metin: #152031;
-    --renk-metin-soluk: #4f5d72;
-    --renk-vurgu: #ff8a2b;
-    --renk-vurgu-metin: #a04505;
+    --renk-yuzey-2: #eef1f8;
+    --renk-yuzey-3: #e3e8f3;
+    --renk-cizgi: #dde3f0;
+    --renk-metin: #0b1430;
+    --renk-metin-soluk: #56617e;
+    --renk-vurgu: #ff6a2b;
+    --renk-vurgu-metin: #c9531a;
     --renk-vurgu-uzeri: #1a0e04;
-    --renk-poz: #156a39;
-    --renk-neg: #c0322b;
-    --renk-poz-rgb: 34, 160, 90;
-    --renk-neg-rgb: 220, 60, 50;
-    --renk-rozet-zemin: #fff0d2;
-    --renk-rozet-metin: #7a4400;
-    --renk-hata: #b3261e;
-    --renk-golge: rgba(21, 32, 49, 0.1);
+    --renk-vurgu-rgb: 255, 106, 43;
+    --renk-poz: #2d7a4b;
+    --renk-neg: #b23a3a;
+    --renk-poz-rgb: 45, 122, 75;
+    --renk-neg-rgb: 178, 58, 58;
+    --renk-saha: #2a5bd7;
+    --renk-rozet-zemin: #ffe9db;
+    --renk-rozet-metin: #8a3510;
+    --renk-hata: #b23a3a;
+    --renk-golge: rgba(11, 20, 48, 0.1);
     --renk-ust-isik: rgba(255, 255, 255, 0);
+    --bulut-1: rgba(255, 106, 43, 0.1);
+    --bulut-2: rgba(42, 91, 215, 0.08);
     --isi-max: 0.38;
   }
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --renk-zemin: #f3f5f8;
+  --renk-zemin: #f4f6fb;
   --renk-yuzey: #ffffff;
-  --renk-yuzey-2: #f0f3f7;
-  --renk-yuzey-3: #e4e9f0;
-  --renk-cizgi: #d3dae4;
-  --renk-metin: #152031;
-  --renk-metin-soluk: #4f5d72;
-  --renk-vurgu: #ff8a2b;
-  --renk-vurgu-metin: #a04505;
+  --renk-yuzey-2: #eef1f8;
+  --renk-yuzey-3: #e3e8f3;
+  --renk-cizgi: #dde3f0;
+  --renk-metin: #0b1430;
+  --renk-metin-soluk: #56617e;
+  --renk-vurgu: #ff6a2b;
+  --renk-vurgu-metin: #c9531a;
   --renk-vurgu-uzeri: #1a0e04;
-  --renk-poz: #156a39;
-  --renk-neg: #c0322b;
-  --renk-poz-rgb: 34, 160, 90;
-  --renk-neg-rgb: 220, 60, 50;
-  --renk-rozet-zemin: #fff0d2;
-  --renk-rozet-metin: #7a4400;
-  --renk-hata: #b3261e;
-  --renk-golge: rgba(21, 32, 49, 0.1);
+  --renk-vurgu-rgb: 255, 106, 43;
+  --renk-poz: #2d7a4b;
+  --renk-neg: #b23a3a;
+  --renk-poz-rgb: 45, 122, 75;
+  --renk-neg-rgb: 178, 58, 58;
+  --renk-saha: #2a5bd7;
+  --renk-rozet-zemin: #ffe9db;
+  --renk-rozet-metin: #8a3510;
+  --renk-hata: #b23a3a;
+  --renk-golge: rgba(11, 20, 48, 0.1);
   --renk-ust-isik: rgba(255, 255, 255, 0);
+  --bulut-1: rgba(255, 106, 43, 0.1);
+  --bulut-2: rgba(42, 91, 215, 0.08);
   --isi-max: 0.38;
 }
 
@@ -124,28 +135,60 @@
   color-scheme: dark;
 }
 
+/* Değişken fontlar (Google Fonts, OFL), latin + latin-ext alt kümeleri; Türkçe karakterler
+   latin-ext dosyasından gelir. */
 @font-face {
-  font-family: "Inter";
+  font-family: "Manrope";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 800;
   font-display: swap;
-  src: url("fonts/Inter-Regular.woff2") format("woff2");
+  src: url("fonts/Manrope-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Inter";
+  font-family: "Manrope";
   font-style: normal;
-  font-weight: 600;
+  font-weight: 200 800;
   font-display: swap;
-  src: url("fonts/Inter-SemiBold.woff2") format("woff2");
+  src: url("fonts/Manrope-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Barlow Condensed";
+  font-family: "Unbounded";
   font-style: normal;
-  font-weight: 700;
+  font-weight: 200 900;
   font-display: swap;
-  src: url("fonts/BarlowCondensed-Bold.woff2") format("woff2");
+  src: url("fonts/Unbounded-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("fonts/Unbounded-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("fonts/JetBrainsMono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("fonts/JetBrainsMono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* ---------- Temel ---------- */
@@ -184,7 +227,32 @@ h3,
   font-family: var(--font-baslik);
   font-weight: 700;
   line-height: var(--satir-sik);
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
+}
+
+/* Arka planda iki yumuşak renk bulutu (NBA Üçlük Devrimi sitesiyle ortak görünüm). */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+body::before {
+  top: -25vmax;
+  left: -20vmax;
+  background: var(--bulut-1);
+}
+
+body::after {
+  bottom: -30vmax;
+  right: -20vmax;
+  background: var(--bulut-2);
 }
 
 .wrap {
@@ -1225,7 +1293,11 @@ thead th {
 @media (max-width: 640px) {
   .page-head h1,
   .doc > h1 {
-    font-size: var(--yazi-2xl);
+    font-size: var(--yazi-xl);
+  }
+
+  .doc h2 {
+    font-size: var(--yazi-lg);
   }
 
   .topband nav {

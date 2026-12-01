@@ -190,11 +190,15 @@ SITE_REQUIRED_OUTPUTS = (HESAPLAMA_MD_FILENAME, DEGER_PDF_FILENAME)
 CALCULATOR_MARKER = "<!-- etki-hesaplayici -->"
 POINTS_CHART_MARKER = "<!-- sayi-esdegeri-grafigi -->"
 SITE_FONT_FILES = (
-    "Inter-Regular.woff2",
-    "Inter-SemiBold.woff2",
-    "BarlowCondensed-Bold.woff2",
-    "OFL-Inter.txt",
-    "OFL-Barlow.txt",
+    "Manrope-latin.woff2",
+    "Manrope-latin-ext.woff2",
+    "Unbounded-latin.woff2",
+    "Unbounded-latin-ext.woff2",
+    "JetBrainsMono-latin.woff2",
+    "JetBrainsMono-latin-ext.woff2",
+    "OFL-Manrope.txt",
+    "OFL-Unbounded.txt",
+    "OFL-JetBrainsMono.txt",
 )
 # Sitede gösterilen veri tarihi: ham verinin stats.nba.com'dan çekildiği gün (sabit; çalıştırma
 # anı değil, çünkü çıktılara zaman damgası yazılmaz).

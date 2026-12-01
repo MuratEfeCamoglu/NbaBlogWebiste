@@ -159,7 +159,7 @@ src/fantasy9cat/
   context.py              rapor, PDF ve site için tek veri bağlamı
   report_md.py, report_pdf.py, site.py
 templates/                hesaplama.md.j2 ve site şablonları (HTML, CSS, JS, favicon)
-assets/                   fontlar (DejaVu, Inter, Barlow Condensed) ve README görselleri
+assets/                   fontlar (DejaVu, Manrope, Unbounded, JetBrains Mono) ve README görselleri
 data/raw/, data/processed/
 tests/                    ağa çıkmayan testler; sentetik fikstür (500 oyuncu, seed=42)
 ```
@@ -194,8 +194,9 @@ ruff format --check .              # düzeltmek için: ruff format .
 Fontlar `assets/fonts/` altındadır ve kendi lisanslarıyla dağıtılır:
 
 - DejaVu Sans (PDF'e gömülür): [assets/fonts/LICENSE](assets/fonts/LICENSE)
-- Inter ve Barlow Condensed (sitede yerel woff2, SIL Open Font License 1.1):
-  [assets/fonts/OFL-Inter.txt](assets/fonts/OFL-Inter.txt),
-  [assets/fonts/OFL-Barlow.txt](assets/fonts/OFL-Barlow.txt)
+- Manrope, Unbounded ve JetBrains Mono (sitede yerel woff2, SIL Open Font License 1.1):
+  [assets/fonts/OFL-Manrope.txt](assets/fonts/OFL-Manrope.txt),
+  [assets/fonts/OFL-Unbounded.txt](assets/fonts/OFL-Unbounded.txt),
+  [assets/fonts/OFL-JetBrainsMono.txt](assets/fonts/OFL-JetBrainsMono.txt)
 
 Veri kaynağı stats.nba.com'dur (`nba_api`).
