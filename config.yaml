@@ -40,3 +40,11 @@ yollar:
   raporlar: reports
   sekiller: reports/figures
 kisa_sezonlar: [2011, 2019, 2020]   # 2011-12 lokavt, 2019-20 pandemi, 2020-21 72 maç
+
+# K-047: kişisel NBA günlüğü (site/blog/). Yazılar blog/yazilar/*.md; `make site` sayfaları üretir.
+blog:
+  dizin: blog/yazilar
+  baslik: "NBA Günlüğü"
+  alt_baslik: "Maçlardan, oyunculardan ve sezonun akışından kısa notlar."
+  okuma_hizi: 200          # dakikada kelime (okuma süresi tahmini)
+  ozet_uzunluk: 180        # özet verilmezse ilk paragraftan alınan en çok karakter

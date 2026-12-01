@@ -29,6 +29,9 @@ matematiğini nasıl değiştirdi? Hem lig geneli hem oyuncular üzerinden.
   `reports/` (sayılar ve grafikler), `site/index.html` (Vercel'de statik sunulan tek sayfa).
 - **Altın kural:** Sitede, README'de veya notebook metninde bir proje dosyasından gelmeyen,
   elle yazılmış sayı olmaz. Model sonuçları **ilişkiseldir, nedensel değildir**; öyle sunulur.
+- **NBA Günlüğü (K-047):** `blog/yazilar/*.md` → `site/blog/` (`src/blog.py`, `make site` /
+  `make blog`). Yazılar kullanıcının kişisel notlarıdır; altın kural ve `anlati_kontrol` analiz
+  sayfası içindir, günlüğe uygulanmaz. Ajan kullanıcı adına yazı yazmaz ve taslak yayınlamaz.
 - **Geçmiş:** Proje önce gelecek sezon sayı ortalaması (PPG) tahmini yapıyordu; 2026-11-22'de
   kullanıcı kararıyla bu amaç tamamen kaldırıldı (K-026). Git geçmişi eski hâli saklar. Depo adı
   hâlâ `Nba_PPG_Tahmin`; yeniden adlandırmak kullanıcının kararıdır.
@@ -196,7 +199,8 @@ Windows'ta Git Bash'te `./make <hedef>` veya `make.bat <hedef>`; GNU make yoksa 
 make kur        # sanal ortam + bağımlılıklar
 make veri       # data/raw önbelleği → data/processed/birlesik_ham.csv, bolge_ham.csv, oyuncu_sut.csv
 make notebook   # notebooks/ucluk_devrimi.ipynb'yi yerinde çalıştırır → reports/
-make site       # reports/ → site/index.html
+make site       # reports/ → site/index.html + site/blog/ (günlük)
+make blog       # yalnızca günlük: blog/yazilar/*.md → site/blog/
 make test       # birim testleri (sentetik veri)
 make test-veri  # gerçek veri testleri
 make test-tam   # tüm testler (veri + rapor dahil)

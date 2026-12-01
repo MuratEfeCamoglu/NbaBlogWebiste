@@ -110,6 +110,8 @@ nav.menu a {
 }
 nav.menu a:hover { color: var(--ink); background: color-mix(in srgb, var(--soft) 80%, transparent); }
 nav.menu a.aktif { color: var(--surface); background: var(--ink); }
+nav.menu a.blog-link { color: var(--accent); }
+nav.menu a.blog-link:hover { background: color-mix(in srgb, var(--top) 12%, transparent); }
 nav.menu .logo {
   font-family: var(--f-display); font-weight: 600; font-size: 0.8rem; color: var(--ink);
   margin-right: auto; display: inline-flex; align-items: center; gap: 8px; letter-spacing: -0.01em;
@@ -465,7 +467,7 @@ td.oyuncu .satir { display: flex; align-items: center; gap: 9px; }
 .goc-oynat:hover { transform: scale(1.08); background: var(--accent); }
 .goc-oynat:active { transform: scale(0.94); }
 .goc-oynat svg { width: 14px; height: 14px; fill: currentColor; }
-.goc-serit { display: flex; align-items: flex-end; gap: 2px; height: 46px; }
+.goc-serit { display: flex; align-items: flex-end; gap: 2px; height: 46px; touch-action: pan-y; }
 .goc-serit button { flex: 1 1 0; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: flex-end; border-radius: 4px; }
 .goc-serit button span { display: block; width: 100%; height: var(--h, 50%); border-radius: 3px 3px 1px 1px; background: color-mix(in srgb, var(--slate) 38%, transparent); transform-origin: bottom; transition: background-color 220ms var(--ease-out), transform 220ms var(--ease-yay); }
 .goc-serit button.gecti span { background: color-mix(in srgb, var(--top) 42%, transparent); }
@@ -609,15 +611,22 @@ footer {
 
 @media (max-width: 900px) {
   header.giris { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 36px 28px; }
+  /* Tablet dikeyde yan yana grafikler ve saha + tablo ikilisi alt alta. */
+  .izgara2, .saha-izgara { grid-template-columns: minmax(0, 1fr); }
+  header.giris figure.goc { width: 100%; max-width: 560px; justify-self: center; }
 }
 @media (max-width: 760px) {
   body { font-size: 15px; }
-  .izgara2 { grid-template-columns: minmax(0, 1fr); }
-  .saha-izgara { grid-template-columns: minmax(0, 1fr); }
   .kaydir input { width: 140px; }
   nav.menu .logo { display: none; }
   .kutu { padding: 16px; }
-  .serit .deger { font-size: 1.4rem; }
+  .serit .deger { font-size: clamp(1rem, 4.6vw, 1.4rem); white-space: nowrap; }
+  .kpi .deger { font-size: clamp(1.2rem, 6vw, 1.5rem); }
+  th, td { padding: 8px 9px; }
+  thead th { white-space: normal; letter-spacing: 0.06em; }
+  td.sol { white-space: normal; }
+  table { font-size: 0.82rem; }
+  .goc-serit { height: 54px; gap: 1px; }
   section { padding-block: 40px; }
   .olcer > div { grid-template-columns: 66px minmax(0, 1fr) 36px; }
   .deney-serit { grid-template-columns: minmax(0, 1fr); }
@@ -629,6 +638,25 @@ footer {
   .zaman li::before { top: 16px; left: -24px; }
   .oy-kart .foto { width: 92px; height: 67px; }
   header.giris .ust { font-size: 0.62rem; letter-spacing: 0.08em; }
+}
+/* Tablet ve telefonda geniş tablolar kart olur: her satır bir kart, her hücre başlığını üstünde
+   taşır (etiketler `kartTablo` ile thead'den kopyalanır); sütun sayısı genişliğe göre. */
+@media (max-width: 900px) {
+  table.kartlas, table.kartlas tbody { display: block; }
+  table.kartlas thead { display: none; }
+  table.kartlas tbody tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 14px; padding: 14px; }
+  table.kartlas tbody tr.grup { display: block; padding: 0; }
+  table.kartlas tr.grup th { display: block; }
+  table.kartlas td { display: block; padding: 0; text-align: left; white-space: normal; min-width: 0; }
+  table.kartlas td:first-child { grid-column: 1 / -1; font-family: var(--f-display); font-size: 0.95rem; font-weight: 600; }
+  table.kartlas td[data-etiket]:not(:first-child)::before {
+    content: attr(data-etiket); display: block; margin-bottom: 2px; font-family: var(--f-data);
+    font-size: 0.64rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  }
+  #t-lider td.oyuncu .satir { gap: 6px; }
+}
+@media (max-width: 340px) {
+  .serit { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
@@ -650,6 +678,7 @@ footer {
     <a href="#karsi">Ya daha çok?</a>
     <a href="#nasil">Nasıl yapıldı</a>
     <a href="#sinirlar">Sınırlar</a>
+    <a class="blog-link" href="blog/index.html">Günlük ↗</a>
   </div>
 </nav>
 
@@ -973,6 +1002,7 @@ make hepsi</pre>
   <footer>
     <span>Veri: NBA istatistik API'si (<code>nba_api</code>), normal sezon, 2000-01 → 2025-26. Analiz: <a href="https://github.com/MuratEfeCamoglu/Nba_PPG_Tahmin/blob/master/notebooks/ucluk_devrimi.ipynb" rel="noopener">notebook</a>.</span>
     <span>Bu bir portföy projesidir; sayfadaki her sayı projenin <code>reports/</code> dosyalarından gelir.</span>
+    <span>Maçlardan kişisel notlar: <a href="blog/index.html">NBA Günlüğü</a>.</span>
   </footer>
 </div>
 
@@ -1229,6 +1259,16 @@ const VERI = {"lig": {"yillar": [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007,
   kaydet(() => cizgiGrafik("g-hacim", { x: H.yillar, xTik: yilTikleri(H.yillar), xBic: yilBic, seriler: hacimSeri, vurgu: kisaBant, yBic: (v, a, u) => u ? String(Math.round(v)) + " oyuncu" : String(Math.round(v)), yMin: 0, GH: 220 }));
   lejant("lj-hacim", hacimSeri.map(r => ({ ad: "Maç başı " + r.ad, renk: r.renk })));
 
+  /* Dar ekranda kart olacak tablolar: her hücreye sütun başlığını etiket olarak yazar. */
+  function kartTablo(tab) {
+    const basliklar = [...tab.querySelectorAll("thead th")].map(th => th.textContent.trim());
+    tab.querySelectorAll("tbody tr").forEach(tr => {
+      if (tr.classList.contains("grup")) return;
+      [...tr.cells].forEach((td, i) => { if (basliklar[i]) td.dataset.etiket = basliklar[i]; });
+    });
+    tab.classList.add("kartlas");
+  }
+
   (function () {
     const tab = document.getElementById("t-lider");
     const donemler = [...new Set(VERI.liderler.map(r => r.donem))];
@@ -1263,6 +1303,7 @@ const VERI = {"lig": {"yillar": [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007,
       tb.appendChild(s);
     });
     tab.appendChild(tb);
+    kartTablo(tab);
   })();
 
   /* ---- Şut haritası: yarı saha, beş bölge (feet; ölçüler src/saha.py SAHA ile aynı) ---- */
@@ -1682,13 +1723,15 @@ const VERI = {"lig": {"yillar": [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007,
     if (!A || !svg) return;
     kaydet(() => {
       svg.textContent = "";
-      const GW = genislik(svg), GH = 240, sol = 48, sag = 12, ust = 18, alt = 30;
+      const GW = genislik(svg), dar = GW < 460;
+      /* Dar ekranda sütun adları iki satıra bölünür. */
+      const GH = dar ? 252 : 240, sol = dar ? 40 : 48, sag = 12, ust = 18, alt = dar ? 44 : 30;
       svg.setAttribute("viewBox", `0 0 ${GW} ${GH}`);
       const adimlar = [
-        { ad: "2P% " + sezon(A.ilk), alt: 0, ust: A.fg2_ilk, sinif: "g-dikey-a", yazi: yuzde(A.fg2_ilk, 1) },
-        { ad: "Bileşim", alt: A.fg2_ilk, ust: A.fg2_ilk + A.bilesim, sinif: "g-dikey-y", yazi: isaretli(A.bilesim * 100, 1) + " puan" },
-        { ad: "Bölge içi isabet", alt: A.fg2_ilk + A.bilesim, ust: A.fg2_son, sinif: "g-dikey-y", yazi: isaretli(A.isabet * 100, 1) + " puan" },
-        { ad: "2P% " + sezon(A.son), alt: 0, ust: A.fg2_son, sinif: "g-dikey-a", yazi: yuzde(A.fg2_son, 1) },
+        { ad: ["2P%", sezon(A.ilk)], alt: 0, ust: A.fg2_ilk, sinif: "g-dikey-a", yazi: yuzde(A.fg2_ilk, 1) },
+        { ad: ["Bileşim"], alt: A.fg2_ilk, ust: A.fg2_ilk + A.bilesim, sinif: "g-dikey-y", yazi: isaretli(A.bilesim * 100, 1) + (dar ? "" : " puan") },
+        { ad: ["Bölge içi", "isabet"], alt: A.fg2_ilk + A.bilesim, ust: A.fg2_son, sinif: "g-dikey-y", yazi: isaretli(A.isabet * 100, 1) + (dar ? "" : " puan") },
+        { ad: ["2P%", sezon(A.son)], alt: 0, ust: A.fg2_son, sinif: "g-dikey-a", yazi: yuzde(A.fg2_son, 1) },
       ];
       let lo = Math.min(A.fg2_ilk, A.fg2_son) - 0.03, hi = Math.max(A.fg2_ilk, A.fg2_son) + 0.01;
       const adim = adimBul(hi - lo);
@@ -1706,7 +1749,8 @@ const VERI = {"lig": {"yillar": [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007,
         const r = el("rect", { x: x.toFixed(1), y: Y(Math.max(a.alt, a.ust)).toFixed(1), width: w.toFixed(1), height: Math.max(1, Math.abs(Y(a.alt) - Y(a.ust))).toFixed(1), rx: 3, class: "g-dikey " + a.sinif }, svg);
         r.style.setProperty("--i", i * 3);
         yazi(svg, x + w / 2, Y(Math.max(a.alt, a.ust)) - 5, a.yazi, "g-yazi-ink", { "text-anchor": "middle" });
-        yazi(svg, x + w / 2, GH - 9, a.ad, "g-yazi", { "text-anchor": "middle" });
+        const satirlar = dar ? a.ad : [a.ad.join(" ")];
+        satirlar.forEach((s, j) => yazi(svg, x + w / 2, GH - 9 - (satirlar.length - 1 - j) * 14, s, "g-yazi", { "text-anchor": "middle" }));
       });
     });
   })();
@@ -1866,6 +1910,7 @@ const VERI = {"lig": {"yillar": [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007,
       });
     });
     tab.appendChild(tb);
+    kartTablo(tab);
   })();
 
   /* ---- Karşı-olgusal tablo ---- */
@@ -1894,6 +1939,7 @@ const VERI = {"lig": {"yillar": [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007,
       tb.appendChild(s);
     });
     tab.appendChild(tb);
+    kartTablo(tab);
   })();
 
   /* ---- İmza: göç eden şutlar. Lig geneli bölge paylarına göre dağılmış noktalar ilk ve son sezon
@@ -2028,6 +2074,22 @@ const VERI = {"lig": {"yillar": [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007,
       serit.appendChild(b);
       return b;
     });
+    /* Dokunmatik ekranda çubuklar dar: şerit üzerinde parmak (veya fare) kaydırılarak sezon
+       seçilir; dikey kaydırma sayfaya kalır (touch-action: pan-y). */
+    let surukle = false;
+    const konumdanSec = e => {
+      const r = serit.getBoundingClientRect();
+      goster(Math.min(durumlar.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * durumlar.length))));
+    };
+    serit.addEventListener("pointerdown", e => {
+      if (e.button > 0) return;
+      surukle = true;
+      durdur(); otomatik = false; svg.classList.remove("akis");
+      if (serit.setPointerCapture) serit.setPointerCapture(e.pointerId);
+      konumdanSec(e);
+    });
+    serit.addEventListener("pointermove", e => { if (surukle) konumdanSec(e); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => serit.addEventListener(t, () => { surukle = false; }));
 
     /* Oynatma: sezonlar sırayla; sonda kısa bir duraklamadan sonra baştan (kullanıcı
        dokunana kadar). Görünmüyorsa ya da sekme arka plandaysa bekler. */

@@ -41,7 +41,8 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 │   ├── saha.py                # Şut bölgeleri, mesafe dilimleri, 2P% ayrıştırması, oyuncu bölgeleri
 │   ├── tipler.py              # KMeans oyuncu tipleri, sezon payları, erken sezonların atanması
 │   ├── verim_model.py         # Bölme, baseline'lar, LightGBM, test koruması, SHAP, karşı-olgusal
-│   └── web_sitesi.py          # reports/ → site/index.html, anlati_kontrol
+│   ├── web_sitesi.py          # reports/ → site/index.html, anlati_kontrol
+│   └── blog.py                # blog/yazilar/*.md → site/blog/ (NBA günlüğü, K-047)
 ├── notebooks/
 │   └── ucluk_devrimi.ipynb    # Hikâye + ML; make notebook ile yerinde, çıktılarıyla çalışır
 ├── tests/
@@ -56,7 +57,10 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 │   └── test_kullanildi.flag   # Test seti koruması (§7.5)
 ├── site/
 │   ├── sablon.html            # Yer tutuculu şablon (elle düzenlenir)
+│   ├── blog_sablon.html       # Günlük sayfalarının şablonu (elle düzenlenir)
+│   ├── blog/                  # Üretilir (make site / make blog): index.html + <kısa-ad>.html
 │   └── index.html             # Üretilir (make site), commit edilir; Vercel bunu sunar
+├── blog/yazilar/             # Kullanıcının günlük notları (Markdown + YAML ön bilgi); taslaklar yayınlanmaz
 ├── docs/superpowers/          # Tasarım spec'i ve uygulama planı (tarihsel kayıt, değiştirilmez)
 └── logs/
     ├── DURUM.md               # Anlık durum
@@ -110,6 +114,8 @@ girdi DataFrame'ini değiştirmez.
 | `web_sitesi` | `site_verisi(lig, hacim, liderler, tipler, metrik, karsi) -> dict` | Sayfaya gömülen JSON |
 | `web_sitesi` | `anlati_kontrol(veri, bulgular) -> None` | Sabit metin iddiası tutmuyorsa `ValueError` |
 | `web_sitesi` | `sablonu_doldur(html, degerler) -> str` · `site_olustur() -> Path` | Eksik/artık yer tutucu → `ValueError` |
+| `blog` | `yazi_oku(yol, ayar)` · `yazilari_topla(dizin, ayar, taslaklar=False)` | Ön bilgi doğrulanır (baslik, tarih zorunlu); en yeni önce; taslaklar ve `_` ile başlayanlar varsayılan olarak alınmaz |
+| `blog` | `blog_olustur(yazi_dizini, cikti_dizini, ayar, taslaklar=False) -> list[Path]` | `index.html` + yazı sayfaları; eski `.html` sayfaları silinir |
 
 `lig_sezon_tablosu` sütunları: toplamlar `FGA, FGM, FG3A, FG3M, FTA, FTM, OREB, TOV, PTS`;
 türetilmiş `FG2A, FG2M, FG2_PCT, FG3_PCT, PAR3 (= FG3A/FGA), HUCUM (= FGA − OREB + TOV +
@@ -305,4 +311,5 @@ testler ilgili dosya yoksa **atlanmaz, başarısız olur**.
 | `test_tipler.py` | Determinizm, k aralığı, belirgin kümeler bulunur, paylar toplamı 1, NaN satırlar atılır, adlandırma kuralları; eğitim satırları `tiplere_ata` ile aynı tipe düşer |
 | `test_verim_model.py` | Bölme ayrık, hedef NaN atılır, Ridge NaN'la çalışır, LightGBM sentetik ilişkiyi öğrenir, bayrak farklı ayarı reddeder, karşı-olgusal kırpılır, kısmi bağımlılık, yasak öznitelik, alarm |
 | `test_notebook.py` (rapor) | Rapor dosyaları dolu, notebook hatasız çalışmış, PAR3 artmış; 2000 öncesi tablolar doğru sezondan başlar, tip payları 1'e toplanır |
+| `test_blog.py` | Ön bilgi, kısa ad, okuma süresi ve özet, Türkçe tarih, zorunlu alanlar, sıralama ve taslaklar, çakışan kısa ad, sayfa üretimi (kaçışlama, komşu bağlantıları, eski sayfa silme), boş günlük; (rapor) yayınlanan klasörde taslak yok |
 | `test_web_sitesi.py` | Site verisi, biçimler, yer tutucu denetimi, `anlati_kontrol` ihlalleri, zaman çizelgesi durakları; (rapor) üretilen sayfa, grafiklerin 2000 öncesine uzanması |

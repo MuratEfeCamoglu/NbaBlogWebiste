@@ -207,6 +207,29 @@ tarayıcıda JSON'dan SVG olarak çizilir ve koyu temayı destekler.
   oynatır; sezon şeridinden tek sezon seçilebilir. Grafikler verisi olan her yerde 2000 öncesine
   uzanır: lig 1979-80'den, oyuncu sayıları, tipler ve mesafe dilimleri 1996-97'den, bölgeler ve
   şut haritaları 1997-98'den. Metindeki karşılaştırmalar 2000-01'den başlar.
+- Sayfa telefon, tablet ve masaüstüne uyar: geniş tablolar dar ekranda karta dönüşür, açılıştaki
+  sezon şeridinde parmak kaydırarak sezon seçilir.
+
+## NBA Günlüğü (blog)
+
+`site/blog/` kişisel bir NBA günlüğüdür; ana sayfadaki "Günlük" bağlantısıyla açılır. Yazılar
+analizden ayrıdır: yazarın notlarıdır, analiz sayfasındaki veri denetimleri onlara uygulanmaz.
+
+Yeni not eklemek için `blog/yazilar/` altına bir Markdown dosyası koyun (örnek:
+`blog/yazilar/ornek-taslak.md`). Dosya adı sayfa adresi olur.
+
+```markdown
+---
+baslik: Celtics'in üçlük gecesi
+tarih: 2026-12-01
+etiketler: [Celtics, üçlük]
+mac: "BOS 112 - 108 NYK"   # isteğe bağlı
+---
+Notun gövdesi (Markdown).
+```
+
+`make site` (ya da yalnızca günlük için `make blog`) sayfaları üretir. `taslak: true` olan notlar
+yayınlanmaz; önizlemek için `python -m src.blog --taslaklar`, sonra yeniden `make site`.
 - Sayfadaki her sayı bir dosyadan gelir. Metindeki sabit iddialar ("LightGBM doğrulamada Ridge'i
   yener", "2000-01'de bile" gibi) `anlati_kontrol` tarafından verilere karşı denetlenir; biri
   tutmazsa `make site` başarısız olur.
@@ -255,6 +278,8 @@ src/                  # test edilen hesaplama modülleri
   tipler.py           #   KMeans oyuncu tipleri, erken sezonların tiplere atanması
   verim_model.py      #   bölme, baseline'lar, LightGBM, test koruması, SHAP, karşı-olgusal
   web_sitesi.py       #   reports/ → site/index.html
+  blog.py             #   blog/yazilar/*.md → site/blog/ (NBA günlüğü)
+blog/yazilar/         # günlük notları (Markdown)
 notebooks/ucluk_devrimi.ipynb
 reports/              # CSV/JSON bulgular, figures/*.png, test_kullanildi.flag
 site/                 # sablon.html → index.html (Vercel)

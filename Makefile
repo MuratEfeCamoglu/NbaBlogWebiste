@@ -12,7 +12,7 @@ PY := .venv/bin/python
 SISTEM_PY := python3
 endif
 
-.PHONY: kur veri notebook site test test-veri test-tam lint hepsi
+.PHONY: kur veri notebook site blog test test-veri test-tam lint hepsi
 
 kur:
 	test -e $(PY) || $(SISTEM_PY) -m venv .venv
@@ -26,6 +26,11 @@ notebook:
 
 site:
 	$(PY) -m src.web_sitesi
+	$(PY) -m src.blog
+
+# Yalnızca günlük sayfaları (K-047).
+blog:
+	$(PY) -m src.blog
 
 test:
 	$(PY) -m pytest -m "not veri and not rapor"
