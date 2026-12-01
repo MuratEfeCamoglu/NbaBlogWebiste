@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Manrope, Unbounded } from "next/font/google";
+import { RevealOnScroll } from "@/components/Motion";
 import { tr } from "@/i18n/tr";
 import "./globals.css";
 
@@ -34,7 +35,10 @@ export default function RootLayout({
       lang="tr"
       className={`${manrope.variable} ${unbounded.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <RevealOnScroll />
+      </body>
     </html>
   );
 }

@@ -76,6 +76,7 @@ export function SummaryBoard() {
                   key={section.id}
                   aria-labelledby={`summary-title-${section.id}`}
                   className="flex min-w-0 flex-col gap-3.5"
+                  data-acil
                 >
                   <SectionTitle
                     id={`summary-title-${section.id}`}
@@ -104,7 +105,7 @@ export function SummaryBoard() {
                         {tr.summary.columns.projection}
                       </div>
                     </div>
-                    <ol>
+                    <ol className="satir-akisi">
                       {section.rows.map((row) => (
                         <SummaryLine key={row.teamId} row={row} />
                       ))}

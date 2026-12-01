@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProjectsBar } from "@/components/ProjectsBar";
 import { SEASON } from "@config/season";
 import { tr } from "@/i18n/tr";
 import { formatDateTime } from "@/lib/datetime";
@@ -21,17 +22,7 @@ export function SiteHeader({ current }: { current?: Step }) {
 
   return (
     <>
-      <div className="border-border shrink-0 border-b px-4 sm:px-6 lg:px-30">
-        {/* Uygulama nba-ppg-tahmin.vercel.app/altust altında sunulur; "/" o sitenin ana sayfasıdır.
-            next/link basePath ekleyeceği için düz <a> kullanılır. */}
-        <a
-          href={tr.portal.href}
-          className="text-ink-muted hover:text-over inline-block py-1 text-xs font-semibold transition-colors"
-        >
-          <span aria-hidden="true">← </span>
-          {tr.portal.label}
-        </a>
-      </div>
+      <ProjectsBar />
       <header className="border-border flex min-h-18 shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b px-4 py-3 sm:px-6 lg:px-30">
         <Link
           href="/"

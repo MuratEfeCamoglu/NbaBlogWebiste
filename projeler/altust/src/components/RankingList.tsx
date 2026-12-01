@@ -105,7 +105,7 @@ export function RankingList({
       >
         <ol
           aria-label={tr.ranking.listLabel(tr.conference.names[conference])}
-          className="border-border bg-surface overflow-hidden rounded-2xl border"
+          className="satir-akisi yerinde border-border bg-surface overflow-hidden rounded-2xl border"
         >
           {order.map((teamId, index) => (
             <RankingRow

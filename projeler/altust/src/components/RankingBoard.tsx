@@ -1,5 +1,6 @@
 "use client";
 
+import { stagger } from "@/components/stagger";
 import Link from "next/link";
 import {
   ACTION_BUTTON,
@@ -58,11 +59,12 @@ export function RankingBoard() {
       <div className="flex flex-col gap-6 px-4 sm:px-6 lg:px-30">
         {locked && <LockNotice />}
         <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
-          {CONFERENCES.map((conference) => (
+          {CONFERENCES.map((conference, index) => (
             <section
               key={conference}
               aria-labelledby={`ranking-title-${conference}`}
-              className="flex min-w-0 flex-col gap-3.5"
+              style={stagger(3 + index)}
+              className="anim-belir flex min-w-0 flex-col gap-3.5"
             >
               <h2
                 id={`ranking-title-${conference}`}

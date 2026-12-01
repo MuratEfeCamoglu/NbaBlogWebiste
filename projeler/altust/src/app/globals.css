@@ -69,6 +69,242 @@ body::after {
   outline-offset: 2px;
 }
 
+/* ---------- NBA Projeleri bar: the same floating menu on all three sites ---------- */
+.nba-cubuk {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(calc(100% - 32px), 1200px);
+  height: 46px;
+  margin: 12px auto 0;
+  padding: 0 8px;
+  background: color-mix(in srgb, var(--color-surface-raised) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: 0 6px 16px -4px rgb(0 0 0 / 0.35);
+}
+
+.nba-cubuk a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--color-ink-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 150ms,
+    background-color 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.nba-cubuk a:hover {
+  color: var(--color-ink);
+  background: var(--color-surface-active);
+}
+
+.nba-cubuk a[aria-current="page"] {
+  color: var(--color-ink);
+  background: var(--color-surface-active);
+}
+
+.nba-cubuk .nba-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+}
+
+.nba-cubuk .nba-logo:hover {
+  background: transparent;
+}
+
+.nba-top {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    #ffb08a,
+    var(--color-over) 60%,
+    #c44a14
+  );
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-over) 18%, transparent);
+  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nba-logo:hover .nba-top {
+  transform: rotate(180deg) scale(1.15);
+}
+
+.nba-linkler {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nba-linkler::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .nba-logo-metin {
+    display: none;
+  }
+
+  .nba-cubuk a {
+    padding: 6px 8px;
+  }
+}
+
+/* ---------- Motion: rise in, one after another, reveal on scroll ----------
+   "backwards" fill leaves nothing on the element once the animation ends, so drag-and-drop
+   transforms and hover effects keep working. */
+@keyframes gel {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes gel-ust {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+  }
+}
+
+@keyframes belir {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rozet {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nba-cubuk {
+    animation: gel-ust 600ms cubic-bezier(0, 0, 0.2, 1) backwards;
+  }
+
+  .anim-gel {
+    animation: gel 700ms cubic-bezier(0, 0, 0.2, 1) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 80ms);
+  }
+
+  /* Same timing, opacity only: for areas whose layout is measured (drag-and-drop). */
+  .anim-belir {
+    animation: belir 700ms cubic-bezier(0, 0, 0.2, 1) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 80ms);
+  }
+
+  .satir-akisi > li {
+    animation: gel 500ms cubic-bezier(0, 0, 0.2, 1) backwards;
+  }
+
+  .satir-akisi > li:nth-child(2) {
+    animation-delay: 35ms;
+  }
+  .satir-akisi > li:nth-child(3) {
+    animation-delay: 70ms;
+  }
+  .satir-akisi > li:nth-child(4) {
+    animation-delay: 105ms;
+  }
+  .satir-akisi > li:nth-child(5) {
+    animation-delay: 140ms;
+  }
+  .satir-akisi > li:nth-child(6) {
+    animation-delay: 175ms;
+  }
+  .satir-akisi > li:nth-child(7) {
+    animation-delay: 210ms;
+  }
+  .satir-akisi > li:nth-child(8) {
+    animation-delay: 245ms;
+  }
+  .satir-akisi > li:nth-child(9) {
+    animation-delay: 280ms;
+  }
+  .satir-akisi > li:nth-child(10) {
+    animation-delay: 315ms;
+  }
+  .satir-akisi > li:nth-child(11) {
+    animation-delay: 350ms;
+  }
+  .satir-akisi > li:nth-child(12) {
+    animation-delay: 385ms;
+  }
+  .satir-akisi > li:nth-child(13) {
+    animation-delay: 420ms;
+  }
+  .satir-akisi > li:nth-child(14) {
+    animation-delay: 455ms;
+  }
+  .satir-akisi > li:nth-child(15) {
+    animation-delay: 490ms;
+  }
+  .satir-akisi > li:nth-child(16) {
+    animation-delay: 525ms;
+  }
+
+  .satir-akisi > li:nth-child(n + 17) {
+    animation-delay: 560ms;
+  }
+
+  /* Drag-and-drop lists measure row positions; there rows only fade, they do not move. */
+  .satir-akisi.yerinde > li {
+    animation-name: belir;
+  }
+
+  .rozet-akisi > li {
+    animation: rozet 450ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 30ms);
+  }
+
+  .hareket [data-acil] {
+    transition:
+      opacity 700ms cubic-bezier(0, 0, 0.2, 1),
+      transform 700ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .hareket [data-acil]:not([data-gorundu]) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .kart-kalk {
+    transition:
+      transform 250ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 250ms,
+      box-shadow 250ms;
+  }
+
+  .kart-kalk:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-border-strong);
+    box-shadow: 0 14px 28px -14px
+      color-mix(in srgb, var(--color-over) 45%, transparent);
+  }
+}
+
 /* Projection inputs show plain numbers without spinner arrows. */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {

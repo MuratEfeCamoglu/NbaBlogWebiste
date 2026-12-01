@@ -46,7 +46,7 @@ export function OverUnderBoard() {
 
   return (
     <>
-      <div className="bg-bg top-0 z-20 px-4 pt-3 pb-5 sm:px-6 lg:sticky lg:px-30">
+      <div className="bg-bg top-[calc(env(safe-area-inset-top,0px)+66px)] z-20 px-4 pt-3 pb-5 sm:px-6 lg:sticky lg:px-30">
         <WinTotalMeter total={summary.total} />
       </div>
 
@@ -76,7 +76,7 @@ export function OverUnderBoard() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setFilter(option)}
-                    className={`font-display flex h-11 items-center gap-2 rounded-[9px] px-3.5 text-sm sm:px-5 sm:text-base font-bold ${
+                    className={`font-display flex h-11 items-center gap-1.5 rounded-[9px] px-2.5 text-[13px] font-bold sm:gap-2 sm:px-5 sm:text-base ${
                       selected
                         ? "bg-ink text-bg"
                         : "text-ink-soft hover:text-ink"
@@ -84,7 +84,7 @@ export function OverUnderBoard() {
                   >
                     {tr.conference[option]}
                     <span
-                      className={`text-[15px] ${selected ? "text-[#3A4868]" : "text-ink-muted"}`}
+                      className={`text-[13px] sm:text-[15px] ${selected ? "text-[#3A4868]" : "text-ink-muted"}`}
                     >
                       {option === "all"
                         ? summary.teamCount
@@ -123,6 +123,7 @@ export function OverUnderBoard() {
               key={section.id}
               aria-labelledby={`picks-title-${section.id}`}
               className="flex flex-col gap-3.5"
+              data-acil
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <SectionTitle
@@ -149,7 +150,7 @@ export function OverUnderBoard() {
                   <div>{tr.picks.columns.confidence}</div>
                   <div>{tr.picks.columns.projection}</div>
                 </div>
-                <ol>
+                <ol className="satir-akisi">
                   {section.rows.map(({ teamId, rank, line }) => (
                     <OverUnderRow
                       key={teamId}

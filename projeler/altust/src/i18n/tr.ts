@@ -11,7 +11,13 @@ export const tr = {
   },
   portal: {
     label: "NBA Projeleri",
-    href: "/",
+    homeHref: "/",
+    links: [
+      { href: "/blog/index.html", label: "Günlük", current: false },
+      { href: "/ucluk-devrimi.html", label: "Üçlük Devrimi", current: false },
+      { href: "/fantezi/index.html", label: "Fantezi", current: false },
+      { href: "/altust", label: "Alt/Üst", current: true },
+    ],
   },
   nav: {
     label: "Adımlar",
