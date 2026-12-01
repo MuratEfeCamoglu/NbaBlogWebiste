@@ -200,14 +200,20 @@ edilmiş fonksiyonları çağırır ve grafik çizer; `make notebook` notebook'u
 
 ## Web sitesi
 
-`site/index.html`, `reports/` çıktılarından `make site` ile üretilen tek sayfalık statik sitedir;
-Vercel `site/` klasörünü olduğu gibi sunar (`vercel.json`, derleme adımı yok). Grafikler
-tarayıcıda JSON'dan SVG olarak çizilir ve koyu temayı destekler.
+Site üç parçadan oluşur ve hepsi `make site` ile üretilir; Vercel `site/` klasörünü olduğu gibi
+sunar (`vercel.json`, derleme adımı yok).
 
-- Yayın adresi: **https://nba-ppg-tahmin.vercel.app/**
-- Menüdeki **Fantezi ↗** ve **Alt/Üst ↗** sekmeleri diğer NBA projelerime gider:
-  [fantezi 9-cat oyuncu değerleri](https://nbaplayersfantasyvalue-site.vercel.app/) ve
-  [sezon öncesi Alt/Üst tahmin oyunu](https://nbaaltust.vercel.app/).
+- **Ana sayfa** (`site/index.html`, kök adres): günlükle aynı blog düzeninde; projelere giden
+  kartlar ve günlükten son notlar. Kartlar bu analize, NBA Günlüğü'ne ve diğer NBA projelerime
+  gider: [fantezi 9-cat oyuncu değerleri](https://nbaplayersfantasyvalue-site.vercel.app/) ve
+  [sezon öncesi Alt/Üst tahmin oyunu](https://nbaaltust.vercel.app/). Proje listesi
+  `config.yaml` → `ana_sayfa.projeler`.
+- **Analiz** (`site/ucluk-devrimi.html`): `reports/` çıktılarından üretilen tek sayfalık analiz.
+  Grafikler tarayıcıda JSON'dan SVG olarak çizilir ve koyu temayı destekler.
+- **NBA Günlüğü** (`site/blog/`): kişisel notlar.
+
+- Yayın adresi: **https://nba-ppg-tahmin.vercel.app/** · analiz:
+  **https://nba-ppg-tahmin.vercel.app/ucluk-devrimi.html**
 - Açılıştaki saha, 1997-98'den bugüne her sezonda şutların bölgelere dağılımını noktalarla
   oynatır; sezon şeridinden tek sezon seçilebilir. Grafikler verisi olan her yerde 2000 öncesine
   uzanır: lig 1979-80'den, oyuncu sayıları, tipler ve mesafe dilimleri 1996-97'den, bölgeler ve
@@ -282,12 +288,12 @@ src/                  # test edilen hesaplama modülleri
   saha.py             #   şut bölgeleri: sezon/dönem tabloları, saha geometrisi
   tipler.py           #   KMeans oyuncu tipleri, erken sezonların tiplere atanması
   verim_model.py      #   bölme, baseline'lar, LightGBM, test koruması, SHAP, karşı-olgusal
-  web_sitesi.py       #   reports/ → site/index.html
-  blog.py             #   blog/yazilar/*.md → site/blog/ (NBA günlüğü)
+  web_sitesi.py       #   reports/ → site/ucluk-devrimi.html (analiz)
+  blog.py             #   blog/yazilar/*.md → site/blog/ (NBA günlüğü) + site/index.html (ana sayfa)
 blog/yazilar/         # günlük notları (Markdown)
 notebooks/ucluk_devrimi.ipynb
 reports/              # CSV/JSON bulgular, figures/*.png, test_kullanildi.flag
-site/                 # sablon.html → index.html (Vercel)
+site/                 # sablon.html → ucluk-devrimi.html, blog_sablon.html → index.html + blog/ (Vercel)
 tests/                # pytest (sentetik birim testleri + gerçek veri + çıktı testleri)
 data/raw/             # API önbelleği (silinmez) · data/processed/ birleşik tablo
 CLAUDE.md, İskelet.md, .claude/agents/Agent.md   # proje rehberi ve otonom ajan tanımı

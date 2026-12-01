@@ -1,4 +1,4 @@
-"""Üçlük devrimini anlatan tek sayfalık web sitesini üretir (`site/index.html`).
+"""Üçlük devrimini anlatan tek sayfalık analiz sitesini üretir (`site/ucluk-devrimi.html`, K-049).
 
 `site/sablon.html` içindeki yer tutucular, notebook'un `reports/` altına yazdığı çıktılar ve
 `config.yaml` ile doldurulur. Sayfadaki her sayı bu dosyalardan gelir; elle yazılmış sayı
@@ -84,8 +84,8 @@ BERABERE_ESIK = 0.05
 
 
 def site_yolu() -> Path:
-    """Üretilen sitenin yolunu döndürür."""
-    return SITE_DIZIN / "index.html"
+    """Üretilen analiz sayfasının yolunu döndürür (`site.analiz_sayfa`; kök ana sayfa ayrıdır)."""
+    return SITE_DIZIN / str(ayarlari_yukle()["site"]["analiz_sayfa"])
 
 
 def _virgul(x: float, basamak: int) -> str:
@@ -796,7 +796,7 @@ def _degerler(veri: dict[str, Any], bulgular: dict[str, Any], lig: pd.DataFrame,
 
 
 def site_olustur() -> Path:
-    """Şablonu doldurup `site/index.html` dosyasını yazar ve yolunu döndürür.
+    """Şablonu doldurup analiz sayfasını (`site_yolu()`) yazar ve yolunu döndürür.
 
     Şablonda zorunlu bir yer tutucu yoksa, doldurma sonrası yer tutucu kalırsa veya sayfa
     metni verilerle çelişiyorsa (`anlati_kontrol`) ValueError fırlatır ve dosya yazmaz.
@@ -904,7 +904,7 @@ def site_olustur() -> Path:
 
 
 def main() -> None:
-    """`site/index.html` dosyasını üretir."""
+    """Analiz sayfasını (`site_yolu()`) üretir."""
     site_olustur()
 
 

@@ -63,7 +63,13 @@ nav.ust {
 }
 nav.ust a { text-decoration: none; font-weight: 600; font-size: 0.84rem; color: var(--muted); padding: 6px 12px; border-radius: 999px; white-space: nowrap; transition: color 150ms, background-color 250ms var(--ease-out); }
 nav.ust a:hover { color: var(--ink); background: var(--soft); }
-nav.ust .logo { font-family: var(--f-display); font-size: 0.8rem; color: var(--ink); margin-right: auto; display: inline-flex; align-items: center; gap: 8px; }
+nav.ust .logo { font-family: var(--f-display); font-size: 0.8rem; color: var(--ink); margin-right: auto; display: inline-flex; align-items: center; gap: 8px; flex: none; }
+nav.ust .logo:hover { background: transparent; }
+/* Menü bağlantıları dar ekranda kendi içinde kayar; logo hep görünür. */
+.menu-linkler { display: flex; gap: 2px; align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.menu-linkler::-webkit-scrollbar { display: none; }
+nav.ust a.aktif { color: var(--ink); background: var(--soft); }
+nav.ust a.dis { color: var(--accent); }
 nav.ust .logo::before, .top {
   content: ""; width: 14px; height: 14px; border-radius: 50%; flex: none;
   background: radial-gradient(circle at 35% 35%, #ffb08a, var(--top) 60%, #c44a14);
@@ -72,6 +78,26 @@ nav.ust .logo::before, .top {
 .ilerleme { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 6; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--court), var(--top)); }
 
 main { max-width: 760px; margin: 0 auto; padding-block: 56px 40px; }
+
+/* ---- Ana sayfa (K-049): proje kartları + son notlar ---- */
+.bolum { margin-bottom: 44px; }
+.ay-baslik span a { color: var(--court); text-decoration: none; }
+.ay-baslik span a:hover { text-decoration: underline; }
+.projeler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.proje-kart {
+  position: relative; display: grid; gap: 8px; align-content: start; padding: 22px 20px 18px; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-sm);
+  color: var(--ink); text-decoration: none;
+  transition: transform 300ms var(--ease-out), border-color 200ms, box-shadow 300ms;
+}
+.proje-kart::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--court); }
+.proje-kart.dis::before { background: var(--top); }
+.proje-kart:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--top) 40%, var(--line)); box-shadow: var(--shadow-md); }
+.proje-etiket { font: 500 0.68rem var(--f-data); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.proje-kart h3 { font-size: 1.15rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.proje-kart p { margin: 0; font-family: var(--f-okuma); font-size: 1.04rem; line-height: 1.5; color: var(--muted); }
+.proje-git { margin-top: 6px; font-weight: 600; font-size: 0.8rem; color: var(--accent); }
+.proje-kart:not(.dis) .proje-git { color: var(--court); }
 .yazi-sayfa main { max-width: 720px; }
 
 /* ---- Liste ---- */
@@ -204,6 +230,7 @@ footer { max-width: 760px; margin: 0 auto; padding: 26px 0 40px; border-top: 1px
   .hareket .blog-bas > :nth-child(3) { animation-delay: 160ms; }
   .hareket .blog-bas > :nth-child(n + 4) { animation-delay: 240ms; }
   .hareket .kapak { animation-delay: 140ms; }
+  .hareket .proje-kart { animation: gel 700ms var(--ease-out) both; animation-delay: calc(200ms + var(--i, 0) * 80ms); }
   .hareket .yazi-kart, .hareket .metin > * { opacity: 0; transform: translateY(14px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
   .hareket .yazi-kart.gorundu, .hareket .metin > .gorundu { opacity: 1; transform: none; }
   .hareket .yazi-kart.gorundu .damga { animation: damga 650ms var(--ease-yay) both; animation-delay: calc(var(--g, 0) * 70ms); }
@@ -217,6 +244,11 @@ footer { max-width: 760px; margin: 0 auto; padding: 26px 0 40px; border-top: 1px
   body { font-size: 15px; }
   main { padding-block: 36px 28px; }
   .yazi-kart { gap: 14px; }
+  .projeler { grid-template-columns: minmax(0, 1fr); }
+  nav.ust .logo-metin { display: none; }
+  nav.ust { gap: 2px; }
+  nav.ust a { padding: 6px 7px; }
+  nav.ust .ok { display: none; }
   .damga .gun { font-size: 1.32rem; }
   .yazi-govde h3 { font-size: 1.08rem; }
   .damga.buyuk { --damga: 70px; }
@@ -235,8 +267,8 @@ footer { max-width: 760px; margin: 0 auto; padding: 26px 0 40px; border-top: 1px
 <body class="liste">
 <div class="ilerleme" aria-hidden="true"></div>
 <nav class="ust" aria-label="Site">
-  <a class="logo" href="index.html">NBA Günlüğü</a>
-  <a href="../index.html">Üçlük Devrimi analizi ↗</a>
+  <a class="logo" href="../index.html"><span class="logo-metin">NBA Projeleri</span></a>
+  <div class="menu-linkler"><a href="../blog/index.html" class="aktif" aria-current="page">Günlük</a><a href="../ucluk-devrimi.html">Üçlük Devrimi</a><a href="https://nbaplayersfantasyvalue-site.vercel.app/" class="dis" rel="noopener">Fantezi <span class="ok" aria-hidden="true">↗</span></a><a href="https://nbaaltust.vercel.app/" class="dis" rel="noopener">Alt/Üst <span class="ok" aria-hidden="true">↗</span></a></div>
 </nav>
 <main>
 <header class="blog-bas">
@@ -247,8 +279,7 @@ footer { max-width: 760px; margin: 0 auto; padding: 26px 0 40px; border-top: 1px
 <div class="bos"><span class="top" aria-hidden="true"></span><h2>Henüz yazı yok</h2><p>İlk not yakında burada.</p></div>
 </main>
 <footer>
-  <span>NBA Günlüğü · kişisel notlar; analiz sayfasındaki veriye dayalı denetimler bu yazılara uygulanmaz.</span>
-  <a href="../index.html">Analize dön</a>
+  <span>NBA Günlüğü · kişisel notlar; analiz sayfasındaki veriye dayalı denetimler bu yazılara uygulanmaz.</span><a href="../index.html">Ana sayfaya dön</a>
 </footer>
 <script>
 (function () {

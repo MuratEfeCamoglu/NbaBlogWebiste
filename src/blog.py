@@ -1,5 +1,8 @@
 """Kişisel NBA günlüğü: `blog/yazilar/*.md` dosyalarından `site/blog/` sayfalarını üretir (K-047).
 
+Aynı şablonla sitenin kök ana sayfasını da (`site/index.html`, K-049) yazar: projelere giden
+kartlar (analiz, fantezi, Alt/Üst, günlük) ve günlükten son notlar.
+
 Her yazı, başında YAML ön bilgisi olan bir Markdown dosyasıdır:
 
     ---
@@ -39,9 +42,10 @@ LOG = logging.getLogger(__name__)
 SITE_DIZIN = KOK_DIZIN / "site"
 SABLON_YOLU = SITE_DIZIN / "blog_sablon.html"
 CIKTI_DIZIN = SITE_DIZIN / "blog"
+ANA_SAYFA_YOLU = SITE_DIZIN / "index.html"
 SABLON_ALANLARI: tuple[str, ...] = (
-    "__SAYFA_BASLIK__", "__ACIKLAMA__", "__KOK__", "__GOVDE_SINIF__", "__BLOG_BASLIK__",
-    "__ICERIK__")
+    "__SAYFA_BASLIK__", "__ACIKLAMA__", "__KOK__", "__GOVDE_SINIF__", "__SITE_BASLIK__",
+    "__MENU__", "__ALTBILGI__", "__ICERIK__")
 
 AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül",
          "Ekim", "Kasım", "Aralık"]
@@ -233,19 +237,82 @@ def liste_icerigi(yazilar: list[dict[str, Any]], ayar: dict[str, Any]) -> str:
                          f'{AYLAR[anahtar[1] - 1]} {anahtar[0]}<span>{ay_n} yazı</span></h2>'
                          '<ol class="yazilar">')
             ay_anahtari = anahtar
-        taslak = '<span class="taslak-cip">Taslak</span>' if y["taslak"] else ""
-        parca.append(
-            f'<li class="yazi-kart" style="--i:{i}" '
-            f'data-etiketler="{_e("|".join(y["etiketler"]))}">'
-            f'{_tarih_damgasi(y["tarih"])}'
-            '<div class="yazi-govde">'
-            f'<h3><a href="{y["slug"]}.html">{_e(y["baslik"])}</a>{taslak}</h3>'
-            + (f'<p class="ozet">{_e(y["ozet"])}</p>' if y["ozet"] else "")
-            + f'<div class="meta">{_mac_cipi(y["mac"])}'
-            f'{_etiket_baglantilari(y["etiketler"], "")}'
-            f'<span class="sure">{y["okuma"]} dk okuma</span></div>'
-            "</div></li>")
+        parca.append(_yazi_karti(y, i, ""))
     parca.append("</ol></section></div>")
+    return "\n".join(parca)
+
+
+def _yazi_karti(y: dict[str, Any], i: int, onek: str) -> str:
+    """Listede bir yazının kartı; `onek` günlük dizinine giden yoldur ("" ya da "blog/")."""
+    taslak = '<span class="taslak-cip">Taslak</span>' if y["taslak"] else ""
+    return (
+        f'<li class="yazi-kart" style="--i:{i}" '
+        f'data-etiketler="{_e("|".join(y["etiketler"]))}">'
+        f'{_tarih_damgasi(y["tarih"])}'
+        '<div class="yazi-govde">'
+        f'<h3><a href="{onek}{y["slug"]}.html">{_e(y["baslik"])}</a>{taslak}</h3>'
+        + (f'<p class="ozet">{_e(y["ozet"])}</p>' if y["ozet"] else "")
+        + f'<div class="meta">{_mac_cipi(y["mac"])}'
+        f'{_etiket_baglantilari(y["etiketler"], onek)}'
+        f'<span class="sure">{y["okuma"]} dk okuma</span></div>'
+        "</div></li>")
+
+
+def menu_html(kok: str, site: dict[str, Any], aktif: str) -> str:
+    """Ana sayfa ve günlük sayfalarının üst menüsü.
+
+    `kok` sayfanın site köküne göre yoludur ("" ya da "../"); `aktif` o anki bölümün
+    anahtarıdır ("gunluk" ya da "").
+    """
+    ogeler = (("gunluk", "Günlük", f"{kok}blog/index.html", False),
+              ("analiz", "Üçlük Devrimi", f"{kok}{site['analiz_sayfa']}", False),
+              ("fantezi", "Fantezi", str(site["fantezi_url"]), True),
+              ("alt_ust", "Alt/Üst", str(site["alt_ust_url"]), True))
+    parca = []
+    for anahtar, ad, href, dis in ogeler:
+        siniflar = [s for s, var in (("dis", dis), ("aktif", anahtar == aktif)) if var]
+        sinif = " ".join(siniflar)
+        oznitelik = (f' class="{sinif}"' if sinif else "") + (
+            ' aria-current="page"' if anahtar == aktif else "") + (' rel="noopener"' if dis else "")
+        ok = ' <span class="ok" aria-hidden="true">↗</span>' if dis else ""
+        parca.append(f'<a href="{_e(href)}"{oznitelik}>{_e(ad)}{ok}</a>')
+    return "".join(parca)
+
+
+def ana_sayfa_icerigi(yazilar: list[dict[str, Any]], ana: dict[str, Any]) -> str:
+    """Kök ana sayfanın gövdesi: giriş, proje kartları ve günlükten en yeni `son_yazi` not."""
+    projeler = ana["projeler"]
+    parca = ['<header class="blog-bas">',
+             f'<span class="ust-etiket">{_e(ana["ust_etiket"])}</span>',
+             '<h1>NBA\'e <span class="vurgu">veriyle</span> bakmak</h1>',
+             f'<p class="giris">{_e(ana["alt_baslik"])}</p>',
+             "</header>",
+             '<section class="bolum" aria-labelledby="projeler-baslik">',
+             '<h2 class="ay-baslik" id="projeler-baslik">Projeler'
+             f'<span>{len(projeler)} proje</span></h2>',
+             '<div class="projeler">']
+    for i, p in enumerate(projeler):
+        dis = bool(p.get("dis", False))
+        parca.append(
+            f'<a class="proje-kart{" dis" if dis else ""}" style="--i:{i}" '
+            f'href="{_e(str(p["url"]))}"' + (' rel="noopener"' if dis else "") + ">"
+            f'<span class="proje-etiket">{_e(p["etiket"])}</span>'
+            f'<h3>{_e(p["ad"])}</h3>'
+            f'<p>{_e(p["aciklama"])}</p>'
+            f'<span class="proje-git">{"Siteye git ↗" if dis else "Aç →"}</span></a>')
+    parca += ["</div></section>",
+              '<section class="bolum" aria-labelledby="notlar-baslik">',
+              '<h2 class="ay-baslik" id="notlar-baslik">Günlükten son notlar'
+              '<span><a href="blog/index.html">Tümü →</a></span></h2>']
+    son = yazilar[:int(ana["son_yazi"])]
+    if son:
+        parca.append('<ol class="yazilar">'
+                     + "".join(_yazi_karti(y, i, "blog/") for i, y in enumerate(son)) + "</ol>")
+    else:
+        parca.append('<div class="bos"><span class="top" aria-hidden="true"></span>'
+                     '<h2>Henüz yazı yok</h2><p>İlk not yakında '
+                     '<a href="blog/index.html">günlükte</a>.</p></div>')
+    parca.append("</section>")
     return "\n".join(parca)
 
 
@@ -304,21 +371,25 @@ def blog_olustur(yazi_dizini: Path, cikti_dizini: Path, ayar: dict[str, Any],
     sablon = sablon_yolu.read_text(encoding="utf-8")
     yazilar = yazilari_topla(yazi_dizini, ayar, taslaklar)
     cikti_dizini.mkdir(parents=True, exist_ok=True)
+    tum = ayarlari_yukle()
     blog_baslik = _e(ayar["baslik"])
+    ortak = {"__KOK__": "../", "__SITE_BASLIK__": _e(tum["ana_sayfa"]["baslik"]),
+             "__MENU__": menu_html("../", tum["site"], "gunluk"),
+             "__ALTBILGI__": (f"<span>{blog_baslik} · kişisel notlar; analiz sayfasındaki veriye "
+                              "dayalı denetimler bu yazılara uygulanmaz.</span>"
+                              '<a href="../index.html">Ana sayfaya dön</a>')}
     sayfalar: dict[str, str] = {
         "index.html": sayfa_doldur(sablon, {
-            "__SAYFA_BASLIK__": blog_baslik, "__ACIKLAMA__": _e(ayar["alt_baslik"]),
-            "__KOK__": "../", "__GOVDE_SINIF__": "liste", "__BLOG_BASLIK__": blog_baslik,
-            "__ICERIK__": liste_icerigi(yazilar, ayar)}),
+            **ortak, "__SAYFA_BASLIK__": blog_baslik, "__ACIKLAMA__": _e(ayar["alt_baslik"]),
+            "__GOVDE_SINIF__": "liste", "__ICERIK__": liste_icerigi(yazilar, ayar)}),
     }
     for i, y in enumerate(yazilar):
         sonraki = yazilar[i - 1] if i > 0 else None
         onceki = yazilar[i + 1] if i + 1 < len(yazilar) else None
         sayfalar[f'{y["slug"]}.html'] = sayfa_doldur(sablon, {
-            "__SAYFA_BASLIK__": f'{_e(y["baslik"])} · {blog_baslik}',
-            "__ACIKLAMA__": _e(y["ozet"] or ayar["alt_baslik"]), "__KOK__": "../",
-            "__GOVDE_SINIF__": "yazi-sayfa", "__BLOG_BASLIK__": blog_baslik,
-            "__ICERIK__": yazi_icerigi(y, onceki, sonraki)})
+            **ortak, "__SAYFA_BASLIK__": f'{_e(y["baslik"])} · {blog_baslik}',
+            "__ACIKLAMA__": _e(y["ozet"] or ayar["alt_baslik"]),
+            "__GOVDE_SINIF__": "yazi-sayfa", "__ICERIK__": yazi_icerigi(y, onceki, sonraki)})
     for eski in cikti_dizini.glob("*.html"):
         if eski.name not in sayfalar:
             eski.unlink()
@@ -331,15 +402,41 @@ def blog_olustur(yazi_dizini: Path, cikti_dizini: Path, ayar: dict[str, Any],
     return yollar
 
 
+def ana_sayfa_olustur(yazi_dizini: Path, cikti_yolu: Path, ayar: dict[str, Any],
+                      sablon_yolu: Path = SABLON_YOLU) -> Path:
+    """Sitenin kök ana sayfasını (blog düzeninde proje kartları + son notlar) yazar.
+
+    `ayar` tüm ayar sözlüğüdür (`site`, `blog`, `ana_sayfa`). Taslaklar ana sayfada gösterilmez.
+    """
+    sablon = sablon_yolu.read_text(encoding="utf-8")
+    ana = ayar["ana_sayfa"]
+    yazilar = yazilari_topla(yazi_dizini, ayar["blog"])
+    baslik = _e(ana["baslik"])
+    icerik = sayfa_doldur(sablon, {
+        "__SAYFA_BASLIK__": baslik, "__ACIKLAMA__": _e(ana["alt_baslik"]), "__KOK__": "",
+        "__GOVDE_SINIF__": "ana", "__SITE_BASLIK__": baslik,
+        "__MENU__": menu_html("", ayar["site"], ""),
+        "__ALTBILGI__": (f"<span>{baslik} · analiz, fantezi, tahmin oyunu ve günlük.</span>"
+                         '<a href="blog/index.html">Günlüğe git</a>'),
+        "__ICERIK__": ana_sayfa_icerigi(yazilar, ana)})
+    cikti_yolu.parent.mkdir(parents=True, exist_ok=True)
+    cikti_yolu.write_text(icerik, encoding="utf-8", newline="\n")
+    LOG.info("Ana sayfa yazıldı: %d proje, %d yazı", len(ana["projeler"]),
+             min(len(yazilar), int(ana["son_yazi"])))
+    return cikti_yolu
+
+
 def main(argumanlar: list[str] | None = None) -> None:
-    """`site/blog/` sayfalarını üretir. `--taslaklar` taslakları da yayınlar (yalnızca yerel
-    önizleme için; ardından `make site` taslaksız hâle döndürür)."""
-    ayar = ayarlari_yukle()["blog"]
+    """`site/blog/` sayfalarını ve kök ana sayfayı üretir. `--taslaklar` taslakları günlükte
+    de yayınlar (yalnızca yerel önizleme için; ardından `make site` taslaksız hâle döndürür)."""
+    tum = ayarlari_yukle()
+    ayar = tum["blog"]
     ayristirici = argparse.ArgumentParser(description=__doc__)
     ayristirici.add_argument("--taslaklar", action="store_true")
     ayristirici.add_argument("--dizin", type=Path, default=KOK_DIZIN / ayar["dizin"])
     secenek = ayristirici.parse_args(argumanlar)
     blog_olustur(secenek.dizin, CIKTI_DIZIN, ayar, secenek.taslaklar)
+    ana_sayfa_olustur(secenek.dizin, ANA_SAYFA_YOLU, tum)
 
 
 if __name__ == "__main__":

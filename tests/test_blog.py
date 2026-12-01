@@ -135,3 +135,44 @@ def test_yayinlanan_gunluk() -> None:
     assert {p.name for p in cikti.glob("*.html")} == beklenen
     ana = (KOK_DIZIN / "site" / "index.html").read_text(encoding="utf-8")
     assert 'href="blog/index.html"' in ana
+
+
+def test_ana_sayfa_olustur(tmp_path: Path) -> None:
+    """Kök ana sayfa (K-049): her proje kartı adresine bağlanır, menüde dış siteler var, en çok
+    `son_yazi` not gösterilir ve günlük bağlantıları `blog/` altına gider; taslaklar görünmez."""
+    tum = ayarlari_yukle()
+    yazilar = tmp_path / "yazilar"
+    for gun in range(1, 6):
+        _yaz(yazilar, f"not-{gun}.md", f"baslik: Not {gun}\ntarih: 2026-11-0{gun}\netiketler: [A]")
+    _yaz(yazilar, "taslak.md", "baslik: Gizli\ntarih: 2026-11-30\ntaslak: true")
+    yol = blog.ana_sayfa_olustur(yazilar, tmp_path / "index.html", tum)
+    html = yol.read_text(encoding="utf-8")
+    for proje in tum["ana_sayfa"]["projeler"]:
+        assert f'href="{proje["url"]}"' in html, proje["ad"]
+    assert tum["site"]["fantezi_url"] in html and tum["site"]["alt_ust_url"] in html
+    assert f'href="{tum["site"]["analiz_sayfa"]}"' in html
+    son = int(tum["ana_sayfa"]["son_yazi"])
+    assert html.count('class="yazi-kart"') == min(5, son)
+    assert 'href="blog/not-5.html"' in html and 'href="blog/index.html#etiket=A"' in html
+    assert "Gizli" not in html
+    for alan in blog.SABLON_ALANLARI:
+        assert alan not in html
+
+
+def test_ana_sayfa_bos_gunluk(tmp_path: Path) -> None:
+    """Yazı yoksa ana sayfa proje kartlarını ve boş durumu gösterir."""
+    yol = blog.ana_sayfa_olustur(tmp_path / "yok", tmp_path / "index.html", ayarlari_yukle())
+    html = yol.read_text(encoding="utf-8")
+    assert "Henüz yazı yok" in html and 'class="proje-kart' in html
+
+
+@pytest.mark.rapor
+def test_yayinlanan_ana_sayfa() -> None:
+    """Sitenin kökü blog düzenindeki ana sayfadır; analiz sayfası ayrı dosyada ve ana sayfaya
+    geri bağlantı veriyor."""
+    tum = ayarlari_yukle()
+    site = KOK_DIZIN / "site"
+    ana = (site / "index.html").read_text(encoding="utf-8")
+    assert 'class="proje-kart' in ana and "NBA Üçlük Devrimi</title>" not in ana
+    analiz = (site / tum["site"]["analiz_sayfa"]).read_text(encoding="utf-8")
+    assert "<title>NBA Üçlük Devrimi</title>" in analiz and 'href="index.html"' in analiz

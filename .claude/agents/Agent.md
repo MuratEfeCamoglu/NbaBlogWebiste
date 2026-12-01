@@ -154,7 +154,7 @@ Sayaçları `logs/DURUM.md` içinde tut.
 | 4 | K5, K6, K7, K8 |
 | 5 | K1 (`notebook`), K10, `test_notebook.py`, §10 makullük, yerel yol taraması |
 | 6 | K1 (`site`), `test_web_sitesi.py`, `anlati_kontrol` geçiyor, tarayıcı kontrolü |
-| 7 | `make hepsi` temiz durumdan (`reports/`, `site/index.html`, `data/processed/` silinmiş; `data/raw` asla) + `make test-tam` + `make lint` + sayılar commit edilmiş sürümle aynı |
+| 7 | `make hepsi` temiz durumdan (`reports/`, `site/ucluk-devrimi.html`, `data/processed/` silinmiş; `data/raw` asla) + `make test-tam` + `make lint` + sayılar commit edilmiş sürümle aynı |
 
 **"Çok iyi" alarmı (K5):** Doğrulamada R² > 0,90 çıkarsa bunu başarı değil **sızıntı şüphesi**
 say. Öznitelik listesinde hedefi doğrudan içeren sütun (`EFG_PCT`, `PTS`, `FGM`, `FG3M`,

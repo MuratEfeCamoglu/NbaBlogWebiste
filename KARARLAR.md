@@ -273,3 +273,16 @@ Durum: Kullanıcı, fantezi 9-cat oyuncu değeri sitesi ve Alt/Üst tahmin oyunu
 Karar: `config.yaml` `site.fantezi_url` ve `site.alt_ust_url`; şablonda `__FANTEZI_URL__`, `__ALT_UST_URL__` yer tutucuları. Menüde "Fantezi ↗" ve "Alt/Üst ↗" dış bağlantıları, altbilgide "Diğer projeler" satırı. Bağlantılar aynı sekmede açılır (Günlük gibi).
 Gerekçe: Sabitler koda gömülmez (CLAUDE.md §5); test, adreslerin sayfada olduğunu denetler.
 Alternatifler: Adresleri şablona doğrudan yazmak (config kuralına aykırı) reddedildi.
+
+## K-049 · Kök adres blog düzeninde ana sayfa; analiz ayrı dosyada · 2026-12-01
+Durum: Kullanıcı ana sayfanın blog düzeninde olmasını ve oradan diğer sitelere gidilmesini istedi.
+Karar: Analiz `site/ucluk-devrimi.html`'e taşındı (`config.yaml` `site.analiz_sayfa`). Kök
+`site/index.html`, günlük şablonuyla (`site/blog_sablon.html`) `src/blog.py` → `ana_sayfa_olustur`
+tarafından üretilir: giriş, `ana_sayfa.projeler` kartları (analiz, fantezi, Alt/Üst, günlük) ve
+günlükten en yeni `ana_sayfa.son_yazi` not. Ana sayfa ve günlük ortak bir menü paylaşır (`menu_html`);
+analiz menüsündeki "Günlük" yerine "Ana sayfa" geldi. Fantezi ve Alt/Üst adresleri YAML çapalarıyla
+tek yerde tutulur.
+Gerekçe: Analiz dosyası kökte kalınca göreli yollar (`oyuncular/*.js`, `blog/`) değişmez. Ana sayfa
+sayı içermez; altın kural analiz sayfası için geçerliliğini korur.
+Alternatifler: Analizi `site/analiz/` alt dizinine taşımak (tüm göreli yollar ve oyuncu betikleri
+değişirdi) ve ana sayfayı ayrı bir şablonla yazmak (günlükle iki ayrı tasarım) reddedildi.

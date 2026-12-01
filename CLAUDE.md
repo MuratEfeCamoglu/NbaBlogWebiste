@@ -26,7 +26,8 @@ matematiğini nasıl değiştirdi? Hem lig geneli hem oyuncular üzerinden.
 - **Gözlem birimi:** oyuncu-sezon satırı (`PLAYER_ID`, `SEZON_YIL`); lig analizleri resmi takım
   toplamlarından türetilen sezon tablosudur (`lig_sezon.csv`, tarihçe `lig_tarihce.csv`).
 - **Çıktılar:** `notebooks/ucluk_devrimi.ipynb` (hikâye + ML, çıktılarıyla commit edilir),
-  `reports/` (sayılar ve grafikler), `site/index.html` (Vercel'de statik sunulan tek sayfa).
+  `reports/` (sayılar ve grafikler), `site/ucluk-devrimi.html` (Vercel'de statik sunulan analiz
+  sayfası; kök `site/index.html` blog düzenindeki ana sayfadır, K-049).
 - **Altın kural:** Sitede, README'de veya notebook metninde bir proje dosyasından gelmeyen,
   elle yazılmış sayı olmaz. Model sonuçları **ilişkiseldir, nedensel değildir**; öyle sunulur.
 - **NBA Günlüğü (K-047):** `blog/yazilar/*.md` → `site/blog/` (`src/blog.py`, `make site` /
@@ -162,7 +163,7 @@ planının görevleriyle birebir eşleşir (`docs/superpowers/plans/2026-11-22-u
   yerel mutlak yol yok · makullük soruları (Agent.md §10).
 
 ### Faz 6 — Web sitesi (Görev 7)
-- **Görevler:** `src/web_sitesi.py` + `site/sablon.html` → `site/index.html`: 9 bölüm, grafikler
+- **Görevler:** `src/web_sitesi.py` + `site/sablon.html` → `site/ucluk-devrimi.html`: 9 bölüm, grafikler
   JSON'dan tarayıcıda SVG (koyu tema), sayılar yer tutuculardan, `anlati_kontrol` sabit metin
   iddialarını verilere karşı denetler.
 - **DoD:** `make site` exit 0 · `tests/test_web_sitesi.py` geçer · tarayıcıda grafikler çizili,
@@ -171,7 +172,7 @@ planının görevleriyle birebir eşleşir (`docs/superpowers/plans/2026-11-22-u
 ### Faz 7 — Belgeler ve son doğrulama (Görev 8)
 - **Görevler:** CLAUDE.md, İskelet.md, Agent.md, README yeni projeye göre; `KARARLAR.md`'ye
   kararlar; temiz durumdan tam çalışma.
-- **DoD:** `reports/`, `site/index.html`, `data/processed/` silinmiş halden `make hepsi` exit 0 ·
+- **DoD:** `reports/`, `site/ucluk-devrimi.html`, `data/processed/` silinmiş halden `make hepsi` exit 0 ·
   `make test-tam` 0 başarısız · `make lint` 0 · sayılar commit edilmiş sürümle aynı ·
   `logs/FINAL_RAPOR.md` yazıldı.
 
@@ -199,7 +200,7 @@ Windows'ta Git Bash'te `./make <hedef>` veya `make.bat <hedef>`; GNU make yoksa 
 make kur        # sanal ortam + bağımlılıklar
 make veri       # data/raw önbelleği → data/processed/birlesik_ham.csv, bolge_ham.csv, oyuncu_sut.csv
 make notebook   # notebooks/ucluk_devrimi.ipynb'yi yerinde çalıştırır → reports/
-make site       # reports/ → site/index.html + site/blog/ (günlük)
+make site       # reports/ → site/ucluk-devrimi.html + site/blog/ (günlük) + site/index.html (ana sayfa)
 make blog       # yalnızca günlük: blog/yazilar/*.md → site/blog/
 make test       # birim testleri (sentetik veri)
 make test-veri  # gerçek veri testleri

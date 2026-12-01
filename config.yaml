@@ -30,9 +30,11 @@ oyuncu_harita: {oyuncu_sayisi: 30, ornek_sut: 700, min_donem_sut: 300}   # K-037
 site:
   notebook_url: "https://github.com/MuratEfeCamoglu/Nba_PPG_Tahmin/blob/master/notebooks/ucluk_devrimi.ipynb"
   # K-044: oyuncu fotoğrafları NBA'in portre servisinden bağlantıyla gösterilir, depoya kopyalanmaz.
+  # K-049: kök adres (index.html) blog düzenindeki ana sayfadır; analiz bu dosyada yaşar.
+  analiz_sayfa: &analiz ucluk-devrimi.html
   # K-048: kullanıcının diğer NBA projeleri; menüdeki dış bağlantılar.
-  fantezi_url: "https://nbaplayersfantasyvalue-site.vercel.app/"
-  alt_ust_url: "https://nbaaltust.vercel.app/"
+  fantezi_url: &fantezi "https://nbaplayersfantasyvalue-site.vercel.app/"
+  alt_ust_url: &alt_ust "https://nbaaltust.vercel.app/"
   foto_url: "https://cdn.nba.com/headshots/nba/latest/260x190/{id}.png"
 model:
   random_state: 42
@@ -51,3 +53,31 @@ blog:
   alt_baslik: "Maçlardan, oyunculardan ve sezonun akışından kısa notlar."
   okuma_hizi: 200          # dakikada kelime (okuma süresi tahmini)
   ozet_uzunluk: 180        # özet verilmezse ilk paragraftan alınan en çok karakter
+
+# K-049: site kökündeki ana sayfa (src/blog.py üretir): projelere giden kartlar + günlükten son notlar.
+ana_sayfa:
+  baslik: "NBA Projeleri"
+  ust_etiket: "Veri · oyun · notlar"
+  alt_baslik: "Üçlük devrimini anlatan bir veri analizi, fantezi oyuncu değerleri, sezon öncesi tahmin oyunu ve maçlardan kişisel notlar. Hepsi tek yerden."
+  son_yazi: 3              # ana sayfada gösterilen en yeni günlük yazısı sayısı
+  projeler:
+    - ad: "NBA Üçlük Devrimi"
+      etiket: "Veri analizi"
+      aciklama: "Üçlüğün yükselişi oyunun verimliliğini, ligin yapısını ve şut matematiğini nasıl değiştirdi? Lig, oyuncu ve model düzeyinde."
+      url: *analiz
+      dis: false
+    - ad: "Fantezi 9-Cat Değerleri"
+      etiket: "Fantezi"
+      aciklama: "Head-to-head 9 kategori ligleri için oyuncuların z-skor değerleri ve sıralaması."
+      url: *fantezi
+      dis: true
+    - ad: "Alt / Üst"
+      etiket: "Tahmin oyunu"
+      aciklama: "Sezon başlamadan konferansları sırala, her takımın galibiyet baremine Alt ya da Üst de."
+      url: *alt_ust
+      dis: true
+    - ad: "NBA Günlüğü"
+      etiket: "Günlük"
+      aciklama: "Maçlardan, oyunculardan ve sezonun akışından kısa notlar."
+      url: blog/index.html
+      dis: false
