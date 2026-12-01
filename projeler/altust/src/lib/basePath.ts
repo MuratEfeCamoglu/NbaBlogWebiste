@@ -1,8 +1,7 @@
-/** Uygulamanın yayınlandığı alt yol (next.config.ts → `basePath`). Testlerde boş metindir. */
-export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+/** The path the site is served under (vite.config.ts → `base`), without the trailing slash. */
+export const BASE_PATH = (import.meta.env?.BASE_URL ?? "/").replace(/\/$/, "");
 
-/** `public/` altındaki bir varlığın tarayıcıdaki yolu: `next/image` ve `new Image()` basePath'i
- * kendiliğinden eklemez. */
+/** Browser path of a file in `public/` or of a page, e.g. `assetPath("/logos/BOS.png")`. */
 export function assetPath(path: string): string {
   return `${BASE_PATH}${path}`;
 }

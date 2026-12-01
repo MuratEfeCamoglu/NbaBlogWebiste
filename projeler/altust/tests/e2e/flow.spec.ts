@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// The site locks at tip-off (SEASON.lockAt); tests run on a fixed day before it.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-01T12:00:00Z"));
+});
+
 function rankingList(page: Page, conference: "Batı" | "Doğu") {
   return page.getByRole("list", {
     name: `${conference} konferansı sıralaması`,
@@ -16,7 +21,7 @@ test.describe("sıralama", () => {
   test("shows two separate lists of 15, alphabetical at first", async ({
     page,
   }) => {
-    await page.goto("/siralama");
+    await page.goto("siralama");
 
     await expect(rankingList(page, "Batı").getByRole("listitem")).toHaveCount(
       15,
@@ -35,7 +40,7 @@ test.describe("sıralama", () => {
   test("reorders with the arrow buttons and keeps the order after reload", async ({
     page,
   }) => {
-    await page.goto("/siralama");
+    await page.goto("siralama");
 
     await page.getByRole("button", { name: MOVE_BOS_UP }).click();
     expect((await order(page, "Doğu")).slice(0, 2)).toEqual(["BOS", "ATL"]);
@@ -53,7 +58,7 @@ test.describe("sıralama", () => {
   });
 
   test("reorders with the keyboard", async ({ page }) => {
-    await page.goto("/siralama");
+    await page.goto("siralama");
 
     await page
       .getByRole("button", { name: "Dallas Mavericks takımını sürükle" })
@@ -75,7 +80,7 @@ test.describe("sıralama", () => {
   });
 
   test("reorders by dragging with the mouse", async ({ page }) => {
-    await page.goto("/siralama");
+    await page.goto("siralama");
 
     const handle = page.getByRole("button", {
       name: "Atlanta Hawks takımını sürükle",
@@ -102,7 +107,7 @@ test.describe("alt / üst", () => {
   test("numbers each conference 1–15 using the saved ranking", async ({
     page,
   }) => {
-    await page.goto("/siralama");
+    await page.goto("siralama");
     await page.getByRole("button", { name: MOVE_BOS_UP }).click();
     await page.getByRole("link", { name: /GEÇ/ }).click();
     await expect(page).toHaveURL(/\/alt-ust$/);
@@ -125,7 +130,7 @@ test.describe("alt / üst", () => {
   test("picks a side, sets confidence and keeps them after reload", async ({
     page,
   }) => {
-    await page.goto("/alt-ust");
+    await page.goto("alt-ust");
 
     const row = page.locator('li[data-team="BOS"]');
     const over = row.getByRole("button", { name: "ÜST" });
@@ -148,7 +153,7 @@ test.describe("alt / üst", () => {
   test("updates the total and warns about a contradicting projection", async ({
     page,
   }) => {
-    await page.goto("/alt-ust");
+    await page.goto("alt-ust");
 
     const total = page.getByTestId("win-total");
     const before = Number(await total.textContent());
@@ -168,7 +173,7 @@ test.describe("alt / üst", () => {
   });
 
   test("filters by conference", async ({ page }) => {
-    await page.goto("/alt-ust");
+    await page.goto("alt-ust");
 
     await expect(page.locator("li[data-team]")).toHaveCount(30);
     await page.getByRole("button", { name: /^DOĞU/ }).click();
@@ -179,7 +184,7 @@ test.describe("alt / üst", () => {
   for (const width of [1440, 1280, 768]) {
     test(`no horizontal scroll at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ["/siralama", "/alt-ust"]) {
+      for (const path of ["siralama", "alt-ust"]) {
         await page.goto(path);
         const overflow = await page.evaluate(
           () =>
@@ -196,7 +201,7 @@ test.describe("sıralama ↔ tahmin tutarlılığı", () => {
   test("flags a team ranked under lower projections and sorts by them", async ({
     page,
   }) => {
-    await page.goto("/alt-ust");
+    await page.goto("alt-ust");
     // Alphabetical East starts ATL, BOS, BKN: give BKN more wins than ATL.
     await page
       .locator('li[data-team="ATL"]')
@@ -207,7 +212,7 @@ test.describe("sıralama ↔ tahmin tutarlılığı", () => {
       .getByRole("spinbutton")
       .fill("38");
 
-    await page.goto("/siralama");
+    await page.goto("siralama");
     await expect(
       page.getByText(
         "Nets (38), daha az galibiyet verdiğin Hawks (35) takımının altında",

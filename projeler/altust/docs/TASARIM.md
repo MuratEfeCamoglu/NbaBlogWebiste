@@ -1,6 +1,6 @@
 # TASARIM.md — Görsel Sistem
 
-Bu dosya sitenin görsel dilini tanımlar. **2026-12:** Palet ve fontlar, uygulamayı `/altust` altında sunan NBA Üçlük Devrimi sitesine (nba-ppg-tahmin.vercel.app) uyarlandı: gece laciverti zemin, top turuncusu (Üst), saha mavisi (Alt), Unbounded başlıklar, Manrope gövde, arka planda iki yumuşak renk bulutu. Unbounded dar fonttan ~1,6 kat geniş olduğu için ölçek tablosundaki boyutlar bir-iki basamak küçültüldü; güncel değerler bileşenlerdedir. Kaynağı, proje klasöründeki `NBA Sezon Öncesi Tahmin.html` prototipidir (Alt/Üst ekranı, 1440 px). Token'ların koddaki karşılığı `src/app/globals.css` içindeki `@theme` bloğudur; renk veya font değeri bileşen içine elle yazılmaz.
+Bu dosya sitenin görsel dilini tanımlar. **2026-12:** Palet ve fontlar, uygulamayı `/altust` altında sunan NBA Üçlük Devrimi sitesine (nba-ppg-tahmin.vercel.app) uyarlandı: gece laciverti zemin, top turuncusu (Üst), saha mavisi (Alt), Unbounded başlıklar, Manrope gövde, arka planda iki yumuşak renk bulutu. Unbounded dar fonttan ~1,6 kat geniş olduğu için ölçek tablosundaki boyutlar bir-iki basamak küçültüldü; güncel değerler bileşenlerdedir. Kaynağı, proje klasöründeki `NBA Sezon Öncesi Tahmin.html` prototipidir (Alt/Üst ekranı, 1440 px). Token'ların koddaki karşılığı `src/styles/main.css` başındaki `:root` bloğudur; renk veya font değeri başka yere elle yazılmaz. **2026-12 (2):** Site Next.js/React'tan Vite + TypeScript statik sayfalarına taşındı; aşağıdaki tablodaki Tailwind adları artık `main.css` değişkenleridir (`bg` → `--bg`, `over` → `--over` …). Arayüz sade cam yüzeylerle yenilendi; animasyonlar Motion kütüphanesiyle (`src/ui/motion.ts`).
 
 ## 1. İlkeler
 
@@ -44,7 +44,7 @@ Kontrast (zemin `#0A1022` üzerinde; değerler önceki paletten, yeni tonlar ayn
 | Gövde                        | **Manrope** (`font-sans`)        | 400 / 500 / 600       |                                                    |
 | Veri (yedek)                 | **JetBrains Mono** (`font-mono`) | 400 / 500             |                                                    |
 
-- Üçü de açık lisanslı (OFL) Google fontu; `next/font` ile `latin` + `latin-ext` alt kümeleri yüklenir (ğ, ı, İ, ş için şart).
+- Üçü de açık lisanslı (OFL) Google fontu; Fontsource paketleriyle derlemeye dahil edilir; tarayıcı yalnızca gereken alt kümeleri (`latin`, `latin-ext`: ğ, ı, İ, ş) indirir.
 - Rakamlar her zaman `tabular-nums`.
 - Büyük harfli metinler `tr.ts` içinde büyük harfle yazılır (İ/I ayrımı CSS'e bırakılmaz).
 

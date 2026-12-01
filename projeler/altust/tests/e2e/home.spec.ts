@@ -1,9 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+// The site locks at tip-off (SEASON.lockAt); tests run on a fixed day before it.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-01T12:00:00Z"));
+});
+
 test("home page renders in Turkish with all 30 team badges", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
 
   await expect(page.locator("html")).toHaveAttribute("lang", "tr");
   await expect(page).toHaveTitle("NBA Sezon Öncesi Tahmin");
@@ -17,7 +22,7 @@ test("home page renders in Turkish with all 30 team badges", async ({
 });
 
 test("lock time is shown in Turkey time", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
 
   const lock = page.locator("time");
   await expect(lock).toHaveAttribute("datetime", "2026-10-20T19:00:00Z");
@@ -28,7 +33,7 @@ test("lock time is shown in Turkey time", async ({ page }) => {
 for (const width of [1440, 1280, 768]) {
   test(`no horizontal scroll at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("./");
 
     const overflow = await page.evaluate(
       () =>
@@ -40,7 +45,18 @@ for (const width of [1440, 1280, 768]) {
 }
 
 test("has no links to other sites", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
 
   await expect(page.locator('a[href^="http"]')).toHaveCount(0);
+});
+
+test("picks are read-only after tip-off", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-21T12:00:00Z"));
+  await page.goto("siralama");
+  await expect(page.getByText("TAHMİNLER KİLİTLENDİ")).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Boston Celtics takımını bir sıra yukarı taşı",
+    }),
+  ).toBeDisabled();
 });

@@ -1,6 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
+// The site locks at tip-off (SEASON.lockAt); tests run on a fixed day before it.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-01T12:00:00Z"));
+});
+
 async function downloadImage(page: Page, buttonName: string) {
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -19,7 +24,7 @@ test.describe("grup görünümü", () => {
   test("lists teams in six groups of five and remembers the choice", async ({
     page,
   }) => {
-    await page.goto("/alt-ust");
+    await page.goto("alt-ust");
     await expect(page.getByRole("region")).toHaveCount(2);
 
     await page.getByRole("button", { name: "GRUPLAR" }).click();
@@ -46,7 +51,7 @@ test.describe("grup görünümü", () => {
     await page.getByRole("button", { name: /^DOĞU/ }).click();
     await expect(page.getByRole("region")).toHaveCount(3);
 
-    await page.goto("/ozet");
+    await page.goto("ozet");
     await expect(page.getByRole("button", { name: "GRUPLAR" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -66,7 +71,7 @@ test.describe("ayrı ayrı indirme", () => {
   test("downloads the ranking, the picks and everything as separate images", async ({
     page,
   }) => {
-    await page.goto("/ozet");
+    await page.goto("ozet");
 
     const ranking = await downloadImage(page, "SIRALAMAYI İNDİR");
     const picks = await downloadImage(page, "ALT / ÜST'Ü İNDİR");
@@ -83,19 +88,19 @@ test.describe("ayrı ayrı indirme", () => {
   test("offers the matching download on the ranking and picks pages", async ({
     page,
   }) => {
-    await page.goto("/siralama");
+    await page.goto("siralama");
     expect((await downloadImage(page, "SIRALAMAYI İNDİR")).name).toBe(
       "nba-siralama-2026-27.png",
     );
 
-    await page.goto("/alt-ust");
+    await page.goto("alt-ust");
     expect((await downloadImage(page, "ALT / ÜST'Ü İNDİR")).name).toBe(
       "nba-alt-ust-2026-27.png",
     );
   });
 
   test("the image follows the chosen grouping", async ({ page }) => {
-    await page.goto("/ozet");
+    await page.goto("ozet");
     const byConference = await downloadImage(page, "TÜMÜNÜ İNDİR");
 
     await page.getByRole("button", { name: "GRUPLAR" }).click();

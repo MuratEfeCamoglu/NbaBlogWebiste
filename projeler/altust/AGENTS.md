@@ -107,7 +107,7 @@ Baremler sezon başlayana kadar oynar. Kilit tarihinden kısa süre önce protok
 |---|---|
 | **Alanı** | `src/lib/` |
 | **Yapar** | Puanlama, doğrulama (Zod), tutarlılık uyarıları, 1230 kontrolü, paylaşım kodlaması, kilit kontrolü. Tümü **saf fonksiyon** |
-| **Yapmaz** | React, DOM, `fetch`, veritabanı çağrısı içeren kod yazmaz |
+| **Yapmaz** | DOM, `fetch`, veritabanı çağrısı içeren kod yazmaz |
 | **Kural** | **Önce test, sonra kod.** Her fonksiyon için Vitest testi aynı görevde yazılır |
 | **Kontrol listesi** | Uç durumlar test edildi mi (0 galibiyet, 82 galibiyet, boş tahmin, eksik takım, tekrar eden takım) · fonksiyonlar deterministik mi |
 
@@ -115,7 +115,7 @@ Baremler sezon başlayana kadar oynar. Kilit tarihinden kısa süre önce protok
 
 | | |
 |---|---|
-| **Alanı** | `src/app/`, `src/components/`, `src/styles/`, `src/i18n/` |
+| **Alanı** | `*.html`, `src/pages/`, `src/ui/`, `src/styles/`, `src/i18n/` |
 | **Yapar** | Sayfalar, bileşenler, sürükle-bırak, masaüstü düzen (duyarlı), erişilebilirlik, Türkçe metinler |
 | **Yapmaz** | İş mantığını bileşen içine gömmez; `src/lib/` fonksiyonlarını çağırır. Resmi NBA fontu/lig logosu kullanmaz (takım logoları `public/logos/` içinden) |
 | **Kural** | Kullanıcıya görünen her metin `src/i18n/tr.ts` içinden gelir |
@@ -186,13 +186,3 @@ ORKESTRA
 - `src/lib/validation.ts` ortak alandır: şema değişikliğini **Mantık Ajanı** yapar, diğerleri önerir.
 - Bir alt ajan sınırda bir karar vermek zorunda kalırsa kendi başına karar vermez; "Açık sorular" kısmına yazar. Orkestra **kullanıcıya sormadan** en makul kararı verir ve bunu son rapora yazar.
 - `CLAUDE.md`, `ISKELET.md` ve `AGENTS.md` dosyalarını **sadece Orkestra Ajanı** değiştirebilir; yaptığı her değişikliği son rapora yazar.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->

@@ -1,4 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ."
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
+  "rewrites": [{ "source": "/altust", "destination": "/altust/index.html" }],
+  "redirects": [
+    { "source": "/", "destination": "/altust", "permanent": false },
+    {
+      "source": "/:path((?!altust(?:/|$)).+)",
+      "destination": "/altust/:path",
+      "permanent": false
+    }
+  ]
 }

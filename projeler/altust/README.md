@@ -70,7 +70,7 @@ klasöründe durur; komutlar bu klasörde çalıştırılır. Uygulama `/altust`
 ```bash
 cd projeler/altust
 npm install
-npm run dev        # http://localhost:3000/altust
+npm run dev        # http://localhost:5173/altust/
 ```
 
 | Komut               | Ne yapar                                        |
@@ -86,9 +86,12 @@ Uçtan uca testler için bir kez `npx playwright install chromium` çalıştırm
 
 ## Teknoloji
 
-- **Next.js 16** (App Router) + **React 19** + **TypeScript** (`strict`)
-- **Tailwind CSS 4**
-- **@dnd-kit** — sürükle-bırak sıralama
+- **HTML + TypeScript** (`strict`), framework yok; **Vite** ile çok sayfalı statik site
+  (`index`, `siralama`, `alt-ust`, `ozet`), çıktı `dist/altust/`
+- **SortableJS** — sürükle-bırak sıralama (fare ve dokunmatik; klavye desteği kendi kodumuzda)
+- **Motion** — giriş, kaydırınca açılma, sayaç ve basma animasyonları
+  (`prefers-reduced-motion` açıksa kapanır)
+- **Fontsource** — Unbounded, Manrope, JetBrains Mono derlemeyle birlikte gelir
 - **Zod** — barem verisinin ve tarayıcıda saklanan tahminin doğrulanması
 - **Vitest** ve **Playwright** — testler
 
@@ -98,9 +101,11 @@ Veritabanı ve kullanıcı hesabı yoktur; tahminler tarayıcının `localStorag
 
 ```
 config/season.ts        sezon adı, kilit zamanı, lig sabitleri (1230 buradan türetilir)
-src/app/                sayfalar: / · /siralama · /alt-ust · /ozet
-src/components/         arayüz bileşenleri
-src/lib/                saf iş mantığı (React'tan bağımsız, testli)
+*.html                  sayfa kabukları: index · siralama · alt-ust · ozet
+src/pages/              her sayfanın betiği (DOM'u kurar, değişince günceller)
+src/ui/                 ortak arayüz: menü ve başlık, bileşenler, depo, animasyon, resim
+src/styles/main.css     tek stil dosyası (tasarım token'ları dahil)
+src/lib/                saf iş mantığı (DOM'dan bağımsız, testli)
 src/data/teams.ts       30 takım — tek kaynak
 src/data/lines/         baremler (JSON)
 src/i18n/tr.ts          tüm arayüz metinleri

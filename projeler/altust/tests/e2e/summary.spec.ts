@@ -1,11 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
+// The site locks at tip-off (SEASON.lockAt); tests run on a fixed day before it.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-01T12:00:00Z"));
+});
+
 test.describe("özet", () => {
   test("shows the ranking and picks made on the earlier steps", async ({
     page,
   }) => {
-    await page.goto("/siralama");
+    await page.goto("siralama");
     await page
       .getByRole("button", {
         name: "Boston Celtics takımını bir sıra yukarı taşı",
@@ -36,24 +41,24 @@ test.describe("özet", () => {
   });
 
   test("lists contradicting picks under the warnings", async ({ page }) => {
-    await page.goto("/alt-ust");
+    await page.goto("alt-ust");
     const row = page.locator('li[data-team="BOS"]');
     await row.getByRole("button", { name: "ALT" }).click();
     await row.getByRole("spinbutton").fill("70");
 
-    await page.goto("/ozet");
+    await page.goto("ozet");
     const warnings = page.getByRole("region", { name: "GÖZDEN GEÇİR" });
     await expect(warnings).toContainText("Boston Celtics: Alt seçtin");
     await expect(warnings).toContainText("Henüz sıralama yapmadın");
   });
 
   test("downloads the prediction as a PNG image", async ({ page }) => {
-    await page.goto("/alt-ust");
+    await page.goto("alt-ust");
     await page
       .locator('li[data-team="OKC"]')
       .getByRole("button", { name: "ÜST" })
       .click();
-    await page.goto("/ozet");
+    await page.goto("ozet");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -71,7 +76,7 @@ test.describe("özet", () => {
   for (const width of [1440, 1280, 768]) {
     test(`no horizontal scroll at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/ozet");
+      await page.goto("ozet");
       const overflow = await page.evaluate(
         () =>
           document.documentElement.scrollWidth -
@@ -89,7 +94,7 @@ test.describe("mobil", () => {
     isMobile: true,
   });
 
-  for (const path of ["/", "/siralama", "/alt-ust", "/ozet"]) {
+  for (const path of ["./", "siralama", "alt-ust", "ozet"]) {
     test(`no horizontal overflow on ${path}`, async ({ page }) => {
       await page.goto(path);
       const clipped = await page.evaluate(() => {
@@ -103,7 +108,7 @@ test.describe("mobil", () => {
   }
 
   test("picks controls stay reachable on a phone", async ({ page }) => {
-    await page.goto("/alt-ust");
+    await page.goto("alt-ust");
     const row = page.locator('li[data-team="BOS"]');
     await row.getByRole("button", { name: "ÜST" }).click();
     await row.getByRole("button", { name: "Güven 3 / 3" }).click();
@@ -112,7 +117,7 @@ test.describe("mobil", () => {
   });
 
   test("opens a preview to save the image", async ({ page }) => {
-    await page.goto("/ozet");
+    await page.goto("ozet");
     await page.getByRole("button", { name: "TÜMÜNÜ İNDİR" }).click();
     const dialog = page.getByRole("dialog", { name: "TAHMİNİM" });
     await expect(dialog.getByRole("img", { name: "TAHMİNİM" })).toBeVisible();
@@ -135,7 +140,7 @@ test.describe("mobil", () => {
         callback(null);
       };
     });
-    await page.goto("/ozet");
+    await page.goto("ozet");
     await page.getByRole("button", { name: "TÜMÜNÜ İNDİR" }).click();
 
     const alert = page.getByRole("dialog").getByRole("alert");

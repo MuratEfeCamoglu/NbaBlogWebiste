@@ -7,7 +7,7 @@ Bu dosya projenin **neyi yapıp neyi yapmayacağını** tanımlar. `CLAUDE.md` "
 ## 1. Kapsam İçi (Yapılacaklar)
 
 ### Faz 0 — Kurulum
-- [x] Next.js + TypeScript + Tailwind projesi
+- [x] Next.js + TypeScript + Tailwind projesi (2026-12: Vite + TypeScript statik sayfalara taşındı)
 - [x] ESLint, Prettier, Vitest, Playwright kurulumu
 - [x] `src/data/teams.ts` — 30 takım, doğrulanmış
 - [x] `config/season.ts` — sezon adı, kilit tarihi
@@ -81,7 +81,7 @@ nba-tahmin/
 ├── config/
 │   └── season.ts             # sezon adı, kilit tarihi, toplam maç
 ├── src/
-│   ├── app/                  # Next.js App Router sayfaları
+│   ├── pages/                # sayfa betikleri (kökteki *.html dosyalarının girişi)
 │   │   ├── page.tsx                  # Ana sayfa
 │   │   ├── siralama/page.tsx         # Power Ranking
 │   │   ├── alt-ust/page.tsx          # Alt/Üst + projeksiyon
@@ -95,7 +95,7 @@ nba-tahmin/
 │   │   ├── OverUnderRow.tsx          # tek takım Alt/Üst satırı
 │   │   ├── WinTotalMeter.tsx         # 1230 göstergesi
 │   │   └── ...
-│   ├── lib/                  # SAF iş mantığı, React yok
+│   ├── lib/                  # SAF iş mantığı, DOM yok
 │   │   ├── scoring.ts                # puanlama
 │   │   ├── validation.ts             # Zod şemaları
 │   │   ├── consistency.ts            # sıralama ↔ projeksiyon tutarlılığı

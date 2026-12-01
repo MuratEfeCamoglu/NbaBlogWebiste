@@ -7,12 +7,14 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: "list",
-  use: { baseURL: `http://localhost:${PORT}` },
+  // Pages live under /altust/; tests use relative paths such as "siralama".
+  use: { baseURL: `http://localhost:${PORT}/altust/` },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npm run build && npm run start -- --port ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}/altust/`,
+    // Always start a fresh server so a stale one never answers for this build.
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });

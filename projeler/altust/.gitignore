@@ -13,9 +13,8 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
+# build output
+/dist/
 
 # production
 /build
@@ -38,7 +37,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # playwright
 /playwright-report/
@@ -46,3 +44,6 @@ next-env.d.ts
 
 # design prototype (local reference only)
 /NBA Sezon Öncesi Tahmin.html
+
+# leftover output of the former Next.js build
+/.next/

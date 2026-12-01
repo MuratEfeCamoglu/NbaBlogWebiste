@@ -50,9 +50,10 @@ sağlayan bir web sitesi. Sezon ilerledikçe tahminler gerçek sonuçlarla karş
 
 | Katman | Seçim | Not |
 |---|---|---|
-| Framework | **Next.js (App Router) + TypeScript** | `strict: true` zorunlu |
-| Stil | **Tailwind CSS** | Takım renkleri CSS değişkeni olarak |
-| Sürükle-bırak | `@dnd-kit/core` + `@dnd-kit/sortable` | Fare ve klavye öncelikli; dokunmatik de çalışmalı |
+| Sayfalar | **HTML + TypeScript**, framework yok; **Vite** ile çok sayfalı statik derleme | `strict: true` zorunlu. 2026-12'de Next.js/React'tan taşındı |
+| Stil | Tek dosya `src/styles/main.css` | Token'lar dosyanın başında; takım renkleri CSS değişkeni olarak |
+| Sürükle-bırak | **SortableJS** | Fare ve dokunmatik; klavyeyle taşıma `src/pages/siralama.ts` içinde |
+| Animasyon | **Motion** (`motion`) | `src/ui/motion.ts`; hareket azaltılmışsa kapanır |
 | Veritabanı (Faz 2+) | **Postgres** (Supabase veya Neon) | Faz 1'de veritabanı yok |
 | Kimlik doğrulama (Faz 2+) | Supabase Auth veya Auth.js | E-posta sihirli link yeterli |
 | Doğrulama | **Zod** | Tüm dış girdi Zod şemasından geçer |
@@ -67,7 +68,7 @@ Yeni bir bağımlılık eklemeden önce gerçekten gerekli olup olmadığını d
 
 ```bash
 npm install          # bağımlılıklar
-npm run dev          # geliştirme sunucusu (http://localhost:3000)
+npm run dev          # geliştirme sunucusu (http://localhost:5173/altust/)
 npm run build        # production build
 npm run lint         # ESLint
 npm run typecheck    # tsc --noEmit
@@ -81,14 +82,14 @@ Bir görevi "bitti" saymadan önce **mutlaka** şunlar geçmeli: `lint`, `typech
 
 ## 5. Kod Kuralları
 
-1. **İş mantığı saf fonksiyonlarda yaşar.** Puanlama, toplam galibiyet kontrolü, sıralama karşılaştırması `src/lib/` altında, React'tan bağımsız ve test edilmiş olmalı.
+1. **İş mantığı saf fonksiyonlarda yaşar.** Puanlama, toplam galibiyet kontrolü, sıralama karşılaştırması `src/lib/` altında, DOM'dan bağımsız ve test edilmiş olmalı.
 2. **Takım verisi tek kaynaktan gelir:** `src/data/teams.ts`. Takım adı, kısaltma veya renk başka yerde elle yazılmaz.
 3. **Takımlar kısaltma ile tanımlanır** (`BOS`, `LAL`, `OKC`...). ID olarak şehir veya isim kullanma; takımlar taşınabilir veya isim değiştirebilir.
 4. **Çizgiler veri, kod değil.** `src/data/lines/2026-27.json` içinde tutulur.
 5. **Türkçe arayüz, İngilizce kod.** Değişken, fonksiyon, dosya adları İngilizce; kullanıcıya görünen metinler Türkçe ve `src/i18n/tr.ts` içinde toplanır.
 6. **Tarih ve saat** her zaman UTC olarak saklanır, kullanıcıya Türkiye saatiyle (Europe/Istanbul) gösterilir.
 7. **Erişilebilirlik:** Sürükle-bırak listesi klavyeyle de sıralanabilmeli. Renk tek başına anlam taşımamalı (Alt/Üst hem renk hem yazıyla gösterilir).
-8. **Masaüstü öncelikli web uygulaması.** Tasarım kararları 1280–1440 px tarayıcı genişliğine göre verilir. Daha dar ekranlarda (tablet, telefon) bozulmadan çalışmalı ama ana hedef masaüstüdür.
+8. **Telefonda ve masaüstünde eşit kalite** (2026-12 kullanıcı kararı). CSS mobil önceliklidir (640, 768, 1024, 1200 px kırılımları); 360 px'ten 1440 px'e kadar yatay kaydırma olmaz, telefonda her düğme ekranda kalır (uçtan uca testler denetler).
 
 ---
 
