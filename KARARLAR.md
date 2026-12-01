@@ -362,3 +362,11 @@ taşımasıyla çakışır) ve elle yazılmış tek bir dev HTML dosyası (test 
 kalmalı) reddedildi.
 Not: Vercel'deki `nbaaltust` projesi `projeler/altust/vercel.json` ile Vite olarak derlenir
 (çerçeve, komutlar ve çıktı dizini dosyada); panelde değişiklik gerekmez.
+
+## K-054 · `/altust/` (sondaki eğik çizgiyle) yönlendirmesi · 2026-12-02
+Durum: Yeni Alt/Üst yayınında `nba-ppg-tahmin.vercel.app/altust/` 404 verdi; aynı adres Alt/Üst
+projesinin kendi alan adında 200. Ana sitenin `/altust/:path*` rewrite kuralı boş yolu sondaki
+eğik çizgiyle eşleştirmiyor (K-050'deki `/fantezi/` durumunun aynısı; Next.js sürümünde de vardı).
+Karar: `site/vercel.json`'a `/altust/` → `/altust` yönlendirmesi eklendi; `test_vercel_yonlendirmeleri`
+bunu da denetler.
+Gerekçe: Fantezi için çalışan çözümün aynısı; rewrite kuralını değiştirmekten daha az risklidir.

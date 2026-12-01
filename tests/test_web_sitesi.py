@@ -385,4 +385,5 @@ def test_vercel_yonlendirmeleri() -> None:
     kaynaklar = {k["source"] for k in site["rewrites"]}
     assert {"/fantezi/:path*", "/altust", "/altust/:path*"} <= kaynaklar
     yonlenen = {k["source"] for k in site["redirects"]}
-    assert {"/fantezi", "/fantezi/"} <= yonlenen
+    # Sondaki eğik çizgi `:path*` kuralına uymaz; bu adresler yönlendirilir (K-050, K-054).
+    assert {"/fantezi", "/fantezi/", "/altust/"} <= yonlenen

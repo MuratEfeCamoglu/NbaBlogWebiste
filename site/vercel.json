@@ -24,6 +24,11 @@
       "source": "/fantezi/",
       "destination": "/fantezi/index.html",
       "permanent": false
+    },
+    {
+      "source": "/altust/",
+      "destination": "/altust",
+      "permanent": false
     }
   ]
 }
