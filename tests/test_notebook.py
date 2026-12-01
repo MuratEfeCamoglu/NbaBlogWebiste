@@ -13,11 +13,12 @@ from src.ayarlar import KOK_DIZIN
 SEKILLER = [
     "sut_basi.png", "lig_par3.png", "lig_verim.png", "hacim.png", "par3_dagilim.png",
     "tip_paylari.png", "shap_ts.png", "shap_fg2.png", "kismi_par3.png", "karsi_olgusal.png",
-    "saha_pay.png", "saha_sut_basi.png", "saha_paylar.png",
+    "saha_pay.png", "saha_sut_basi.png", "saha_paylar.png", "oyuncu_sut_haritalari.png",
 ]
 # Sitenin (`anlati_kontrol`, yer tutucular) bulgular.json'dan okuduğu anahtarlar.
 BULGU_ANAHTARLARI = ["esik_ust_yil", "iki_esit_ustun_yillar", "satir", "oyuncu_sezon_filtreli",
-                     "bolge_pay_ilk", "bolge_pay_son", "orta_ikilik_ilk", "orta_ikilik_son"]
+                     "bolge_pay_ilk", "bolge_pay_son", "orta_ikilik_ilk", "orta_ikilik_son",
+                     "harita_oyuncu_sayisi", "harita_iki_donemli", "harita_orta_azalan"]
 
 
 @pytest.mark.rapor
@@ -27,7 +28,8 @@ def test_notebook_ciktilari() -> None:
     r = KOK_DIZIN / "reports"
     for ad in ["lig_sezon.csv", "hacim.csv", "donem_liderleri.csv", "tipler.json",
                "verim_metrikler.json", "karsi_olgusal.json", "bulgular.json",
-               "bolge_sezon.csv", "bolge_donem.csv"]:
+               "bolge_sezon.csv", "bolge_donem.csv", "harita_oyunculari.csv",
+               "oyuncu_bolge.csv", "oyuncu_sut_ornek.csv"]:
         assert (r / ad).stat().st_size > 0
     nb = nbformat.read(KOK_DIZIN / "notebooks/ucluk_devrimi.ipynb", as_version=4)
     kod = [h for h in nb.cells if h.cell_type == "code"]

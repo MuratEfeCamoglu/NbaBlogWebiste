@@ -258,7 +258,8 @@ Alternatifler: Reddedilenler ve nedeni.
    taşıyor mu?
 6. TS%'nin üçlükle mekanik bağı anlatıldı mı; 2P% kontrol hedefi sonucu nasıl dengeliyor?
 7. Şut bölgeleri hakkında veriyle desteklenmeyen iddia var mı? (Bölge iddiaları yalnızca lig
-   geneli; oyuncu bazında bölge, bölge içi konum ya da 2P% artışının bileşime ayrıştırılması yok.)
+   geneli; şut koordinatı yalnızca seçili 12 oyuncu için var ve ligi temsil etmez; 2P% artışının
+   bileşime ayrıştırılması yok.)
 8. Test setine `test_degerlendir` dışında dokundum mu; test sonucuna bakıp bir şey değiştirdim mi?
 9. Sitede / README'de yazacağım her sayı `reports/` altındaki bir dosyadan mı geliyor?
 10. Commit edeceğim notebook çıktılarında veya dosyalarda yerel mutlak yol var mı?

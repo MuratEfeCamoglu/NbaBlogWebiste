@@ -83,12 +83,18 @@ def bolge_sezon_tablosu(ham: pd.DataFrame) -> pd.DataFrame:
     return _oranlar(t, "SEZON_YIL")
 
 
-def donem_etiketi(yillar: pd.Series, donem_uzunluk: int) -> pd.Series:
-    """Yılları ilk yıldan başlayan `donem_uzunluk` yıllık dilimlere etiketler ("2000-2004")."""
-    ilk = int(yillar.min())
+def donem_etiketi(yillar: pd.Series, donem_uzunluk: int, ilk: int | None = None,
+                  son: int | None = None) -> pd.Series:
+    """Yılları `ilk` yıldan başlayan `donem_uzunluk` yıllık dilimlere etiketler ("2000-2004").
+
+    `ilk`/`son` verilmezse verideki en küçük/büyük yıl kullanılır; oyuncu tablolarında lig
+    dönemleriyle hizalı etiket için config aralığı verilir.
+    """
+    ilk = int(yillar.min()) if ilk is None else ilk
+    son = int(yillar.max()) if son is None else son
     blok = (yillar - ilk) // donem_uzunluk
     bas = ilk + blok * donem_uzunluk
-    bit = np.minimum(bas + donem_uzunluk - 1, int(yillar.max()))
+    bit = np.minimum(bas + donem_uzunluk - 1, son)
     return pd.Series(
         [str(b) if b == e else f"{b}-{e}" for b, e in zip(bas, bit, strict=True)],
         index=yillar.index,
@@ -105,3 +111,94 @@ def bolge_donem_tablosu(sezon: pd.DataFrame, donem_uzunluk: int) -> pd.DataFrame
 def bolge_ham_oku() -> pd.DataFrame:
     """`data/processed/bolge_ham.csv` dosyasını okur (`make veri` üretir)."""
     return pd.read_csv(yol_al("islenmis") / "bolge_ham.csv")
+
+
+def harita_oyunculari(df: pd.DataFrame, n: int) -> pd.DataFrame:
+    """Tüm sezonlardaki toplam üçlük denemesine (Σ maç başı FG3A × GP) göre ilk n oyuncu.
+
+    Çıktı: PLAYER_ID, PLAYER_NAME (son sezondaki ad), FG3A_TOPLAM, ILK_YIL, SON_YIL;
+    eşitlikte PLAYER_ID küçük olan önce gelir.
+    """
+    d = df.sort_values("SEZON_YIL").assign(_T=df["FG3A"] * df["GP"])
+    g = d.groupby("PLAYER_ID").agg(
+        PLAYER_NAME=("PLAYER_NAME", "last"), FG3A_TOPLAM=("_T", "sum"),
+        ILK_YIL=("SEZON_YIL", "min"), SON_YIL=("SEZON_YIL", "max"),
+    ).reset_index()
+    g = g.sort_values(["FG3A_TOPLAM", "PLAYER_ID"], ascending=[False, True], kind="stable")
+    return g.head(n).reset_index(drop=True)
+
+
+# API'nin şut bölgesi adı → proje kodu (köşeler birleşik; geri saha haritaya girmez).
+SUT_BOLGE_ESLEME: dict[str, str] = {
+    "Restricted Area": "POTA_ALTI", "In The Paint (Non-RA)": "BOYALI", "Mid-Range": "ORTA",
+    "Left Corner 3": "KOSE3", "Right Corner 3": "KOSE3", "Above the Break 3": "KAVIS3",
+    "Backcourt": "GERI_SAHA",
+}
+
+
+def sut_hazirla(sut: pd.DataFrame, donem_uzunluk: int, ilk: int, son: int) -> pd.DataFrame:
+    """Ham şut tablosuna saha koordinatı (feet), bölge kodu ve dönem ekler.
+
+    `LOC_X/LOC_Y` potanın merkezine göre feet × 10'dur: X = pota_x + LOC_X/10,
+    Y = pota_y + LOC_Y/10. Koordinatı eksik şutlar atılır.
+    """
+    d = sut.dropna(subset=["LOC_X", "LOC_Y"]).copy()
+    d["X"] = SAHA["pota_x"] + d["LOC_X"] / 10
+    d["Y"] = SAHA["pota_y"] + d["LOC_Y"] / 10
+    d["BOLGE"] = d["SHOT_ZONE_BASIC"].map(SUT_BOLGE_ESLEME).fillna("GERI_SAHA")
+    d["DONEM"] = donem_etiketi(d["SEZON_YIL"], donem_uzunluk, ilk, son)
+    return d.reset_index(drop=True)
+
+
+def oyuncu_bolge_tablosu(sut: pd.DataFrame) -> pd.DataFrame:
+    """Oyuncu × dönem × bölge şut tablosu (`sut_hazirla` çıktısından).
+
+    Her oyuncu için ayrıca DONEM = "Tümü" satırları vardır. Sütunlar: PLAYER_ID,
+    PLAYER_NAME, DONEM, BOLGE, FGM, FGA, FGA_PAYI, FG_PCT, SUT_BASI. Geri saha alınmaz.
+    """
+    d = sut[sut["BOLGE"].isin(BOLGELER)]
+    parcalar = []
+    for donem_sutunu in ("DONEM", None):
+        g = d.assign(DONEM="Tümü") if donem_sutunu is None else d
+        t = g.groupby(["PLAYER_ID", "PLAYER_NAME", "DONEM", "BOLGE"], as_index=False).agg(
+            FGM=("SHOT_MADE_FLAG", "sum"), FGA=("SHOT_MADE_FLAG", "size"))
+        parcalar.append(t)
+    t = pd.concat(parcalar, ignore_index=True)
+    # Her oyuncu-dönemde beş bölge de satır olarak bulunsun (hiç şut yoksa FGA = 0).
+    iskelet = t[["PLAYER_ID", "PLAYER_NAME", "DONEM"]].drop_duplicates().merge(
+        pd.DataFrame({"BOLGE": BOLGELER}), how="cross")
+    t = iskelet.merge(t, on=["PLAYER_ID", "PLAYER_NAME", "DONEM", "BOLGE"], how="left")
+    t[["FGM", "FGA"]] = t[["FGM", "FGA"]].fillna(0).astype(int)
+    t["_GRUP"] = t["PLAYER_ID"].astype(str) + "|" + t["DONEM"]
+    t = _oranlar(t, "_GRUP").drop(columns="_GRUP")
+    return t
+
+
+def karsilastirma_donemleri(oyuncu_bolge: pd.DataFrame, oyuncu_id: int,
+                            min_sut: int) -> tuple[str, str] | None:
+    """Oyuncunun en az `min_sut` şutlu ilk ve son dönemini döndürür ("Tümü" hariç).
+
+    Bu koşulu sağlayan iki farklı dönem yoksa None döner (kıyas yapılmaz).
+    """
+    t = oyuncu_bolge[(oyuncu_bolge["PLAYER_ID"] == oyuncu_id) & (oyuncu_bolge["DONEM"] != "Tümü")]
+    n = t.groupby("DONEM")["FGA"].sum()
+    uygun = sorted((d for d in n.index if n[d] >= min_sut), key=lambda d: int(d.split("-")[0]))
+    return (uygun[0], uygun[-1]) if len(uygun) >= 2 else None
+
+
+def sut_ornekle(sut: pd.DataFrame, n: int, random_state: int) -> pd.DataFrame:
+    """Her oyuncu-dönemden en çok n şutu rastgele (tekrar üretilebilir) seçer.
+
+    Yalnızca yarı sahadaki (0 ≤ Y ≤ derinlik) şutlar örneklenir; sıra korunur.
+    """
+    d = sut[(sut["Y"] >= 0) & (sut["Y"] <= SAHA["derinlik"])]
+    parcalar = [
+        g.sample(n=min(n, len(g)), random_state=random_state).sort_index()
+        for _, g in d.groupby(["PLAYER_ID", "DONEM"], sort=True)
+    ]
+    return pd.concat(parcalar).reset_index(drop=True)
+
+
+def oyuncu_sut_oku() -> pd.DataFrame:
+    """`data/processed/oyuncu_sut.csv` dosyasını okur (`make veri` üretir)."""
+    return pd.read_csv(yol_al("islenmis") / "oyuncu_sut.csv")

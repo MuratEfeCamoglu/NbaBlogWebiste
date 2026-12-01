@@ -11,7 +11,12 @@ from src.saha import (
     bolge_bul,
     bolge_donem_tablosu,
     bolge_sezon_tablosu,
+    harita_oyunculari,
+    karsilastirma_donemleri,
     kose_yuksekligi,
+    oyuncu_bolge_tablosu,
+    sut_hazirla,
+    sut_ornekle,
 )
 
 
@@ -94,3 +99,73 @@ def test_saha_bolgeleri_geometrisi() -> None:
     assert 14.0 < kose_yuksekligi() < 14.5
     xx, yy = np.meshgrid(np.arange(0, 50, 0.5), np.arange(0, 47, 0.5))
     assert set(np.unique(bolge_bul(xx, yy))) == set(BOLGELER)
+
+
+
+def _sutlar() -> pd.DataFrame:
+    """İki oyuncunun elle sayılabilir şutları."""
+    return pd.DataFrame({
+        "PLAYER_ID": [1, 1, 1, 1, 2, 2],
+        "PLAYER_NAME": ["A", "A", "A", "A", "B", "B"],
+        "SEZON_YIL": [2000, 2000, 2006, 2006, 2006, 2006],
+        "LOC_X": [0, -230, 100, 0, 0, 10],
+        "LOC_Y": [0, 10, 150, 600, 0, -5],
+        "SHOT_MADE_FLAG": [1, 0, 1, 0, 1, 1],
+        "SHOT_ZONE_BASIC": ["Restricted Area", "Left Corner 3", "Mid-Range", "Backcourt",
+                            "Restricted Area", "Restricted Area"],
+        "SHOT_TYPE": ["2PT", "3PT", "2PT", "3PT", "2PT", "2PT"],
+    })
+
+
+def test_sut_hazirla_koordinat_bolge_donem() -> None:
+    """LOC (feet × 10, pota merkezli) saha feet'ine çevrilir; bölge ve dönem eklenir."""
+    d = sut_hazirla(_sutlar(), 5, 2000, 2025)
+    assert d.loc[0, "X"] == 25 and d.loc[0, "Y"] == 5.25
+    assert d.loc[1, "X"] == 2 and d.loc[1, "BOLGE"] == "KOSE3"
+    assert d.loc[3, "BOLGE"] == "GERI_SAHA"
+    assert d["DONEM"].tolist() == ["2000-2004", "2000-2004", "2005-2009", "2005-2009",
+                                   "2005-2009", "2005-2009"]
+
+
+def test_oyuncu_bolge_tablosu() -> None:
+    """Oyuncu-dönem başına beş bölge; paylar 1'e toplanır; "Tümü" satırı; geri saha yok."""
+    t = oyuncu_bolge_tablosu(sut_hazirla(_sutlar(), 5, 2000, 2025))
+    a = t[(t.PLAYER_ID == 1) & (t.DONEM == "Tümü")].set_index("BOLGE")
+    assert list(a.index) == BOLGELER
+    assert a["FGA"].sum() == 3 and a.loc["ORTA", "FGM"] == 1
+    assert a.loc["BOYALI", "FGA"] == 0 and pd.isna(a.loc["BOYALI", "FG_PCT"])
+    for _, g in t.groupby(["PLAYER_ID", "DONEM"]):
+        assert g["FGA_PAYI"].sum() == pytest.approx(1.0)
+    b = t[(t.PLAYER_ID == 2) & (t.DONEM == "2005-2009")].set_index("BOLGE")
+    assert b.loc["POTA_ALTI", "FGA_PAYI"] == 1.0
+
+
+def test_sut_ornekle_sinir_ve_tekrar_uretilebilirlik() -> None:
+    """Oyuncu-dönem başına en çok n şut; geri saha dışarıda; aynı tohumla aynı örnek."""
+    d = sut_hazirla(_sutlar(), 5, 2000, 2025)
+    o1, o2 = sut_ornekle(d, 1, 42), sut_ornekle(d, 1, 42)
+    pd.testing.assert_frame_equal(o1, o2)
+    assert o1.groupby(["PLAYER_ID", "DONEM"]).size().max() == 1
+    assert (o1["Y"] <= 47).all()
+
+
+def test_harita_oyunculari_toplam_ucluge_gore() -> None:
+    """Oyuncular Σ FG3A × GP'ye göre sıralanır; ad son sezondan gelir."""
+    df = pd.DataFrame({
+        "PLAYER_ID": [1, 1, 2, 3], "PLAYER_NAME": ["A", "A2", "B", "C"],
+        "SEZON_YIL": [2000, 2001, 2000, 2000], "FG3A": [2.0, 2.0, 5.0, 1.0], "GP": [50, 50, 30, 10],
+    })
+    t = harita_oyunculari(df, 2)
+    assert t["PLAYER_ID"].tolist() == [1, 2]
+    assert t.loc[0, "PLAYER_NAME"] == "A2" and t.loc[0, "FG3A_TOPLAM"] == 200
+
+
+def test_karsilastirma_donemleri_az_sutlu_donemi_atlar() -> None:
+    """İlk/son dönem en az min_sut şutlu dönemlerden seçilir; iki dönem yoksa None."""
+    t = pd.DataFrame({
+        "PLAYER_ID": [1] * 4 + [2, 2],
+        "DONEM": ["2000-2004", "2005-2009", "2010-2014", "Tümü", "2000-2004", "2025"],
+        "FGA": [500, 400, 20, 920, 500, 10],
+    })
+    assert karsilastirma_donemleri(t, 1, 300) == ("2000-2004", "2005-2009")
+    assert karsilastirma_donemleri(t, 2, 300) is None

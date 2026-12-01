@@ -20,6 +20,7 @@ saha:                    # şut bölgesi ısı haritası (K-036); dönemler oyun
     FGA_PAYI: [0.08, 0.16, 0.24, 0.32]
     FG_PCT: [0.38, 0.44, 0.50, 0.56]
     SUT_BASI: [0.85, 0.95, 1.05, 1.15]
+oyuncu_harita: {oyuncu_sayisi: 12, ornek_sut: 700, min_donem_sut: 300}   # K-037: toplam FG3A'ya göre ilk 12; sitede dönem başına en çok 700 nokta; ilk/son dönem kıyası ≥ 300 şutlu dönemlerle
 site: {notebook_url: "https://github.com/MuratEfeCamoglu/Nba_PPG_Tahmin/blob/master/notebooks/ucluk_devrimi.ipynb"}
 model:
   random_state: 42

@@ -1,7 +1,8 @@
 """nba_api üzerinden sezon bazlı oyuncu istatistiklerini toplar, önbelleğe alır ve birleştirir.
 
 Kaynak: `LeagueDashPlayerStats` (Normal Sezon, PerGame), `Base` ve `Advanced` ölçümleri;
-şut bölgeleri için `LeagueDashTeamShotLocations` (By Zone, Totals; K-036).
+şut bölgeleri için `LeagueDashTeamShotLocations` (By Zone, Totals; K-036); seçili
+oyuncuların şut koordinatları için `ShotChartDetail` (K-037).
 Önbellek: `data/raw/{olcum}_{yil}.csv` ve `data/raw/Bolge_{yil}.csv`. Önbellekte dosya
 varsa API'ye gidilmez; önbellek hiçbir koşulda silinmez (İskelet.md §7.3).
 """
@@ -185,6 +186,71 @@ def bolge_ham_yolu() -> Path:
     return yol_al("islenmis") / "bolge_ham.csv"
 
 
+# --- Oyuncu şut koordinatları (K-037) ----------------------------------------------------
+
+SUT_SUTUNLARI: list[str] = ["LOC_X", "LOC_Y", "SHOT_MADE_FLAG", "SHOT_ZONE_BASIC", "SHOT_TYPE"]
+
+
+def sut_onbellek_yolu(oyuncu_id: int, yil: int) -> Path:
+    """Bir oyuncu-sezonun şut koordinatı önbellek dosya yolunu döndürür."""
+    dizin = yol_al("ham") / "sut"
+    dizin.mkdir(parents=True, exist_ok=True)
+    return dizin / f"{oyuncu_id}_{yil}.csv"
+
+
+def _sut_istegi(oyuncu_id: int, yil: int, timeout: float) -> pd.DataFrame:
+    """Tek oyuncu-sezonun normal sezon şut denemelerini (koordinatlı) API'den çeker."""
+    from nba_api.stats.endpoints import shotchartdetail
+
+    yanit = shotchartdetail.ShotChartDetail(
+        team_id=0,
+        player_id=oyuncu_id,
+        season_nullable=sezon_dizgesi(yil),
+        season_type_all_star="Regular Season",
+        context_measure_simple="FGA",
+        timeout=timeout,
+    )
+    df = yanit.get_data_frames()[0]
+    if df.empty:
+        raise ValueError(f"{oyuncu_id} {sezon_dizgesi(yil)}: şut tablosu boş")
+    return df[SUT_SUTUNLARI]
+
+
+def sut_cek(oyuncu_id: int, yil: int) -> pd.DataFrame:
+    """Bir oyuncu-sezonun şut koordinatlarını döndürür (önbellek öncelikli)."""
+    return _onbellekli_cek(
+        sut_onbellek_yolu(oyuncu_id, yil),
+        lambda timeout: _sut_istegi(oyuncu_id, yil, timeout),
+        f"{oyuncu_id} {sezon_dizgesi(yil)} Sut",
+    )
+
+
+def tum_sutlari_topla(df: pd.DataFrame, oyuncu_sayisi: int) -> pd.DataFrame:
+    """Harita oyuncularının oynadıkları tüm sezonların şutlarını tek tabloda birleştirir.
+
+    Oyuncular `saha.harita_oyunculari` ile seçilir; çıktı sütunları PLAYER_ID, PLAYER_NAME,
+    SEZON_YIL ve `SUT_SUTUNLARI`.
+    """
+    from src.saha import harita_oyunculari
+
+    oyuncular = harita_oyunculari(df, oyuncu_sayisi)
+    parcalar = []
+    for r in oyuncular.itertuples():
+        yillar = sorted(df.loc[(df.PLAYER_ID == r.PLAYER_ID) & (df.FGA > 0), "SEZON_YIL"].unique())
+        for yil in yillar:
+            sut = sut_cek(int(r.PLAYER_ID), int(yil)).copy()
+            sut.insert(0, "SEZON_YIL", int(yil))
+            sut.insert(0, "PLAYER_NAME", r.PLAYER_NAME)
+            sut.insert(0, "PLAYER_ID", int(r.PLAYER_ID))
+            parcalar.append(sut)
+    return pd.concat(parcalar, ignore_index=True)
+
+
+def oyuncu_sut_yolu() -> Path:
+    """Harita oyuncularının birleşik şut tablosunun yolunu döndürür."""
+    return yol_al("islenmis") / "oyuncu_sut.csv"
+
+
 def takaslari_birlestir(df: pd.DataFrame) -> pd.DataFrame:
     """Aynı (PLAYER_ID, SEZON_YIL) için birden fazla satırı GP ağırlıklı ortalama ile birleştirir.
 
@@ -283,6 +349,9 @@ def main(argumanlar: list[str] | None = None) -> None:
         bolge = tum_bolgeleri_topla(secenek.bas, secenek.bit)
         bolge.to_csv(bolge_ham_yolu(), index=False)
         LOG.info("Yazıldı: %s (%d satır)", bolge_ham_yolu(), len(bolge))
+        sut = tum_sutlari_topla(df, int(ayarlari_yukle()["oyuncu_harita"]["oyuncu_sayisi"]))
+        sut.to_csv(oyuncu_sut_yolu(), index=False)
+        LOG.info("Yazıldı: %s (%d şut)", oyuncu_sut_yolu(), len(sut))
 
 
 if __name__ == "__main__":

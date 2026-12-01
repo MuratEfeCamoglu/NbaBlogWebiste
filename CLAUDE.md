@@ -16,7 +16,8 @@ matematiğini nasıl değiştirdi? Hem lig geneli hem oyuncular üzerinden.
 
 - **Veri:** 2000-01 → 2025-26 normal sezonları (`SEZON_YIL` = 2000 … 2025), nba_api
   `LeagueDashPlayerStats` (`Base` + `Advanced`, PerGame), `data/raw/` önbelleğinden; şut haritası
-  için `LeagueDashTeamShotLocations` (takım × bölge toplamları, K-036).
+  için `LeagueDashTeamShotLocations` (takım × bölge toplamları, K-036); üçlüğü en çok kullanan
+  12 oyuncunun şut koordinatları için `ShotChartDetail` (K-037).
 - **Gözlem birimi:** oyuncu-sezon satırı (`PLAYER_ID`, `SEZON_YIL`); lig analizleri bu
   satırların toplamından türetilen sezon tablosudur.
 - **Çıktılar:** `notebooks/ucluk_devrimi.ipynb` (hikâye + ML, çıktılarıyla commit edilir),
@@ -73,10 +74,11 @@ Bu bilgiler hem analiz tasarımını hem de "sonuç mantıklı mı?" kontrolleri
    yaklaşıktır. Takım maç sayısı veride olmadığından payda hücumdur:
    `HUCUM = FGA − OREB + TOV + 0,44 × FTA`. Tempo (maç başı hücum) bu yüzden gösterilmez (K-028).
 5. **Şut bölgeleri kaba ve lig genelidir (K-036):** Beş bölge (pota altı, boyalı alan, orta
-   mesafe, köşe üçlük, kavis üçlük) takım toplamlarından lig geneli olarak bilinir. Bölge
-   iddiaları yalnızca lig geneli için kurulur; oyuncu bazında bölge, tek tek şut koordinatı ya da
-   bölge içi dağılım (dirsek, kanat) yoktur. Oyuncu analizleri ve model yalnızca 2'lik / 3'lük
-   ayrımını görür. 2P% artışının bileşimden mi bölge içi isabetten mi geldiği ayrıştırılmadı.
+   mesafe, köşe üçlük, kavis üçlük) takım toplamlarından lig geneli olarak bilinir. Tek tek şut
+   koordinatı yalnızca toplam üçlük denemesine göre seçilen 12 oyuncu için vardır (K-037); bu
+   oyuncular ligi temsil etmez, iddialar onlarla sınırlıdır. Oyuncu analizleri (hacim, tipler) ve
+   model yalnızca 2'lik / 3'lük ayrımını görür. 2P% artışının bileşimden mi bölge içi isabetten mi
+   geldiği ayrıştırılmadı.
 6. **Seçim ve ters nedensellik:** Oyuncu analizleri GP ≥ 20 ve MIN ≥ 10 ile sınırlı; sonuçlar
    anlamlı süre alan oyuncular için geçerlidir. İyi şutörler daha çok üçlüğe yönlendirilir:
    3PAr ile verim arasındaki ilişki rol seçimini ve ters nedenselliği içerir.
@@ -179,7 +181,7 @@ Windows'ta Git Bash'te `./make <hedef>` veya `make.bat <hedef>`; GNU make yoksa 
 
 ```
 make kur        # sanal ortam + bağımlılıklar
-make veri       # data/raw önbelleği → data/processed/birlesik_ham.csv + bolge_ham.csv
+make veri       # data/raw önbelleği → data/processed/birlesik_ham.csv, bolge_ham.csv, oyuncu_sut.csv
 make notebook   # notebooks/ucluk_devrimi.ipynb'yi yerinde çalıştırır → reports/
 make site       # reports/ → site/index.html
 make test       # birim testleri (sentetik veri)

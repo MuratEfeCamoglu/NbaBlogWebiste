@@ -49,6 +49,8 @@ YER_TUTUCULAR: tuple[str, ...] = (
     "__ORTA_ILK__", "__ORTA_SON__", "__UCLUK_BOLGE_ILK__", "__UCLUK_BOLGE_SON__",
     "__POTA_ILK__", "__POTA_SON__", "__SON_DONEM__", "__ORTA_SB_SON__", "__KOSE_SB_SON__",
     "__ORTA_IKILIK_ILK__", "__ORTA_IKILIK_SON__",
+    "__HARITA_N__", "__HARITA_IKI_DONEMLI__", "__HARITA_ORTA_AZALAN__", "__ORNEK_SUT__",
+    "__MIN_DONEM_SUT__",
 )
 # "Pota altının payı neredeyse yerinde kaldı" cümlesi için izin verilen mutlak pay değişimi.
 POTA_SABIT_ESIK = 0.03
@@ -202,6 +204,60 @@ def saha_verisi(bolge_sezon: pd.DataFrame, bolge_donem: pd.DataFrame,
     }
 
 
+def _uclu(r: Any) -> list[float | None]:
+    """Bir bölge satırını [pay, isabet, şut başına sayı] listesine çevirir (NaN → None)."""
+    return [None if pd.isna(v) else round(float(v), 4) for v in (r.FGA_PAYI, r.FG_PCT, r.SUT_BASI)]
+
+
+def _lig_paylari(bolge_sezon: pd.DataFrame, bas: int, bit: int) -> list[list[float | None]]:
+    """Lig geneli bölge değerlerini `bas`..`bit` sezonlarının toplamlarından hesaplar."""
+    d = bolge_sezon[bolge_sezon["SEZON_YIL"].between(bas, bit)]
+    t = d.groupby("BOLGE")[["FGM", "FGA"]].sum().loc[BOLGELER]
+    t["FGA_PAYI"] = t["FGA"] / t["FGA"].sum()
+    t["FG_PCT"] = t["FGM"] / t["FGA"]
+    t["SUT_BASI"] = t["FG_PCT"] * pd.Series(BOLGE_DEGERI)
+    return [_uclu(r) for r in t.itertuples()]
+
+
+def _donem_araligi(etiket: str) -> tuple[int, int]:
+    """'2005-2009' → (2005, 2009); '2025' → (2025, 2025)."""
+    parca = [int(x) for x in etiket.split("-")]
+    return parca[0], parca[-1]
+
+
+def oyuncu_haritasi_verisi(secilen: pd.DataFrame, oyuncu_bolge: pd.DataFrame,
+                           ornek: pd.DataFrame, bolge_sezon: pd.DataFrame) -> list[dict[str, Any]]:
+    """Oyuncu şut haritası için sayfa verisi (harita_oyunculari.csv, oyuncu_bolge.csv,
+    oyuncu_sut_ornek.csv ve bolge_sezon.csv şemaları).
+
+    Her oyuncu için dönemler (son öğe "Tümü"): şut sayısı, bölge başına [pay, isabet,
+    şut başına sayı], aynı yılların lig geneli değerleri ve örnek noktalar
+    ([x × 10, y × 10, isabet] düz liste; "Tümü" tüm şutlardan ayrı örneklenir).
+    """
+    sonuc = []
+    for r in secilen.itertuples():
+        ob = oyuncu_bolge[oyuncu_bolge["PLAYER_ID"] == r.PLAYER_ID]
+        etiketler = [d for d in dict.fromkeys(ob["DONEM"]) if d != "Tümü"]
+        etiketler = sorted(etiketler, key=lambda e: _donem_araligi(e)[0]) + ["Tümü"]
+        donemler = []
+        for etiket in etiketler:
+            t = ob[ob["DONEM"] == etiket].set_index("BOLGE").loc[BOLGELER]
+            bas, bit = ((int(r.ILK_YIL), int(r.SON_YIL)) if etiket == "Tümü"
+                        else _donem_araligi(etiket))
+            o = ornek[(ornek["PLAYER_ID"] == r.PLAYER_ID) & (ornek["DONEM"] == etiket)]
+            noktalar = [int(v) for x, y, m in zip(o["X"], o["Y"], o["SHOT_MADE_FLAG"], strict=True)
+                        for v in (round(x * 10), round(y * 10), int(m))]
+            donemler.append({
+                "etiket": etiket, "n": int(t["FGA"].sum()),
+                "bolge": [_uclu(x) for x in t.itertuples()],
+                "lig": _lig_paylari(bolge_sezon, bas, bit), "noktalar": noktalar,
+            })
+        sonuc.append({"id": int(r.PLAYER_ID), "ad": str(r.PLAYER_NAME),
+                      "fg3a": int(round(float(r.FG3A_TOPLAM))),
+                      "ilk": int(r.ILK_YIL), "son": int(r.SON_YIL), "donemler": donemler})
+    return sonuc
+
+
 def saha_anlati_kontrol(saha: dict[str, Any], bulgular: dict[str, Any]) -> list[str]:
     """Şut haritası bölümünün sabit cümlelerini verilere karşı denetler; ihlalleri döndürür.
 
@@ -223,6 +279,9 @@ def saha_anlati_kontrol(saha: dict[str, Any], bulgular: dict[str, Any]) -> list[
         ihlaller.append("son dönemde şut başına en az getiren bölge orta mesafe değil")
     if not bulgular["orta_ikilik_son"] < bulgular["orta_ikilik_ilk"]:
         ihlaller.append("ikiliklerin içinde orta mesafenin payı düşmedi")
+    if "harita_orta_azalan" in bulgular and not (
+            bulgular["harita_orta_azalan"] * 2 > bulgular["harita_iki_donemli"]):
+        ihlaller.append("oyuncu haritaları: orta mesafe payı oyuncuların çoğunda düşmedi")
     return ihlaller
 
 
@@ -243,6 +302,9 @@ def _saha_degerleri(saha: dict[str, Any], bulgular: dict[str, Any]) -> dict[str,
         "__KOSE_SB_SON__": _virgul(sb["KOSE3"], 2),
         "__ORTA_IKILIK_ILK__": _yuzde(bulgular["orta_ikilik_ilk"]),
         "__ORTA_IKILIK_SON__": _yuzde(bulgular["orta_ikilik_son"]),
+        "__HARITA_N__": str(int(bulgular["harita_oyuncu_sayisi"])),
+        "__HARITA_IKI_DONEMLI__": str(int(bulgular["harita_iki_donemli"])),
+        "__HARITA_ORTA_AZALAN__": str(int(bulgular["harita_orta_azalan"])),
     }
 
 
@@ -437,8 +499,14 @@ def site_olustur() -> Path:
         raise ValueError("Sayfa metni verilerle çelişiyor: " + "; ".join(saha_ihlal))
     veri["iki_ustun"] = [int(y) for y in bulgular["iki_esit_ustun_yillar"]]
     veri["saha"] = saha
+    bolge_sezon = pd.read_csv(r / "bolge_sezon.csv")
+    veri["oyuncu_harita"] = oyuncu_haritasi_verisi(
+        pd.read_csv(r / "harita_oyunculari.csv"), pd.read_csv(r / "oyuncu_bolge.csv"),
+        pd.read_csv(r / "oyuncu_sut_ornek.csv"), bolge_sezon)
     degerler = _degerler(veri, bulgular, lig, hacim, tipler, ayar)
     degerler.update(_saha_degerleri(saha, bulgular))
+    degerler["__ORNEK_SUT__"] = str(int(ayar["oyuncu_harita"]["ornek_sut"]))
+    degerler["__MIN_DONEM_SUT__"] = str(int(ayar["oyuncu_harita"]["min_donem_sut"]))
     # "</" dizisi <script> bloğunu erken kapatmasın diye kaçışlanır (JSON'da "\/" geçerlidir).
     # allow_nan=False: NaN geçerli JSON değildir; sayfaya sessizce yazılmak yerine hata verir.
     veri_json = json.dumps(veri, ensure_ascii=False, allow_nan=False)

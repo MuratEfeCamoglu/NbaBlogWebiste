@@ -121,3 +121,20 @@ def test_bolge_yil_kapsami_ve_makullugu(bolge_tablo: pd.DataFrame) -> None:
     p = bolge_tablo.pivot(index="SEZON_YIL", columns="BOLGE", values="FG_PCT")
     assert (p["POTA_ALTI"] > p["ORTA"]).all()
     assert p["ORTA"].between(0.33, 0.45).all() and p["KOSE3"].between(0.33, 0.45).all()
+
+
+def test_oyuncu_sutlari_istatistikle_tutarli(veri: pd.DataFrame) -> None:
+    """Harita oyuncularının sezon başına şut kaydı sayısı FGA × GP'ye %3 yakın."""
+    from src.ayarlar import ayarlari_yukle
+    from src.saha import harita_oyunculari, oyuncu_sut_oku
+
+    n = int(ayarlari_yukle()["oyuncu_harita"]["oyuncu_sayisi"])
+    secilen = harita_oyunculari(veri, n)
+    sut = oyuncu_sut_oku()
+    assert set(sut["PLAYER_ID"]) == set(secilen["PLAYER_ID"])
+    kayit = sut.groupby(["PLAYER_ID", "SEZON_YIL"]).size()
+    v = veri.set_index(["PLAYER_ID", "SEZON_YIL"])
+    beklenen = (v["FGA"] * v["GP"]).loc[kayit.index]
+    oran = kayit / beklenen
+    # Satırlar 1 ondalığa yuvarlanmış maç başı değerlerden geldiği için küçük sapma beklenir.
+    assert ((oran - 1).abs() < 0.03).all(), oran[(oran - 1).abs() >= 0.03]

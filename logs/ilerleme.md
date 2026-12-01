@@ -33,3 +33,6 @@ Yapılan: CLAUDE.md, İskelet.md, .claude/agents/Agent.md, README.md yeni projey
 
 ## 2026-11-28 — Ek: şut haritası (K-036)
 Yapılan: `LeagueDashTeamShotLocations` ile 26 sezonun takım × bölge şut toplamları önbelleğe alındı; `src/saha.py` (sezon/dönem bölge tabloları, saha geometrisi); notebook bölüm 3.1 (dönem small multiples, şut başına sayı haritası, bölge payları); site 03 · Saha bölümü (ölçü, dönem, tek sezon seçimi; `saha_anlati_kontrol`). · Kapılar: `make veri`, `make notebook`, `make site` exit 0; `make test-tam` 85 passed; `make lint` temiz; tarayıcıda masaüstü ve 375 px kontrol, konsol hatası yok; yerel yol taraması temiz. Model sonuçları ve test bayrağı değişmedi. · Sonraki: kullanıcı push + Vercel.
+
+## 2026-12-01 — Ek: oyuncu şut haritaları (K-037)
+Yapılan: Toplam üçlük denemesine göre ilk 12 oyuncunun 209 oyuncu-sezon şut kaydı (`ShotChartDetail`) önbelleğe alındı; `src/saha.py` oyuncu fonksiyonları; notebook bölüm 4.1 (12 oyuncu nokta haritası, ilk/son dönem orta mesafe kıyası); sitede Oyuncular bölümünde oyuncu seçicili nokta haritası ve oyuncu/lig bölge tablosu. · Kapılar: `make notebook`, `make site` exit 0; `make test-tam` 92 passed; `make lint` temiz; tarayıcıda masaüstü (koyu tema) ve 375 px kontrol, konsol hatası yok; yerel yol taraması temiz. Model sonuçları ve test bayrağı değişmedi. · Sonraki: kullanıcı push + Vercel.

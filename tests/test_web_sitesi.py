@@ -228,3 +228,28 @@ def test_saha_anlati_kontrol() -> None:
     assert any("pota altı" in i for i in web_sitesi.saha_anlati_kontrol(s, bozuk))
     bozuk = dict(bulgular, orta_ikilik_son=0.5)
     assert any("ikiliklerin" in i for i in web_sitesi.saha_anlati_kontrol(s, bozuk))
+
+
+
+def test_oyuncu_haritasi_verisi() -> None:
+    """Oyuncu başına dönemler (son öğe "Tümü"), bölge değerleri, lig kıyası ve noktalar."""
+    from src.saha import oyuncu_bolge_tablosu, sut_hazirla, sut_ornekle
+
+    sezon, _, _ = _saha_girdileri()
+    sut = sut_hazirla(pd.DataFrame({
+        "PLAYER_ID": [7] * 4, "PLAYER_NAME": ["A"] * 4, "SEZON_YIL": [2000, 2000, 2001, 2001],
+        "LOC_X": [0, 100, -230, 0], "LOC_Y": [0, 150, 10, 250], "SHOT_MADE_FLAG": [1, 0, 1, 0],
+        "SHOT_ZONE_BASIC": ["Restricted Area", "Mid-Range", "Left Corner 3", "Above the Break 3"],
+        "SHOT_TYPE": ["2PT", "2PT", "3PT", "3PT"],
+    }), 1, 2000, 2001)
+    ornek = pd.concat([sut_ornekle(sut, 10, 42), sut_ornekle(sut.assign(DONEM="Tümü"), 10, 42)])
+    secilen = pd.DataFrame({"PLAYER_ID": [7], "PLAYER_NAME": ["A"], "FG3A_TOPLAM": [2.0],
+                            "ILK_YIL": [2000], "SON_YIL": [2001]})
+    o = web_sitesi.oyuncu_haritasi_verisi(secilen, oyuncu_bolge_tablosu(sut), ornek, sezon)
+    assert [d["etiket"] for d in o[0]["donemler"]] == ["2000", "2001", "Tümü"]
+    tumu = o[0]["donemler"][-1]
+    assert tumu["n"] == 4 and len(tumu["noktalar"]) == 4 * 3
+    assert tumu["noktalar"][:3] == [250, 52, 1]  # 5,25 ft → round(52,5) = 52
+    assert sum(u[0] for u in tumu["lig"]) == pytest.approx(1.0, abs=1e-3)
+    assert o[0]["donemler"][0]["bolge"][1][1] is None  # boyalı alanda şut yok → isabet None
+    json.dumps(o, allow_nan=False)

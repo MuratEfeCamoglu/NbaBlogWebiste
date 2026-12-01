@@ -187,6 +187,15 @@ svg.saha { width: 100%; height: auto; display: block; max-width: 560px; }
 .saha-baslik { font-family: var(--f-display); font-size: 1.3rem; font-weight: 600; }
 #t-saha td.secili-olcu, #t-saha th.secili-olcu { font-weight: 700; color: var(--ink); }
 .lj.isi { width: 22px; height: 12px; border-radius: 2px; }
+.oy-sec { font: 600 1rem var(--f-display); letter-spacing: 0.04em; padding: 6px 10px; min-height: 36px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); max-width: 100%; }
+.oy-sec:focus-visible { outline: 2px solid var(--court); outline-offset: 2px; }
+.saha .nokta-giren { fill: var(--accent); fill-opacity: 0.75; }
+.saha .nokta-kacan { fill: none; stroke: var(--slate); stroke-width: 0.12; stroke-opacity: 0.8; }
+.saha .oy-cizgi { fill: none; stroke: var(--muted); stroke-width: 0.25; }
+.saha .oy-zemin { fill: var(--surface); }
+.lj.nokta { width: 10px; height: 10px; border-radius: 50%; }
+.lj.nokta.bos { background: transparent !important; border: 1.5px solid var(--slate); }
 
 footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; display: grid; gap: 6px; }
 
@@ -311,6 +320,23 @@ footer { padding-block: 32px 48px; border-top: 1px solid var(--line); color: var
     <div class="kutu">
       <span class="etiket">Dönemlerin üçlük liderleri · dönem boyunca maç başı deneme ve isabet</span>
       <div class="tablo-kap"><table id="t-lider"></table></div>
+    </div>
+    <div class="kutu">
+      <span class="etiket">Üçlüğü en çok kullanan __HARITA_N__ oyuncunun şut haritası · her nokta bir şut</span>
+      <p class="not">__ILK_SEZON__ → __SON_SEZON__ arasında toplam en çok üçlük deneyen __HARITA_N__ oyuncu (seçim yalnızca üçlük hacmine göre; popülerlik veriden ölçülemez). En az __MIN_DONEM_SUT__ şutlu en az iki dönemi olan __HARITA_IKI_DONEMLI__ oyuncunun __HARITA_ORTA_AZALAN__ tanesinde orta mesafenin şut payı ilk dönemden son döneme düştü: lig genelindeki kayma, aynı oyuncuların şut seçiminde de görülüyor.</p>
+      <div class="saha-kontrol">
+        <label class="kaydir">Oyuncu <select class="oy-sec" id="oy-sec"></select></label>
+        <div class="secim" id="oy-donem" role="group" aria-label="Oyuncunun dönemi"></div>
+      </div>
+      <div class="saha-izgara">
+        <div>
+          <span class="saha-baslik" id="oy-baslik" aria-live="polite"></span>
+          <svg class="saha" id="g-oyuncu" role="img" aria-label="Seçili oyuncunun seçili dönemdeki şutlarının yarı saha üzerinde nokta haritası"></svg>
+          <div class="lejant"><span><i class="lj nokta" style="background: var(--accent)"></i>İsabet</span><span><i class="lj nokta bos"></i>Kaçan</span></div>
+        </div>
+        <div class="tablo-kap"><table id="t-oyuncu"></table></div>
+      </div>
+      <p class="not">Kaynak: NBA şut kaydı (<code>ShotChartDetail</code>), normal sezon. Haritada okunabilirlik için oyuncu-dönem başına en çok __ORNEK_SUT__ şutluk tekrar üretilebilir rastgele örnek gösterilir; tablodaki paylar ve isabetler dönemin tüm şutlarından hesaplanır. "Lig" sütunu aynı sezonların lig geneli bölge payıdır. Bu oyuncular üçlüğe en yatkın oyunculardır ve ligi temsil etmez.</p>
     </div>
   </section>
 
@@ -687,6 +713,88 @@ const VERI = __VERI__;
       kaydirYazi.textContent = sezon(S.yillar[durum.i]);
       ciz();
     });
+    ciz();
+  })();
+
+  /* ---- Oyuncu şut haritası: noktalar (feet × 10), dönem seçimi, lig ile kıyas ---- */
+  (function () {
+    const O = VERI.oyuncu_harita, S = VERI.saha;
+    const svg = document.getElementById("g-oyuncu");
+    if (!O || !O.length || !svg) return;
+    const W = 50, D = 47, PX = 25, PY = 5.25, R3 = 23.75, KOSE = 22;
+    const KY = PY + Math.sqrt(R3 * R3 - KOSE * KOSE);
+    const Y = y => D - y;
+    svg.setAttribute("viewBox", `-0.5 -0.5 ${W + 1} ${D + 1}`);
+    const durum = { o: 0, d: 0 };
+    const sec = document.getElementById("oy-sec");
+    const donemKap = document.getElementById("oy-donem");
+    O.forEach((o, i) => {
+      const op = document.createElement("option");
+      op.value = String(i);
+      op.textContent = o.ad;
+      sec.appendChild(op);
+    });
+
+    function ciz() {
+      const o = O[durum.o], dn = o.donemler[durum.d];
+      svg.textContent = "";
+      el("rect", { x: 0, y: 0, width: W, height: D, class: "oy-zemin" }, svg);
+      const n = dn.noktalar;
+      const kacan = el("g", {}, svg), giren = el("g", {}, svg);
+      for (let i = 0; i < n.length; i += 3) {
+        const x = n[i] / 10, y = n[i + 1] / 10;
+        el("circle", { cx: x.toFixed(1), cy: Y(y).toFixed(1), r: 0.38, class: n[i + 2] ? "nokta-giren" : "nokta-kacan" }, n[i + 2] ? giren : kacan);
+      }
+      const c = { class: "oy-cizgi" };
+      el("rect", Object.assign({ x: 0, y: 0, width: W, height: D }, c), svg);
+      el("rect", Object.assign({ x: PX - 8, y: Y(19), width: 16, height: 19 }, c), svg);
+      el("circle", Object.assign({ cx: PX, cy: Y(PY), r: 0.75 }, c), svg);
+      el("path", Object.assign({ d: `M ${PX - 4} ${Y(PY)} A 4 4 0 0 1 ${PX + 4} ${Y(PY)}` }, c), svg);
+      el("path", Object.assign({ d: `M ${PX - KOSE} ${Y(0)} L ${PX - KOSE} ${Y(KY).toFixed(2)} A ${R3} ${R3} 0 0 1 ${PX + KOSE} ${Y(KY).toFixed(2)} L ${PX + KOSE} ${Y(0)}` }, c), svg);
+      const gosterilen = n.length / 3;
+      document.getElementById("oy-baslik").textContent =
+        `${o.ad} · ${dn.etiket === "Tümü" ? sezon(o.ilk) + " → " + sezon(o.son) : dn.etiket} · ${dn.n.toLocaleString("tr-TR")} şut` +
+        (gosterilen < dn.n ? ` (${gosterilen.toLocaleString("tr-TR")} nokta)` : "");
+
+      const tab = document.getElementById("t-oyuncu");
+      tab.innerHTML = "<thead><tr><th class='sol'>Bölge</th><th>Oyuncu</th><th>Lig</th><th>İsabet</th></tr></thead>";
+      const tb = document.createElement("tbody");
+      S.bolgeler.forEach((b, i) => {
+        const u = dn.bolge[i], l = dn.lig[i];
+        const r = document.createElement("tr");
+        r.innerHTML = "<td class='sol'></td>" +
+          `<td class="num secili-olcu">${yuzde(u[0], 1)}</td><td class="num">${yuzde(l[0], 1)}</td>` +
+          `<td class="num">${u[1] == null ? "—" : yuzde(u[1], 1)}</td>`;
+        r.firstChild.textContent = b.ad;
+        tb.appendChild(r);
+      });
+      tab.appendChild(tb);
+    }
+
+    function donemDugmeleri() {
+      donemKap.textContent = "";
+      O[durum.o].donemler.forEach((d, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = d.etiket;
+        btn.setAttribute("aria-pressed", String(i === durum.d));
+        btn.addEventListener("click", () => {
+          durum.d = i;
+          donemKap.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === btn)));
+          ciz();
+        });
+        donemKap.appendChild(btn);
+      });
+    }
+
+    sec.addEventListener("change", () => {
+      durum.o = Number(sec.value);
+      durum.d = O[durum.o].donemler.length - 1;
+      donemDugmeleri();
+      ciz();
+    });
+    durum.d = O[0].donemler.length - 1;
+    donemDugmeleri();
     ciz();
   })();
 
