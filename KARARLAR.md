@@ -321,3 +321,22 @@ tek derlemeye zorlanmaz. Bu projenin kuralları (altın kural, fazlar) `projeler
 Alternatifler: Kodu geçmişsiz kopyalamak (geçmiş kaybolur) ve Fantezi'yi `site/fantezi/` altına
 derlenmiş olarak koymak (üretim adımı bu deponun make'ine karışır) reddedildi.
 Ek: K-050'de not edilen Fantezi PDF bağlantısı Fantezi tarafında düzeltildi (PDF artık sitenin içinde).
+
+## K-052 · Üç sitede ortak tasarım dili, dosya temizliği · 2026-12-01
+Durum: Kullanıcı tüm proje sayfalarının duyarlı, modern, bol animasyonlu ve görsel olarak bütün
+olmasını, gereksiz dosyaların silinip bir dosya düzeni kurulmasını istedi.
+Karar: Ana sitenin yüzen "NBA Projeleri" menüsü ve hareket dili (aşağıdan belir, sırayla gel,
+kaydırınca aç) Fantezi ve Alt/Üst'e aynı ölçülerle taşındı; değerler `docs/TASARIM.md`'de tek
+yerde yazılı. Kök `vercel.json` silindi: Vercel kök dizini `site/`, kurallar yalnızca
+`site/vercel.json`'da okunuyor (K-050 eki); `test_vercel_yonlendirmeleri_esit` iki dosyanın eşitliği
+yerine tek dosyayı ve kökte kopya olmamasını denetleyen `test_vercel_yonlendirmeleri` oldu.
+Kullanılmayan `projeler/fantezi/output/ekran-goruntuleri/` silindi; `.playwright-mcp/` yok sayılır.
+Gerekçe: Tek alan adında üç site tek yayın gibi görünmeli; ortak dosya paylaşmak üç ayrı derlemeyi
+birbirine bağlayacağı için değerler belgelenip her sitede aynı yazıldı.
+Alternatifler: Ortak CSS dosyasını alan adından yüklemek (siteler kendi adreslerinde ve çevrimdışı
+bozulur) ve analiz projesinin klasörlerini `projeler/` altına taşımak (make, Vercel kök dizini,
+notebook ve testlerdeki yollar kırılır) reddedildi.
+Sınır: Alt/Üst'ün tarayıcı testleri gerçek saati kullanır; 20 Ekim 2026 kilidi geçtiği için
+kilitlenmemiş akışı deneyen testler bugün değiştirilmemiş kodda da başarısız. Kilit tarihi geçici
+olarak ileri alınınca 35 testten 32'si geçti; kalan ikisi (mobil özet resmi indirme) değiştirilmemiş
+kodda da aynı şekilde başarısız, biri de geçici tarihi kontrol eden test.

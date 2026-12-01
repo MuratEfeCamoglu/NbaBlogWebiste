@@ -24,7 +24,6 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 ├── config.yaml                # Tüm sabitler (§5)
 ├── pytest.ini                 # Test işaretleri: veri, rapor (§9)
 ├── ruff.toml
-├── vercel.json                # Vercel: derleme yok, çıktı dizini site/ (K-024)
 ├── .gitignore                 # .venv/, __pycache__/, önbellekler, .superpowers/
 ├── data/
 │   ├── raw/                   # API önbelleği: {olcum}_{yil}.csv — ASLA silinmez
@@ -59,9 +58,12 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 │   ├── sablon.html            # Yer tutuculu şablon (elle düzenlenir)
 │   ├── blog_sablon.html       # Günlük sayfalarının şablonu (elle düzenlenir)
 │   ├── blog/                  # Üretilir (make site / make blog): index.html + <kısa-ad>.html
-│   └── index.html             # Üretilir (make site), commit edilir; Vercel bunu sunar
+│   ├── index.html             # Üretilir (make site), commit edilir; Vercel bunu sunar
+│   └── vercel.json            # Vercel kök dizini site/: /fantezi ve /altust rewrite'ları (K-050, K-052)
 ├── blog/yazilar/             # Kullanıcının günlük notları (Markdown + YAML ön bilgi); taslaklar yayınlanmaz
-├── docs/superpowers/          # Tasarım spec'i ve uygulama planı (tarihsel kayıt, değiştirilmez)
+├── docs/
+│   ├── TASARIM.md             # Üç sitenin ortak tasarım dili (K-052)
+│   └── superpowers/           # Tasarım spec'i ve uygulama planı (tarihsel kayıt, değiştirilmez)
 ├── projeler/                  # Ayrı NBA projeleri, geçmişleriyle taşındı (K-051); kendi kuralları,
 │   │                          # testleri ve Vercel projeleri var; bu projenin make hedefleri dokunmaz
 │   ├── fantezi/               # Fantezi 9-cat değerleri (Python → statik output/site/) → /fantezi

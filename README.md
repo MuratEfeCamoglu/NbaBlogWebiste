@@ -298,8 +298,13 @@ blog/yazilar/         # günlük notları (Markdown)
 notebooks/ucluk_devrimi.ipynb
 reports/              # CSV/JSON bulgular, figures/*.png, test_kullanildi.flag
 site/                 # sablon.html → ucluk-devrimi.html, blog_sablon.html → index.html + blog/ (Vercel)
+  vercel.json         #   /fantezi ve /altust yönlendirmeleri (Vercel kök dizini site/)
 tests/                # pytest (sentetik birim testleri + gerçek veri + çıktı testleri)
 data/raw/             # API önbelleği (silinmez) · data/processed/ birleşik tablo
+projeler/             # aynı alan adında sunulan diğer NBA projeleri (kendi testleri ve Vercel projeleri)
+  fantezi/            #   Fantezi 9-cat değerleri: Python → statik output/site/ → /fantezi
+  altust/             #   Sezon öncesi Alt/Üst tahmin oyunu: Next.js → /altust
+docs/TASARIM.md       # üç sitenin ortak tasarım dili: renkler, fontlar, üst menü, hareket
 CLAUDE.md, İskelet.md, .claude/agents/Agent.md   # proje rehberi ve otonom ajan tanımı
 KARARLAR.md           # her kararın gerekçesi
 ```
