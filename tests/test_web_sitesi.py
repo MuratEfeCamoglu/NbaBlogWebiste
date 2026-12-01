@@ -377,12 +377,12 @@ def test_genisleme_anlati_kontrol() -> None:
     assert any("bölge içi isabet" in i for i in ihlal)
 
 
-def test_vercel_yonlendirmeleri_esit() -> None:
-    """K-050: Vercel projesinin kök dizini depo kökü de olsa `site/` da olsa aynı rewrite
-    kuralları okunur; iki dosyadaki kurallar birebir aynı kalmalı."""
-    kok = json.loads((KOK_DIZIN / "vercel.json").read_text(encoding="utf-8"))
+def test_vercel_yonlendirmeleri() -> None:
+    """K-050, K-052: Vercel projesinin kök dizini `site/`; rewrite kuralları yalnızca
+    `site/vercel.json`'da durur (depo kökünde ikinci, okunmayan bir kopya olmaz)."""
+    assert not (KOK_DIZIN / "vercel.json").exists()
     site = json.loads((KOK_DIZIN / "site" / "vercel.json").read_text(encoding="utf-8"))
-    assert kok["rewrites"] == site["rewrites"]
-    assert kok.get("redirects") == site.get("redirects")
-    kaynaklar = {k["source"] for k in kok["rewrites"]}
+    kaynaklar = {k["source"] for k in site["rewrites"]}
     assert {"/fantezi/:path*", "/altust", "/altust/:path*"} <= kaynaklar
+    yonlenen = {k["source"] for k in site["redirects"]}
+    assert {"/fantezi", "/fantezi/"} <= yonlenen

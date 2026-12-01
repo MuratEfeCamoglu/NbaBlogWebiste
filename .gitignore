@@ -8,3 +8,6 @@ models/*.joblib
 
 # K-039: data/raw/sut önbelleğinden make veri ile yeniden üretilir (~37 MB)
 data/processed/oyuncu_sut.csv
+
+# Tarayıcı test araçlarının ekran görüntüleri ve geçici dosyaları
+.playwright-mcp/
