@@ -62,6 +62,10 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 │   └── index.html             # Üretilir (make site), commit edilir; Vercel bunu sunar
 ├── blog/yazilar/             # Kullanıcının günlük notları (Markdown + YAML ön bilgi); taslaklar yayınlanmaz
 ├── docs/superpowers/          # Tasarım spec'i ve uygulama planı (tarihsel kayıt, değiştirilmez)
+├── projeler/                  # Ayrı NBA projeleri, geçmişleriyle taşındı (K-051); kendi kuralları,
+│   │                          # testleri ve Vercel projeleri var; bu projenin make hedefleri dokunmaz
+│   ├── fantezi/               # Fantezi 9-cat değerleri (Python → statik output/site/) → /fantezi
+│   └── altust/                # Sezon öncesi Alt/Üst tahmin oyunu (Next.js, basePath /altust)
 └── logs/
     ├── DURUM.md               # Anlık durum
     ├── ilerleme.md            # Kronolojik günlük (yalnızca eklenir)

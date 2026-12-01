@@ -307,3 +307,17 @@ yayında olduğu hâlde kök `vercel.json` kuralları uygulanmadı. Vercel proje
 olasılıkla `site/`. Ayarlar API ile okunamadığı için kurallar `site/vercel.json`'a da kondu;
 `test_vercel_yonlendirmeleri_esit` iki dosyanın aynı kalmasını denetler. Hangisinin okunduğu
 kesinleşince diğeri kaldırılabilir.
+
+## K-051 · Fantezi ve Alt/Üst bu depoya taşındı (projeler/) · 2026-12-01
+Durum: Kullanıcı üç NBA projesini tek depoda toplamak ve eski depoları kaldırabilmek istedi.
+Karar: `git subtree add` ile Nba_Players_FantasyValue → `projeler/fantezi`, NbaWebsite →
+`projeler/altust`; iki deponun tüm commit geçmişi korunur. Her proje kendi Vercel projesiyle
+yayınlanmaya devam eder; yalnızca bağlı depo ve kök dizin değişir (Fantezi:
+`projeler/fantezi/output/site`, Alt/Üst: `projeler/altust`). Alt/Üst'ün `vercel.json`'undaki
+`ignoreCommand`, klasörü değişmeyen commit'lerde Next.js derlemesini atlar. K-050'deki rewrite
+adresleri değişmez (Vercel proje alan adları depoya bağlı değildir).
+Gerekçe: Tek depo, tek geçmiş; ama üç farklı yapı (Python analiz, Python statik site, Next.js)
+tek derlemeye zorlanmaz. Bu projenin kuralları (altın kural, fazlar) `projeler/`e uygulanmaz.
+Alternatifler: Kodu geçmişsiz kopyalamak (geçmiş kaybolur) ve Fantezi'yi `site/fantezi/` altına
+derlenmiş olarak koymak (üretim adımı bu deponun make'ine karışır) reddedildi.
+Ek: K-050'de not edilen Fantezi PDF bağlantısı Fantezi tarafında düzeltildi (PDF artık sitenin içinde).

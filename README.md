@@ -211,6 +211,10 @@ sunar (`vercel.json`, derleme adımı yok).
 - **Analiz** (`site/ucluk-devrimi.html`): `reports/` çıktılarından üretilen tek sayfalık analiz.
   Grafikler tarayıcıda JSON'dan SVG olarak çizilir ve koyu temayı destekler.
 - **NBA Günlüğü** (`site/blog/`): kişisel notlar.
+- **Diğer projeler** (`projeler/`): Fantezi 9-cat (`projeler/fantezi`, Python → statik site) ve
+  Alt/Üst (`projeler/altust`, Next.js) bu depoda, geçmişleriyle birlikte duruyor. Her biri kendi
+  Vercel projesiyle yayınlanır ve bu site `/fantezi/` ile `/altust` adreslerinden onları aynı alan
+  adı altında gösterir. Kurulum ve testler için klasörlerdeki README'lere bakın.
 
 - Yayın adresi: **https://nba-ppg-tahmin.vercel.app/** · analiz:
   **https://nba-ppg-tahmin.vercel.app/ucluk-devrimi.html**
