@@ -8,6 +8,7 @@ import {
   type SummarySection,
   type ViewMode,
 } from "@/lib/summary";
+import { assetPath } from "@/lib/basePath";
 import { formatDeviation, formatLine } from "@/lib/totals";
 
 /** What the image contains: everything, only the ranking, or only the Alt/Üst picks. */
@@ -113,7 +114,7 @@ function loadLogoImage(teamId: string): Promise<HTMLImageElement | null> {
     const image = new Image();
     image.onload = () => resolve(image);
     image.onerror = () => resolve(null);
-    image.src = `/logos/${teamId}.png`;
+    image.src = assetPath(`/logos/${teamId}.png`);
   });
 }
 

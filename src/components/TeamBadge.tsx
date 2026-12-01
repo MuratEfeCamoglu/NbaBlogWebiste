@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { getTeam, type TeamId } from "@/data/teams";
+import { assetPath } from "@/lib/basePath";
 
 /** Team logo on a light tile, framed in the team's primary color. */
 export function TeamBadge({ teamId }: { teamId: TeamId }) {
@@ -14,7 +15,7 @@ export function TeamBadge({ teamId }: { teamId: TeamId }) {
       style={{ borderColor: team.colors.primary }}
     >
       <Image
-        src={`/logos/${team.id}.png`}
+        src={assetPath(`/logos/${team.id}.png`)}
         alt=""
         width={38}
         height={38}
