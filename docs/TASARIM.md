@@ -55,6 +55,13 @@ zeminiyle vurgulanır (`aria-current="page"`).
 
 Analiz sayfası (`ucluk-devrimi.html`) aynı çubuğu bölüm bağlantılarıyla genişletir.
 
+## Sayfa simgesi
+
+Üç sitenin sekme simgesi aynı turuncu basketbol topudur (`#ff6a2b` dolgu, `#0b1430` çizgiler,
+64 × 64 SVG). Ana site onu `data:` adresi olarak gömer; Fantezi `templates/site/favicon.svg`
+(→ `output/site/assets/favicon.svg`), Alt/Üst `public/icon.svg` dosyasını kullanır. Alt/Üst'ün
+`public/apple-icon.png` dosyası aynı topun 180 px açık zeminli hâlidir.
+
 ## Hareket
 
 Ortak dil: **aşağıdan belir, sırayla gel, kaydırınca aç**. Hepsi `prefers-reduced-motion:
