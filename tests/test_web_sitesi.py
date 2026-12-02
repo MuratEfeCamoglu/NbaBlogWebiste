@@ -387,3 +387,6 @@ def test_vercel_yonlendirmeleri() -> None:
     yonlenen = {k["source"] for k in site["redirects"]}
     # Sondaki eğik çizgi `:path*` kuralına uymaz; bu adresler yönlendirilir (K-050, K-054).
     assert {"/fantezi", "/fantezi/", "/altust/"} <= yonlenen
+    # Depo kökündeki requirements.txt Vercel'in Python uygulaması aramasına yol açmasın (K-055).
+    assert site["framework"] is None
+    assert site["buildCommand"] == "" and site["installCommand"] == ""

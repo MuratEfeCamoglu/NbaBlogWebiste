@@ -370,3 +370,14 @@ eğik çizgiyle eşleştirmiyor (K-050'deki `/fantezi/` durumunun aynısı; Next
 Karar: `site/vercel.json`'a `/altust/` → `/altust` yönlendirmesi eklendi; `test_vercel_yonlendirmeleri`
 bunu da denetler.
 Gerekçe: Fantezi için çalışan çözümün aynısı; rewrite kuralını değiştirmekten daha az risklidir.
+
+## K-055 · Vercel Python algılaması · 2026-12-02
+Durum: Kök `vercel.json` silindikten sonra (K-052) `nba-ppg-tahmin-af4o` derlemesi "No python
+entrypoint found" ile kırıldı. Kök dizin `site/` olsa da "Include files outside the root directory"
+açık olduğundan Vercel depo kökündeki `requirements.txt`'yi görüp Python uygulaması arıyor.
+Karar: Eski kök dosyadaki `"framework": null`, boş `installCommand` ve `buildCommand`
+`site/vercel.json`'a taşındı; `test_vercel_yonlendirmeleri` bunları da denetler.
+Gerekçe: K-052 kök dosyayı silerken yalnızca yönlendirmeleri taşıdı; Python algılamasını kapatan
+satırlar (244d1b1) kayboldu.
+Alternatifler: Kök `vercel.json`'u geri getirmek (kök dizin `site/` iken okunmaz) ve Vercel'de
+"Include files outside the root directory"yi kapatmak (panel ayarı, depoda kayıt bırakmaz).
