@@ -381,3 +381,13 @@ Gerekçe: K-052 kök dosyayı silerken yalnızca yönlendirmeleri taşıdı; Pyt
 satırlar (244d1b1) kayboldu.
 Alternatifler: Kök `vercel.json`'u geri getirmek (kök dizin `site/` iken okunmaz) ve Vercel'de
 "Include files outside the root directory"yi kapatmak (panel ayarı, depoda kayıt bırakmaz).
+
+## K-056 · README'de canlı site görüntüleri ve kısa çıkarımlar · 2026-12-02
+Durum: Kullanıcı README'nin web sitesinden görüntüler ve çıkarımlar içermesini istedi.
+Karar: README başına canlı bağlantılar, açılış görüntüsü, altı maddelik "Kısaca" bölümü ve bölüm
+bölüm site galerisi eklendi; görüntüler `docs/ekran-goruntuleri/` altında (1440 px masaüstü, 390 px
+telefon, canlı siteden Playwright ile). Çıkarımlardaki sayılar mevcut "Ana bulgular"dan, yani
+`reports/` dosyalarından alındı. Notebook grafikleri ayrıntılı bölümde kaldı.
+Gerekçe: İşe alımcı README'nin ilk ekranında sonucu ve sitenin nasıl göründüğünü görmeli (CLAUDE.md §1).
+Alternatifler: Görüntü alma betiğini depoya eklemek (Node bağımlılığı getirir; görüntüler nadiren
+değişir) reddedildi. Görüntüler veriden üretilmediği için site değişince elle yenilenir.

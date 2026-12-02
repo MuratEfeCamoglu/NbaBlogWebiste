@@ -1,5 +1,58 @@
 # NBA Üçlük Devrimi (2000-01 → 2025-26)
 
+**Canlı site:** https://nba-ppg-tahmin.vercel.app/ ·
+**Analiz:** https://nba-ppg-tahmin.vercel.app/ucluk-devrimi.html ·
+**Notebook:** [`notebooks/ucluk_devrimi.ipynb`](notebooks/ucluk_devrimi.ipynb)
+
+![Analiz sayfasının açılışı](docs/ekran-goruntuleri/analiz-acilis.png)
+
+## Kısaca: 6 çıkarım
+
+Aşağıdaki sayıların hepsi `reports/` altındaki dosyalardan gelir; ayrıntılar ve kaynak dosyalar
+[Ana bulgular](#ana-bulgular) bölümünde.
+
+1. **Üçlük şutların küçük bir parçası olmaktan çıktı, beşte ikisi oldu.** Şutların üçlük payı
+   2000-01'de **%17,0**, 2025-26'da **%41,5**.
+2. **Devrim isabetten değil, şut seçiminden geldi.** Lig üçlük isabeti tüm dönem boyunca
+   **%34,7-%36,7** bandında kaldı. Üçlük 2000-01'de bile şut başına ikilikten fazla getiriyordu
+   (**1,061** sayıya karşı **0,922**); değişen, bu avantajın ne kadar kullanıldığı.
+3. **Üçlüğe giden pay orta mesafeden geldi, potadan değil.** Orta mesafenin şut payı **%38,0** →
+   **%10,1**; pota altı neredeyse yerinde (**%29,4** → **%28,4**). Ortalama ikilik potaya yaklaştı,
+   ikilik isabeti **%46,1** → **%55,0**.
+4. **Üçlüğün maliyeti düşünce takımlar onu daha çok seçti.** NBA 1994-95'te çizgiyi kısaltınca üçlük
+   payı **27/27** takımda arttı, 1997-98'de geri alınca **28/29** takımda düştü. Projedeki tek
+   nedensel kanıt bu doğal deney; o da yalnızca maliyet ile denenme sıklığı arasındaki bağ için.
+5. **Ligin oyuncu profili değişti.** "3-and-D / spot-up" tipinin payı **%20,1** → **%51,7**,
+   "Rol oyuncusu" **%35,0** → **%12,6**. Maç başı en az 5 üçlük deneyen oyuncu **10** → **101**.
+6. **Model ilişki gösterir, neden göstermez.** LightGBM doğrulamada iki kıyas modelini de yendi,
+   testte Ridge ile başa baş kaldı. Üçlük payı yüksek oyuncuların tahmini TS%'si yüksek, tahmini 2P%'si
+   hafifçe düşük: bu, üçlüğün aritmetiğiyle ve iyi şutörlerin daha çok üçlük atmasıyla uyumlu; veri
+   ikisini ayıramaz.
+
+## Siteden görüntüler
+
+Tüm grafikler tarayıcıda `reports/` verisinden SVG olarak çizilir. Görüntüler canlı siteden alındı.
+
+| | |
+|---|---|
+| ![Şut matematiği](docs/ekran-goruntuleri/analiz-matematik.png) **Bir şut kaç sayı getirir?** Şut başına beklenen sayı, 1982-83'ten bugüne ikilik ve üçlük. | ![Lig geneli](docs/ekran-goruntuleri/analiz-lig.png) **Lig nasıl değişti?** Üçlük payı, 100 hücumda üçlük ve verim, 1979-80'den. |
+| ![Doğal deney](docs/ekran-goruntuleri/analiz-deney.png) **Çizgi kısalınca ne oldu?** Her takımın üçlük payı ve kural değişen sezonlardaki tepki. | ![Şut bölgeleri](docs/ekran-goruntuleri/analiz-saha.png) **Üçlükler hangi şutların yerini aldı?** Beş bölgede şut payı, isabet ve şut başına sayı. |
+| ![Oyuncu tipleri](docs/ekran-goruntuleri/analiz-tipler.png) **Kim azaldı, kim çoğaldı?** KMeans ile dört oyuncu tipi ve sezon içindeki payları. | ![Model](docs/ekran-goruntuleri/analiz-model.png) **Model ne diyor?** SHAP öznitelik etkileri, üçlük payının kısmi bağımlılığı, tüm metrikler. |
+
+<p align="center">
+  <img src="docs/ekran-goruntuleri/mobil-analiz.png" alt="Analiz sayfası telefonda" width="260">
+  <br><sub>Sayfa telefonda da çalışır: geniş tablolar dar ekranda karta dönüşür.</sub>
+</p>
+
+**Aynı alan adındaki diğer sayfalar:** ana sayfa, Fantezi 9-cat oyuncu değerleri ve sezon öncesi
+Alt/Üst tahmin oyunu (ayrıntı: [Web sitesi](#web-sitesi)).
+
+| Ana sayfa | Fantezi 9-cat | Alt/Üst |
+|---|---|---|
+| ![Ana sayfa](docs/ekran-goruntuleri/ana-sayfa.png) | ![Fantezi](docs/ekran-goruntuleri/fantezi.png) | ![Alt/Üst](docs/ekran-goruntuleri/altust.png) |
+
+## Proje hakkında
+
 2000-01 sezonunda NBA'de atılan şutların yaklaşık altıda biri üçlüktü; 2025-26'da bu oran
 beşte ikiyi geçti. Bu proje, 26 sezonluk oyuncu istatistiklerinden (grafiklerde 1996-97'ye
 uzanır) ve 1979-80'e uzanan resmi takım toplamlarından bu değişimin oyunun matematiğini, ligin yapısını ve oyuncu verimini nasıl
@@ -11,8 +64,6 @@ geldiği yıllardan bugüne tarihçe, çizginin 1994-97'de kısaltılmasının y
 yürür, bulgular statik bir web sitesinde sunulur. Model sonuçları **ilişkiseldir, nedensel
 değildir**; nedensel okumaya yaklaşan tek kanıt doğal deneydir. Aşağıdaki her sayı `reports/`
 altındaki bir dosyadan gelir.
-
-**Canlı site:** https://nba-ppg-tahmin.vercel.app/
 
 > Not: Depo adı (`Nba_PPG_Tahmin`) projenin önceki hâlinden, yani gelecek sezon sayı ortalaması
 > tahmininden kalmıştır. O amaç tamamen kaldırıldı (bkz. `KARARLAR.md` K-026); eski hâl git
@@ -224,6 +275,9 @@ sunar (`vercel.json`, derleme adımı yok).
   şut haritaları 1997-98'den. Metindeki karşılaştırmalar 2000-01'den başlar.
 - Sayfa telefon, tablet ve masaüstüne uyar: geniş tablolar dar ekranda karta dönüşür, açılıştaki
   sezon şeridinde parmak kaydırarak sezon seçilir.
+- Analiz sayfasındaki her sayı bir dosyadan gelir. Metindeki sabit iddialar ("LightGBM doğrulamada
+  Ridge'i yener", "2000-01'de bile" gibi) `anlati_kontrol` tarafından verilere karşı denetlenir; biri
+  tutmazsa `make site` başarısız olur.
 
 ## NBA Günlüğü (blog)
 
@@ -245,9 +299,6 @@ Notun gövdesi (Markdown).
 
 `make site` (ya da yalnızca günlük için `make blog`) sayfaları üretir. `taslak: true` olan notlar
 yayınlanmaz; önizlemek için `python -m src.blog --taslaklar`, sonra yeniden `make site`.
-- Sayfadaki her sayı bir dosyadan gelir. Metindeki sabit iddialar ("LightGBM doğrulamada Ridge'i
-  yener", "2000-01'de bile" gibi) `anlati_kontrol` tarafından verilere karşı denetlenir; biri
-  tutmazsa `make site` başarısız olur.
 
 ## Nasıl çalıştırılır
 
@@ -305,6 +356,7 @@ projeler/             # aynı alan adında sunulan diğer NBA projeleri (kendi t
   fantezi/            #   Fantezi 9-cat değerleri: Python → statik output/site/ → /fantezi
   altust/             #   Sezon öncesi Alt/Üst tahmin oyunu: HTML + TypeScript (Vite) → /altust
 docs/TASARIM.md       # üç sitenin ortak tasarım dili: renkler, fontlar, üst menü, hareket
+docs/ekran-goruntuleri/  # README'deki canlı site görüntüleri
 CLAUDE.md, İskelet.md, .claude/agents/Agent.md   # proje rehberi ve otonom ajan tanımı
 KARARLAR.md           # her kararın gerekçesi
 ```
