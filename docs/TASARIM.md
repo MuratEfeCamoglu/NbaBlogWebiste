@@ -1,6 +1,6 @@
 # NBA Projeleri — ortak tasarım dili
 
-Üç site aynı alan adında (nba-ppg-tahmin.vercel.app) tek bir yayın gibi görünür: ana sayfa ve
+Üç site aynı alan adında (nbablogwebsite.vercel.app) tek bir yayın gibi görünür: ana sayfa ve
 Üçlük Devrimi analizi (`site/`), Fantezi 9-cat (`projeler/fantezi`, `/fantezi`) ve Alt/Üst
 (`projeler/altust`, `/altust`). Üçü ayrı derlenir, ortak dosya paylaşmaz; görsel bütünlük bu
 belgedeki değerlerin her sitede aynı yazılmasıyla sağlanır. Bir değer değişirse üç yerde de değişir.

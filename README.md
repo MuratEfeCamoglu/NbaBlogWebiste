@@ -1,7 +1,7 @@
 # NBA Üçlük Devrimi (2000-01 → 2025-26)
 
-**Canlı site:** https://nba-ppg-tahmin.vercel.app/ ·
-**Analiz:** https://nba-ppg-tahmin.vercel.app/ucluk-devrimi.html ·
+**Canlı site:** https://nbablogwebsite.vercel.app/ ·
+**Analiz:** https://nbablogwebsite.vercel.app/ucluk-devrimi.html ·
 **Notebook:** [`notebooks/ucluk_devrimi.ipynb`](notebooks/ucluk_devrimi.ipynb)
 
 ![Analiz sayfasının açılışı](docs/ekran-goruntuleri/analiz-acilis.png)
@@ -257,8 +257,8 @@ dosyalarını `site/fantezi/` altına kopyalar, Alt/Üst'ü derleyip `site/altus
 
 - **Ana sayfa** (`site/index.html`, kök adres): günlükle aynı blog düzeninde; projelere giden
   kartlar ve günlükten son notlar. Kartlar bu analize, NBA Günlüğü'ne ve diğer NBA projelerime
-  gider: [fantezi 9-cat oyuncu değerleri](https://nba-ppg-tahmin.vercel.app/fantezi/index.html) ve
-  [sezon öncesi Alt/Üst tahmin oyunu](https://nba-ppg-tahmin.vercel.app/altust). Proje listesi
+  gider: [fantezi 9-cat oyuncu değerleri](https://nbablogwebsite.vercel.app/fantezi/index.html) ve
+  [sezon öncesi Alt/Üst tahmin oyunu](https://nbablogwebsite.vercel.app/altust). Proje listesi
   `config.yaml` → `ana_sayfa.projeler`.
 - **Analiz** (`site/ucluk-devrimi.html`): `reports/` çıktılarından üretilen tek sayfalık analiz.
   Grafikler tarayıcıda JSON'dan SVG olarak çizilir ve koyu temayı destekler.
@@ -267,8 +267,8 @@ dosyalarını `site/fantezi/` altına kopyalar, Alt/Üst'ü derleyip `site/altus
   Alt/Üst (`projeler/altust`, HTML + TypeScript, Vite) bu depoda, geçmişleriyle birlikte duruyor. Ayrı
   Vercel projeleri yok: ana projenin derlemesi ikisini `/fantezi/` ve `/altust` altına koyar (K-057). Kurulum ve testler için klasörlerdeki README'lere bakın.
 
-- Yayın adresi: **https://nba-ppg-tahmin.vercel.app/** · analiz:
-  **https://nba-ppg-tahmin.vercel.app/ucluk-devrimi.html**
+- Yayın adresi: **https://nbablogwebsite.vercel.app/** · analiz:
+  **https://nbablogwebsite.vercel.app/ucluk-devrimi.html**
 - Açılıştaki saha, 1997-98'den bugüne her sezonda şutların bölgelere dağılımını noktalarla
   oynatır; sezon şeridinden tek sezon seçilebilir. Grafikler verisi olan her yerde 2000 öncesine
   uzanır: lig 1979-80'den, oyuncu sayıları, tipler ve mesafe dilimleri 1996-97'den, bölgeler ve

@@ -424,3 +424,11 @@ Karar: `site/favicon.svg` (Alt/Üst'ün `public/icon.svg` dosyasıyla aynı), `s
 Gerekçe: Tarayıcılar, paylaşım önizlemeleri ve barındırma panelleri simgeyi kökteki dosyadan okur.
 Panelin simgeyi gerçekten göstermesi Vercel'e bağlıdır; Framework Preset de "Other" yapılmalıdır.
 Alternatifler: `data:` adresini korumak (dış araçlar okuyamaz) reddedildi.
+
+## K-059 · Yayın adresi nbablogwebsite.vercel.app · 2026-12-02
+Durum: Tek projeye geçişten (K-057) sonra Vercel projesi yeniden kuruldu; eski adres
+nba-ppg-tahmin.vercel.app artık hiçbir yayına bağlı değil (DEPLOYMENT_NOT_FOUND). Yeni adres
+https://nbablogwebsite.vercel.app/ (kullanıcı bildirdi); 15 sayfa ve dosya 200 döndü.
+Karar: README, docs/TASARIM.md ve iki projedeki açıklamalarda adres yenisiyle değiştirildi.
+Önceki kararlardaki eski adres tarihsel kayıt olarak bırakıldı.
+Gerekçe: Bağlantılar çalışan adrese gitmeli.

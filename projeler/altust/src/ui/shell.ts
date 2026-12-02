@@ -27,7 +27,7 @@ function shortSeason(season: string): string {
 
 /**
  * "NBA Projeleri" bar: the same floating menu as on the Üçlük Devrimi and Fantezi sites. The other
- * projects live on the same domain (nba-ppg-tahmin.vercel.app), so these are root paths.
+ * projects live on the same domain (nbablogwebsite.vercel.app), so these are root paths.
  */
 function projectsBar(): HTMLElement {
   return h(
