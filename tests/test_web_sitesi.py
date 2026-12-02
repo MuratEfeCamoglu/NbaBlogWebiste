@@ -378,15 +378,30 @@ def test_genisleme_anlati_kontrol() -> None:
 
 
 def test_vercel_yonlendirmeleri() -> None:
-    """K-050, K-052: Vercel projesinin kök dizini `site/`; rewrite kuralları yalnızca
-    `site/vercel.json`'da durur (depo kökünde ikinci, okunmayan bir kopya olmaz)."""
+    """K-052, K-057: Tek Vercel projesi, kök dizin `site/`; kurallar yalnızca `site/vercel.json`'da
+    durur. Fantezi ve Alt/Üst derlemede `site/` altına konur; başka bir siteye istek gitmez."""
     assert not (KOK_DIZIN / "vercel.json").exists()
     site = json.loads((KOK_DIZIN / "site" / "vercel.json").read_text(encoding="utf-8"))
-    kaynaklar = {k["source"] for k in site["rewrites"]}
-    assert {"/fantezi/:path*", "/altust", "/altust/:path*"} <= kaynaklar
-    yonlenen = {k["source"] for k in site["redirects"]}
-    # Sondaki eğik çizgi `:path*` kuralına uymaz; bu adresler yönlendirilir (K-050, K-054).
-    assert {"/fantezi", "/fantezi/", "/altust/"} <= yonlenen
     # Depo kökündeki requirements.txt Vercel'in Python uygulaması aramasına yol açmasın (K-055).
     assert site["framework"] is None
-    assert site["buildCommand"] == "" and site["installCommand"] == ""
+    assert site["installCommand"] == ""
+    assert site["buildCommand"] == "bash ../scripts/vercel_derle.sh"
+    betik = (KOK_DIZIN / "scripts" / "vercel_derle.sh").read_text(encoding="utf-8")
+    assert "projeler/fantezi/output/site" in betik and "projeler/altust/dist/altust" in betik
+    # Derleme, kopyalanan iki klasörden biri değişince de çalışmalı.
+    for klasor in ("../scripts", "../projeler/fantezi/output/site", "../projeler/altust"):
+        assert klasor in site["ignoreCommand"]
+    # Hiçbir kural başka bir alan adına gitmez (K-050'deki proxy kalktı).
+    for kural in site["rewrites"] + site["redirects"]:
+        assert "://" not in kural["destination"]
+    # Alt/Üst'ün Vite'ta derlenen her sayfası temiz adresinden açılır.
+    vite = (KOK_DIZIN / "projeler" / "altust" / "vite.config.ts").read_text(encoding="utf-8")
+    sayfalar = re.findall(r'root\("\./([a-z-]+)\.html"\)', vite)
+    assert "index" in sayfalar
+    yeniden = {k["source"]: k["destination"] for k in site["rewrites"]}
+    assert yeniden["/altust"] == "/altust/index.html"
+    for sayfa in set(sayfalar) - {"index"}:
+        assert yeniden[f"/altust/{sayfa}"] == f"/altust/{sayfa}.html"
+    yonlenen = {k["source"] for k in site["redirects"]}
+    # Fantezi göreli yollar kullanır; sondaki eğik çizgi Alt/Üst'te kaldırılır (K-050, K-054).
+    assert {"/fantezi", "/fantezi/", "/altust/"} <= yonlenen

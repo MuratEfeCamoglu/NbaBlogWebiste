@@ -59,7 +59,7 @@ Nba_PPG_Tahmin/                # depo adı eski projeden; yeniden adlandırma ku
 │   ├── blog_sablon.html       # Günlük sayfalarının şablonu (elle düzenlenir)
 │   ├── blog/                  # Üretilir (make site / make blog): index.html + <kısa-ad>.html
 │   ├── index.html             # Üretilir (make site), commit edilir; Vercel bunu sunar
-│   └── vercel.json            # Vercel kök dizini site/: /fantezi ve /altust rewrite'ları (K-050, K-052)
+│   └── vercel.json            # Tek Vercel projesi, kök dizin site/: derleme betiği + /altust adresleri (K-057)
 ├── blog/yazilar/             # Kullanıcının günlük notları (Markdown + YAML ön bilgi); taslaklar yayınlanmaz
 ├── docs/
 │   ├── TASARIM.md             # Üç sitenin ortak tasarım dili (K-052)

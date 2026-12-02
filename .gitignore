@@ -11,3 +11,7 @@ data/processed/oyuncu_sut.csv
 
 # Tarayıcı test araçlarının ekran görüntüleri ve geçici dosyaları
 .playwright-mcp/
+
+# K-057: scripts/vercel_derle.sh derlemede üretir; kaynakları projeler/ altında
+site/fantezi/
+site/altust/

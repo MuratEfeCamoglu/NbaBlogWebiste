@@ -185,7 +185,7 @@ SITE_DIRNAME = "site"
 SITE_ASSETS = ("style.css", "app.js", "favicon.svg")
 SITE_PAGES = {"index.html": "site/index.html.j2", "hesaplama.html": "site/hesaplama.html.j2"}
 SITE_MAX_BYTES = 3 * 1024 * 1024  # F16 (Aşama 7) sonrası sınır
-# Site nba-ppg-tahmin.vercel.app/fantezi/ altında sunulur (o sitenin Vercel rewrite kuralı);
+# Site nba-ppg-tahmin.vercel.app/fantezi/ altında sunulur (ana projenin Vercel derlemesi kopyalar);
 # "../" oradan NBA Projeleri ana sayfasına çıkar. Tek bilinçli site dışı bağlantı budur.
 SITE_HOME_HREF = "../"
 SITE_HOME_LABEL = "NBA Projeleri"

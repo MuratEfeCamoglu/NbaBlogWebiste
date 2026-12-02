@@ -391,3 +391,25 @@ telefon, canlı siteden Playwright ile). Çıkarımlardaki sayılar mevcut "Ana 
 Gerekçe: İşe alımcı README'nin ilk ekranında sonucu ve sitenin nasıl göründüğünü görmeli (CLAUDE.md §1).
 Alternatifler: Görüntü alma betiğini depoya eklemek (Node bağımlılığı getirir; görüntüler nadiren
 değişir) reddedildi. Görüntüler veriden üretilmediği için site değişince elle yenilenir.
+
+## K-057 · Üç site tek Vercel projesinden · 2026-12-02
+Durum: Kullanıcı Fantezi ve Alt/Üst'ün ayrı Vercel projelerini ve kaynak adreslerini
+(nbaplayersfantasyvalue-site.vercel.app, nbaaltust.vercel.app) kaldırıp üç siteyi yalnızca bu
+depodan, tek projeden yayınlamak istedi.
+Karar: Ana Vercel projesine derleme adımı eklendi: `scripts/vercel_derle.sh` Fantezi'nin commit
+edilmiş `output/site/` klasörünü `site/fantezi/`, Alt/Üst'ün Vite derlemesini (`npm ci && npm run
+build`) `site/altust/` altına koyar; bu iki klasör git'e girmez. `site/vercel.json`'daki dış adrese
+giden rewrite'lar kalktı; yerlerine Alt/Üst'ün temiz adresleri (`/altust`, `/altust/siralama`,
+`/altust/alt-ust`, `/altust/ozet`) geldi. `ignoreCommand` site/, scripts/ ve iki proje klasöründen
+biri değişince derler. `test_vercel_yonlendirmeleri` yeni düzeni denetler: dış adres yok, Vite'taki
+her Alt/Üst sayfasının bir rewrite'ı var, derleme betiği iki klasörü kopyalıyor. K-050'deki proxy ve
+K-051'deki "her proje kendi Vercel projesiyle" kararlarının yerini alır.
+Gerekçe: Kullanıcı kararı (tek adres, tek proje). Derlenmiş dosyalar depoya konmadığı için Alt/Üst
+kaynağı tek yerde kalır.
+Bedeli: Alt/Üst derlemesi başarısız olursa ana site de yayınlanamaz (önceki yayın açık kalır); her
+derlemede npm kurulumu çalışır; yerel `make site` iki projeyi içermez (`bash scripts/vercel_derle.sh`).
+Vercel ayarı: "Include files outside the root directory" açık kalmalı; "Skip deployments when there
+are no changes to the root directory" kapatılmalı, yoksa yalnızca projeler/ altını değiştiren push'lar
+atlanır (bunu `ignoreCommand` üstleniyor).
+Alternatifler: Derlenmiş Alt/Üst'ü `site/altust/` altına commit etmek (iki kopya, unutulunca eski
+sürüm yayınlanır) ve ayrı projeleri korumak (kullanıcı istemedi) reddedildi.

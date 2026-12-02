@@ -84,9 +84,10 @@ npm run dev        # http://localhost:5173/altust/
 
 Uçtan uca testler için bir kez `npx playwright install chromium` çalıştırmak gerekir.
 
-Vercel bu klasörü `vercel.json` ile Vite olarak derler. Bu klasörde son başarılı yayından beri
-değişiklik yoksa derleme atlanır (`ignoreCommand`, `VERCEL_GIT_PREVIOUS_SHA` ile karşılaştırır;
-yalnızca son commit'e bakmak, birden fazla commit içeren push'larda gereken derlemeyi atlıyordu).
+Ayrı bir Vercel projesi yoktur: ana deponun Vercel projesi derlerken bu klasörde `npm ci` ve
+`npm run build` çalıştırır ve `dist/altust/` çıktısını sitenin `/altust` yoluna koyar
+(`scripts/vercel_derle.sh`). Temiz adresler (`/altust/siralama` …) ana deponun `site/vercel.json`
+dosyasında tanımlıdır; buraya yeni bir sayfa eklenirse oraya da bir satır eklenir (test denetler).
 
 ## Teknoloji
 

@@ -32,10 +32,9 @@ site:
   # K-044: oyuncu fotoğrafları NBA'in portre servisinden bağlantıyla gösterilir, depoya kopyalanmaz.
   # K-049: kök adres (index.html) blog düzenindeki ana sayfadır; analiz bu dosyada yaşar.
   analiz_sayfa: &analiz ucluk-devrimi.html
-  # K-048, K-050: kullanıcının diğer NBA projeleri. Bu site içindeki yollardır (site köküne göre);
-  # vercel.json bu yolları diğer projelere iletir (rewrite): /fantezi/* →
-  # nbaplayersfantasyvalue-site.vercel.app, /altust/* → nbaaltust.vercel.app/altust (basePath).
-  # `fantezi/` (sondaki eğik çizgiyle) Vercel rewrite'ında eşleşmiyor; sayfa adı açıkça yazılır.
+  # K-048, K-057: kullanıcının diğer NBA projeleri. Bu site içindeki yollardır (site köküne göre);
+  # Vercel derlemesi (scripts/vercel_derle.sh) iki projeyi site/fantezi/ ve site/altust/ altına koyar.
+  # Fantezi göreli yollar kullandığı için sayfa adı açıkça yazılır.
   fantezi_url: &fantezi "fantezi/index.html"
   alt_ust_url: &alt_ust "altust"
   foto_url: "https://cdn.nba.com/headshots/nba/latest/260x190/{id}.png"

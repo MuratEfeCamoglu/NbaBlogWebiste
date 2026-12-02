@@ -2,20 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "",
+  "buildCommand": "bash ../scripts/vercel_derle.sh",
+  "outputDirectory": ".",
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ../scripts ../projeler/fantezi/output/site ../projeler/altust",
   "rewrites": [
-    {
-      "source": "/fantezi/:path*",
-      "destination": "https://nbaplayersfantasyvalue-site.vercel.app/:path*"
-    },
-    {
-      "source": "/altust",
-      "destination": "https://nbaaltust.vercel.app/altust"
-    },
-    {
-      "source": "/altust/:path*",
-      "destination": "https://nbaaltust.vercel.app/altust/:path*"
-    }
+    { "source": "/altust", "destination": "/altust/index.html" },
+    { "source": "/altust/siralama", "destination": "/altust/siralama.html" },
+    { "source": "/altust/alt-ust", "destination": "/altust/alt-ust.html" },
+    { "source": "/altust/ozet", "destination": "/altust/ozet.html" }
   ],
   "redirects": [
     {

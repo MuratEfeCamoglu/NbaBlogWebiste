@@ -252,20 +252,20 @@ edilmiş fonksiyonları çağırır ve grafik çizer; `make notebook` notebook'u
 ## Web sitesi
 
 Site üç parçadan oluşur ve hepsi `make site` ile üretilir; Vercel `site/` klasörünü olduğu gibi
-sunar (`vercel.json`, derleme adımı yok).
+sunar. Tek bir Vercel projesi var: derleme adımı (`scripts/vercel_derle.sh`) Fantezi'nin hazır
+dosyalarını `site/fantezi/` altına kopyalar, Alt/Üst'ü derleyip `site/altust/` altına koyar.
 
 - **Ana sayfa** (`site/index.html`, kök adres): günlükle aynı blog düzeninde; projelere giden
   kartlar ve günlükten son notlar. Kartlar bu analize, NBA Günlüğü'ne ve diğer NBA projelerime
-  gider: [fantezi 9-cat oyuncu değerleri](https://nbaplayersfantasyvalue-site.vercel.app/) ve
-  [sezon öncesi Alt/Üst tahmin oyunu](https://nbaaltust.vercel.app/). Proje listesi
+  gider: [fantezi 9-cat oyuncu değerleri](https://nba-ppg-tahmin.vercel.app/fantezi/index.html) ve
+  [sezon öncesi Alt/Üst tahmin oyunu](https://nba-ppg-tahmin.vercel.app/altust). Proje listesi
   `config.yaml` → `ana_sayfa.projeler`.
 - **Analiz** (`site/ucluk-devrimi.html`): `reports/` çıktılarından üretilen tek sayfalık analiz.
   Grafikler tarayıcıda JSON'dan SVG olarak çizilir ve koyu temayı destekler.
 - **NBA Günlüğü** (`site/blog/`): kişisel notlar.
 - **Diğer projeler** (`projeler/`): Fantezi 9-cat (`projeler/fantezi`, Python → statik site) ve
-  Alt/Üst (`projeler/altust`, HTML + TypeScript, Vite) bu depoda, geçmişleriyle birlikte duruyor. Her biri kendi
-  Vercel projesiyle yayınlanır ve bu site `/fantezi/` ile `/altust` adreslerinden onları aynı alan
-  adı altında gösterir. Kurulum ve testler için klasörlerdeki README'lere bakın.
+  Alt/Üst (`projeler/altust`, HTML + TypeScript, Vite) bu depoda, geçmişleriyle birlikte duruyor. Ayrı
+  Vercel projeleri yok: ana projenin derlemesi ikisini `/fantezi/` ve `/altust` altına koyar (K-057). Kurulum ve testler için klasörlerdeki README'lere bakın.
 
 - Yayın adresi: **https://nba-ppg-tahmin.vercel.app/** · analiz:
   **https://nba-ppg-tahmin.vercel.app/ucluk-devrimi.html**
@@ -349,7 +349,8 @@ blog/yazilar/         # günlük notları (Markdown)
 notebooks/ucluk_devrimi.ipynb
 reports/              # CSV/JSON bulgular, figures/*.png, test_kullanildi.flag
 site/                 # sablon.html → ucluk-devrimi.html, blog_sablon.html → index.html + blog/ (Vercel)
-  vercel.json         #   /fantezi ve /altust yönlendirmeleri (Vercel kök dizini site/)
+  vercel.json         #   tek Vercel projesi: derleme betiği, /fantezi ve /altust adresleri
+scripts/vercel_derle.sh  # Vercel derlemesi: Fantezi ve Alt/Üst'ü site/ altına koyar
 tests/                # pytest (sentetik birim testleri + gerçek veri + çıktı testleri)
 data/raw/             # API önbelleği (silinmez) · data/processed/ birleşik tablo
 projeler/             # aynı alan adında sunulan diğer NBA projeleri (kendi testleri ve Vercel projeleri)

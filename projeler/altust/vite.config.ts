@@ -4,8 +4,9 @@ import { defineConfig } from "vite";
 const root = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 /**
- * Static multi-page site. It is served at nba-ppg-tahmin.vercel.app/altust (that site proxies
- * /altust/* here), so every URL starts with /altust/ and the pages are built into dist/altust/.
+ * Static multi-page site. It is served at nba-ppg-tahmin.vercel.app/altust: that project's build
+ * (scripts/vercel_derle.sh) copies dist/altust/ into its site/altust/, so every URL starts with
+ * /altust/.
  */
 export default defineConfig({
   base: "/altust/",
