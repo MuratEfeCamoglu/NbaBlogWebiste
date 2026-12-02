@@ -377,6 +377,22 @@ def test_genisleme_anlati_kontrol() -> None:
     assert any("bölge içi isabet" in i for i in ihlal)
 
 
+def test_site_simgesi_dosya() -> None:
+    """K-058: Sekme simgesi `data:` adresi değil, site kökünde dosya; Vercel paneli ve tarayıcılar
+    `/favicon.ico`'yu doğrudan arar. Üç sitede aynı top (Alt/Üst `public/icon.svg`)."""
+    site = KOK_DIZIN / "site"
+    for ad in ("favicon.ico", "favicon.svg", "apple-touch-icon.png"):
+        assert (site / ad).stat().st_size > 0
+    altust = KOK_DIZIN / "projeler" / "altust" / "public" / "icon.svg"
+    assert (site / "favicon.svg").read_bytes() == altust.read_bytes()
+    for sablon in ("sablon.html", "blog_sablon.html"):
+        metin = (site / sablon).read_text(encoding="utf-8")
+        assert 'href="/favicon.ico"' in metin and 'href="/favicon.svg"' in metin
+        assert 'href="/apple-touch-icon.png"' in metin
+        simgeler = re.findall(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>', metin)
+        assert len(simgeler) == 3 and not any("data:" in s for s in simgeler)
+
+
 def test_vercel_yonlendirmeleri() -> None:
     """K-052, K-057: Tek Vercel projesi, kök dizin `site/`; kurallar yalnızca `site/vercel.json`'da
     durur. Fantezi ve Alt/Üst derlemede `site/` altına konur; başka bir siteye istek gitmez."""

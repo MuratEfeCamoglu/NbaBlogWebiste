@@ -58,7 +58,7 @@ Analiz sayfası (`ucluk-devrimi.html`) aynı çubuğu bölüm bağlantılarıyla
 ## Sayfa simgesi
 
 Üç sitenin sekme simgesi aynı turuncu basketbol topudur (`#ff6a2b` dolgu, `#0b1430` çizgiler,
-64 × 64 SVG). Ana site onu `data:` adresi olarak gömer; Fantezi `templates/site/favicon.svg`
+64 × 64 SVG). Ana site onu kökte dosya olarak sunar: `site/favicon.svg`, `site/favicon.ico` (16-64 px) ve `site/apple-touch-icon.png` (K-058); Fantezi `templates/site/favicon.svg`
 (→ `output/site/assets/favicon.svg`), Alt/Üst `public/icon.svg` dosyasını kullanır. Alt/Üst'ün
 `public/apple-icon.png` dosyası aynı topun 180 px açık zeminli hâlidir.
 

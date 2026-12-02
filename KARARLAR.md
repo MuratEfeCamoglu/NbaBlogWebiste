@@ -413,3 +413,14 @@ are no changes to the root directory" kapatılmalı, yoksa yalnızca projeler/ a
 atlanır (bunu `ignoreCommand` üstleniyor).
 Alternatifler: Derlenmiş Alt/Üst'ü `site/altust/` altına commit etmek (iki kopya, unutulunca eski
 sürüm yayınlanır) ve ayrı projeleri korumak (kullanıcı istemedi) reddedildi.
+
+## K-058 · Ana sitenin simgesi dosya olarak · 2026-12-02
+Durum: Kullanıcı Vercel panelinde projenin yanında sitenin simgesini görmek istedi; panel Python
+(framework) simgesini gösteriyordu. Ana sitenin simgesi sayfaya gömülü bir `data:` SVG'siydi; kökte
+`/favicon.ico` yoktu, dışarıdan simge arayan araçlar bir şey bulamıyordu.
+Karar: `site/favicon.svg` (Alt/Üst'ün `public/icon.svg` dosyasıyla aynı), `site/favicon.ico` ve
+`site/apple-touch-icon.png` eklendi; `sablon.html` ve `blog_sablon.html` bunlara bağlanır.
+`test_site_simgesi_dosya` dosyaları ve bağlantıları denetler.
+Gerekçe: Tarayıcılar, paylaşım önizlemeleri ve barındırma panelleri simgeyi kökteki dosyadan okur.
+Panelin simgeyi gerçekten göstermesi Vercel'e bağlıdır; Framework Preset de "Other" yapılmalıdır.
+Alternatifler: `data:` adresini korumak (dış araçlar okuyamaz) reddedildi.
