@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Alperen Şengün son maçlarda sayı</title>
+<desc id="d">13 Kasım Utah 43, 25 Kasım Phoenix 23, 28 Kasım Philadelphia 21, 30 Kasım Lakers 27, 1 Aralık Toronto 19 sayı. Kesikli çizgi sezon ortalaması 22,1.</desc>
+<rect width="720" height="380" rx="18" fill="#0a1022"/>
+<text x="30" y="38" fill="#e8edf7" font-size="20" font-weight="700">Şengün: son maçlarda sayı</text>
+<line x1="60" x2="700" y1="320.0" y2="320.0" stroke="#243050"/><text x="50" y="325.0" fill="#9aa6c2" font-size="13" text-anchor="end">0</text>
+<line x1="60" x2="700" y1="233.3" y2="233.3" stroke="#243050"/><text x="50" y="238.3" fill="#9aa6c2" font-size="13" text-anchor="end">15</text>
+<line x1="60" x2="700" y1="146.7" y2="146.7" stroke="#243050"/><text x="50" y="151.7" fill="#9aa6c2" font-size="13" text-anchor="end">30</text>
+<line x1="60" x2="700" y1="60.0" y2="60.0" stroke="#243050"/><text x="50" y="65.0" fill="#9aa6c2" font-size="13" text-anchor="end">45</text>
+<rect x="100" y="71.6" width="90" height="248.4" rx="6" fill="#ff7a3d"/><text x="145.0" y="63.6" fill="#e8edf7" font-size="16" font-weight="700" text-anchor="middle">43</text><text x="145.0" y="342" fill="#e8edf7" font-size="14" text-anchor="middle">UTA</text><text x="145.0" y="360" fill="#9aa6c2" font-size="12" text-anchor="middle">13 Kas</text>
+<rect x="230" y="187.1" width="90" height="132.9" rx="6" fill="#7ea6ff"/><text x="275.0" y="179.1" fill="#e8edf7" font-size="16" font-weight="700" text-anchor="middle">23</text><text x="275.0" y="342" fill="#e8edf7" font-size="14" text-anchor="middle">PHX</text><text x="275.0" y="360" fill="#9aa6c2" font-size="12" text-anchor="middle">25 Kas</text>
+<rect x="360" y="198.7" width="90" height="121.3" rx="6" fill="#7ea6ff"/><text x="405.0" y="190.7" fill="#e8edf7" font-size="16" font-weight="700" text-anchor="middle">21</text><text x="405.0" y="342" fill="#e8edf7" font-size="14" text-anchor="middle">PHI</text><text x="405.0" y="360" fill="#9aa6c2" font-size="12" text-anchor="middle">28 Kas</text>
+<rect x="490" y="164.0" width="90" height="156.0" rx="6" fill="#7ea6ff"/><text x="535.0" y="156.0" fill="#e8edf7" font-size="16" font-weight="700" text-anchor="middle">27</text><text x="535.0" y="342" fill="#e8edf7" font-size="14" text-anchor="middle">LAL</text><text x="535.0" y="360" fill="#9aa6c2" font-size="12" text-anchor="middle">30 Kas</text>
+<rect x="620" y="210.2" width="90" height="109.8" rx="6" fill="#7ea6ff"/><text x="665.0" y="202.2" fill="#e8edf7" font-size="16" font-weight="700" text-anchor="middle">19</text><text x="665.0" y="342" fill="#e8edf7" font-size="14" text-anchor="middle">TOR</text><text x="665.0" y="360" fill="#9aa6c2" font-size="12" text-anchor="middle">1 Ara</text>
+<line x1="60" x2="700" y1="192.3" y2="192.3" stroke="#ff7a3d" stroke-dasharray="6 6" stroke-width="2"/><text x="696" y="184.3" fill="#ff7a3d" font-size="13" text-anchor="end">sezon ort. 22,1</text></svg>

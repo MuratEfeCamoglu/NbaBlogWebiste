@@ -192,7 +192,8 @@ planının görevleriyle birebir eşleşir (`docs/superpowers/plans/2026-11-22-u
 - Hesaplama mantığı `src/`'de yaşar ve test edilir; notebook anlatır, çağırır ve çizer.
   Doğruluğun kaynağı `src/` + `make`'tir.
 - Notebook'ta `src` logger'ları WARNING düzeyinde: yayımlanan çıktılarda yerel yol olmaz (K-032).
-- Her faz sonunda yerel git commit'i; `git push` yok.
+- Her faz sonunda git commit'i; çalışma dalına `git push` serbest (K-060). Zorla push
+  (`--force`, `-f`) ve `main` dalına doğrudan push yok.
 
 ## 6. Komutlar
 
@@ -219,5 +220,6 @@ make hepsi      # veri → notebook → site
   sonucuna bakıp modele geri dönmek.
 - Model sonuçlarını, kısmi bağımlılığı veya karşı-olgusalı nedensellik gibi sunmak.
 - Sitede, README'de veya notebook metninde dosyadan gelmeyen sayı yazmak.
-- `data/raw/` önbelleğini silmek; proje klasörü dışında dosya değiştirmek; `git push`.
+- `data/raw/` önbelleğini silmek; proje klasörü dışında dosya değiştirmek; zorla push veya
+  `main`'e doğrudan push (K-060).
 - Kullanıcıya soru sormak veya onay beklemek.

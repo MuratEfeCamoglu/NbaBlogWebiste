@@ -204,7 +204,8 @@ pyyaml, joblib, pytest, ruff, jupyter, nbformat, ipykernel` (sürüm sabitli).
 --inplace notebooks/ucluk_devrimi.ipynb` (K-025).
 
 **.claude/settings.json** — otonom çalışma için izin verilen komutlar (`make`, `python`, `pytest`,
-`ruff`, `git add/commit/status/diff/log`, `Edit`, `Write`); `git push`, `sudo`, `rm -rf` yasak.
+`ruff`, `git add/commit/status/diff/log/push`, `Edit`, `Write`); zorla push, `sudo`, `rm -rf` yasak
+(K-060).
 
 ---
 
@@ -265,7 +266,8 @@ iddiası · canlı veri · başka ligler · siteyi ajan eliyle yayınlamak.
 
 ### 7.6 Dosya Sistemi ve Güvenlik Sınırları
 - Yalnızca proje klasörü içinde çalışılır; geçici betikler oturumun scratchpad dizininde (K-019).
-- `sudo`, `rm -rf`, `git push`, global paket kurulumu yasak.
+- `sudo`, `rm -rf`, zorla push (`--force`, `-f`), `main`'e doğrudan push, global paket kurulumu
+  yasak. Çalışma dalına `git push` serbest (K-060).
 - Ağ erişimi yalnızca PyPI ve NBA istatistik API'si için.
 - Gizli anahtar, token, kişisel bilgi veya yerel mutlak yol commit edilen dosyalara yazılmaz
   (notebook çıktıları dahil).
