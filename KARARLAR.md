@@ -437,8 +437,8 @@ Gerekçe: Bağlantılar çalışan adrese gitmeli.
 Durum: Kurallar `git push`'u tamamen yasaklıyordu; bulut oturumunda yapılan iş push edilmeden
 kayboluyor, kullanıcı her seferinde elle göndermek zorunda kalıyordu.
 Karar: Kullanıcı kararıyla ajan çalışma dalına `git push` yapabilir. Zorla push (`--force`, `-f`)
-ve `main`'e doğrudan push yasak kalır. CLAUDE.md §5 ve §7 ile İskelet.md §7 güncellendi.
-`.claude/settings.json` güncellendi: push izinli; zorla push ve `main`e push yasak
+ve `master`'a doğrudan push yasak kalır. CLAUDE.md §5 ve §7 ile İskelet.md §7 güncellendi.
+`.claude/settings.json` güncellendi: push izinli; zorla push ve `master`a push yasak
 (kullanıcının açık izniyle).
 Gerekçe: Kullanıcının açık isteği (2026-12-04).
 Alternatifler: Yasağı korumak (iş kayboluyor); tam serbestlik (geçmişi yeniden yazma riski).

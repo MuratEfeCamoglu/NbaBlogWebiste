@@ -7,6 +7,6 @@
       "Bash(git diff:*)", "Bash(git log:*)", "Bash(git push:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(cat:*)",
       "Edit", "Write"
     ],
-    "deny": ["Bash(git push --force:*)", "Bash(git push -f:*)", "Bash(git push origin main:*)", "Bash(sudo:*)", "Bash(rm -rf:*)"]
+    "deny": ["Bash(git push --force:*)", "Bash(git push -f:*)", "Bash(git push origin main:*)", "Bash(git push origin master:*)", "Bash(sudo:*)", "Bash(rm -rf:*)"]
   }
 }
