@@ -11,11 +11,8 @@ Sezonun ilk ayı geride kaldı ve Houston Rockets'ın yaptığı artık bir "iyi
 serisi**. Takımın merkezinde ise yine Alperen Şengün var.
 
 <figure>
-<video controls muted playsinline preload="metadata" poster="videolar/rockets-sengun-ozet-poster.jpg" style="width:100%;height:auto;border-radius:14px">
-<source src="videolar/rockets-sengun-ozet.mp4" type="video/mp4">
-Tarayıcın videoyu oynatamıyor; <a href="videolar/rockets-sengun-ozet.mp4">buradan indirebilirsin</a>.
-</video>
-<figcaption>14 saniyelik özet: Rockets'ın tablosu ve Şengün'ün sayıları.</figcaption>
+<img src="https://commons.wikimedia.org/wiki/Special:FilePath/1_alperen_sengun.jpg?width=900" alt="Alperen Şengün Houston Rockets formasıyla maç sırasında" style="display:block;max-width:420px;width:100%;margin:0 auto;border-radius:14px">
+<figcaption>Alperen Şengün, Houston Rockets formasıyla (2023). Fotoğraf: Chensiyuan, <a href="https://commons.wikimedia.org/wiki/File:1_alperen_sengun.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>.</figcaption>
 </figure>
 
 ## Tablo: Houston nerede?
@@ -59,11 +56,20 @@ Utah'a attığı **43 sayı** sezonun şimdilik en yüksek skoru. Phoenix maçı
 triple-double ise onun bu takımdaki rolünü en iyi özetleyen gece: hem bitirici hem oyun kurucu.
 Son üç maçında ortalama **23,7 sayı, 7,7 asist ve 7,0 ribaund**, saha içinde **%60,9** isabet var.
 
+<figure>
+<div style="position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000">
+<iframe src="https://www.youtube-nocookie.com/embed/XD5yvIZDkss" title="Alperen Sengun (43 points) Highlights vs. Utah Jazz" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<figcaption>13 Kasım, Utah Jazz maçı: Şengün'ün 43 sayılık gecesinden görüntüler (YouTube). Açılmazsa <a href="https://www.youtube.com/watch?v=XD5yvIZDkss">YouTube'da izle</a>.</figcaption>
+</figure>
+
 ## Toronto maçı: seri beşe çıktı
 
 Salı gecesi Toyota Center'da Raptors'ı **119-114** yendiler. Scottie Barnes 39 sayıyla Houston'ı
 zorladı ama Durant **23 sayı, 6 ribaund, 9 asist** (10'da 7 isabet, üçlükte 6'da 3) ile maçı
 kapattı. Şengün 19 sayı ve 10 ribaundla double-double yaptı, Amen Thompson 18 sayı ekledi.
+Maçın özet görüntüleri ve Durant ile Şengün'ün oyuncu özetleri
+[Rockets'ın resmi YouTube kanalında](https://www.youtube.com/@OfficialRockets/videos).
 
 > Durant maçı bitiriyor, Şengün maçı kuruyor. Bu ikili çalıştığı sürece Houston'ın tavanı
 > konferans finali.
@@ -83,5 +89,6 @@ kapattı. Şengün 19 sayı ve 10 ribaundla double-double yaptı, Amen Thompson 
 [Yahoo Sports Şengün profili](https://sports.yahoo.com/nba/players/6558/),
 [Basketball-Reference Rockets 2026-27](https://www.basketball-reference.com/teams/HOU/2027.html),
 [Yahoo Sports: Udoka'nın istatistik öncelikleri](https://sports.yahoo.com/articles/rockets-coach-ime-udoka-reveals-204654892.html).
+Video YouTube'dan gömülüdür; fotoğraf Wikimedia Commons'tan CC BY-SA 4.0 lisansıyla kullanılmıştır.
 Kaynaklar arasında küçük farklar var (örneğin Toronto maçında Şengün'ün asisti 7 ya da 8
 gösteriliyor); sayılar maç sonrası güncellemelerle değişebilir.
