@@ -432,3 +432,13 @@ https://nbablogwebsite.vercel.app/ (kullanıcı bildirdi); 15 sayfa ve dosya 200
 Karar: README, docs/TASARIM.md ve iki projedeki açıklamalarda adres yenisiyle değiştirildi.
 Önceki kararlardaki eski adres tarihsel kayıt olarak bırakıldı.
 Gerekçe: Bağlantılar çalışan adrese gitmeli.
+
+## K-060 · git push serbest (çalışma dalına) · 2026-12-04
+Durum: Kurallar `git push`'u tamamen yasaklıyordu; bulut oturumunda yapılan iş push edilmeden
+kayboluyor, kullanıcı her seferinde elle göndermek zorunda kalıyordu.
+Karar: Kullanıcı kararıyla ajan çalışma dalına `git push` yapabilir. Zorla push (`--force`, `-f`)
+ve `main`'e doğrudan push yasak kalır. CLAUDE.md §5 ve §7 ile İskelet.md §7 güncellendi.
+`.claude/settings.json` güncellendi: push izinli; zorla push ve `main`e push yasak
+(kullanıcının açık izniyle).
+Gerekçe: Kullanıcının açık isteği (2026-12-04).
+Alternatifler: Yasağı korumak (iş kayboluyor); tam serbestlik (geçmişi yeniden yazma riski).
