@@ -266,7 +266,7 @@ iddiası · canlı veri · başka ligler · siteyi ajan eliyle yayınlamak.
 
 ### 7.6 Dosya Sistemi ve Güvenlik Sınırları
 - Yalnızca proje klasörü içinde çalışılır; geçici betikler oturumun scratchpad dizininde (K-019).
-- `sudo`, `rm -rf`, zorla push (`--force`, `-f`), `main`'e doğrudan push, global paket kurulumu
+- `sudo`, `rm -rf`, zorla push (`--force`, `-f`), `master`'a doğrudan push, global paket kurulumu
   yasak. Çalışma dalına `git push` serbest (K-060).
 - Ağ erişimi yalnızca PyPI ve NBA istatistik API'si için.
 - Gizli anahtar, token, kişisel bilgi veya yerel mutlak yol commit edilen dosyalara yazılmaz
