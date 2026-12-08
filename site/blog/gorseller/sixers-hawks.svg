@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Hawks maçında Sixers'ın devre sayıları ve ribaund farkı</title>
+<desc id="d">İlk yarı 59, ikinci yarı 39, son çeyrek 16 sayı. Ribaund Hawks 49, Sixers 32.</desc>
+<rect width="720" height="360" rx="18" fill="#0a1022"/>
+<text x="30" y="38" fill="#e8edf7" font-size="20" font-weight="700">Atlanta 107-98: maç nerede kaçtı?</text>
+<rect x="50" y="93.5" width="85" height="206.5" rx="6" fill="#3d7bff"/><text x="92.5" y="85.5" fill="#e8edf7" font-size="17" font-weight="700" text-anchor="middle">59</text><text x="92.5" y="322" fill="#e8edf7" font-size="13" text-anchor="middle">İlk yarı</text>
+<rect x="165" y="163.5" width="85" height="136.5" rx="6" fill="#ed174c"/><text x="207.5" y="155.5" fill="#e8edf7" font-size="17" font-weight="700" text-anchor="middle">39</text><text x="207.5" y="322" fill="#e8edf7" font-size="13" text-anchor="middle">İkinci yarı</text>
+<rect x="280" y="244.0" width="85" height="56.0" rx="6" fill="#ff8fa8"/><text x="322.5" y="236.0" fill="#e8edf7" font-size="17" font-weight="700" text-anchor="middle">16</text><text x="322.5" y="322" fill="#e8edf7" font-size="13" text-anchor="middle">4. çeyrek</text>
+<text x="200" y="345" fill="#9aa6c2" font-size="12" text-anchor="middle">Sixers'ın attığı sayı</text>
+<line x1="400" x2="400" y1="70" y2="330" stroke="#243050"/>
+<rect x="450" y="128.5" width="95" height="171.5" rx="6" fill="#9aa6c2"/><text x="497.5" y="120.5" fill="#e8edf7" font-size="17" font-weight="700" text-anchor="middle">49</text><text x="497.5" y="322" fill="#e8edf7" font-size="13" text-anchor="middle">Hawks</text>
+<rect x="580" y="188.0" width="95" height="112.0" rx="6" fill="#3d7bff"/><text x="627.5" y="180.0" fill="#e8edf7" font-size="17" font-weight="700" text-anchor="middle">32</text><text x="627.5" y="322" fill="#e8edf7" font-size="13" text-anchor="middle">Sixers</text>
+<text x="560" y="345" fill="#9aa6c2" font-size="12" text-anchor="middle">Toplam ribaund</text></svg>
