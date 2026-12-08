@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Sixers oyuncularının maç başı sayı ortalamaları</title>
+<desc id="d">Maxey 24,7, Jaylen Brown 22,6, Embiid 19,9, LeBron James 17,1, VJ Edgecombe 13,6 sayı.</desc>
+<rect width="720" height="360" rx="18" fill="#0a1022"/>
+<text x="30" y="38" fill="#e8edf7" font-size="20" font-weight="700">Maç başına sayı: ilk beş</text>
+<text x="140" y="93" fill="#e8edf7" font-size="15" font-weight="600" text-anchor="end">Maxey</text><rect x="155" y="70" width="408.5" height="34" rx="6" fill="#ed174c"/><text x="573.5" y="93" fill="#e8edf7" font-size="16" font-weight="700">24,7</text><text x="623.5" y="93" fill="#9aa6c2" font-size="12">3,4 rib · 5,7 ast</text>
+<text x="140" y="145" fill="#e8edf7" font-size="15" font-weight="600" text-anchor="end">J. Brown*</text><rect x="155" y="122" width="373.8" height="34" rx="6" fill="#3d7bff"/><text x="538.8" y="145" fill="#e8edf7" font-size="16" font-weight="700">22,6</text><text x="588.8" y="145" fill="#9aa6c2" font-size="12">6,6 rib</text>
+<text x="140" y="197" fill="#e8edf7" font-size="15" font-weight="600" text-anchor="end">Embiid</text><rect x="155" y="174" width="329.1" height="34" rx="6" fill="#3d7bff"/><text x="494.1" y="197" fill="#e8edf7" font-size="16" font-weight="700">19,9</text><text x="544.1" y="197" fill="#9aa6c2" font-size="12">9,1 rib · 4,6 ast</text>
+<text x="140" y="249" fill="#e8edf7" font-size="15" font-weight="600" text-anchor="end">L. James</text><rect x="155" y="226" width="282.8" height="34" rx="6" fill="#3d7bff"/><text x="447.8" y="249" fill="#e8edf7" font-size="16" font-weight="700">17,1</text><text x="497.8" y="249" fill="#9aa6c2" font-size="12">6,9 rib · 6,9 ast</text>
+<text x="140" y="301" fill="#e8edf7" font-size="15" font-weight="600" text-anchor="end">Edgecombe*</text><rect x="155" y="278" width="224.9" height="34" rx="6" fill="#3d7bff"/><text x="389.9" y="301" fill="#e8edf7" font-size="16" font-weight="700">13,6</text><text x="439.9" y="301" fill="#9aa6c2" font-size="12">6,5 rib</text>
+<text x="30" y="345" fill="#9aa6c2" font-size="12">* 20 Kasım kesiti (13-3). Diğerleri Aralık başı. Kaynaklar arasında küçük farklar var.</text></svg>
