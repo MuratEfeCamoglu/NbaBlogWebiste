@@ -14,6 +14,11 @@ henüz yenilmedi.
 Bu yazıda Batı sıralamasını playoff sıraları, play-in hattı ve alt sıralar olarak üç katmanda
 okuyorum. Sayılar Basketball-Reference'ın 13 Aralık sabahı itibarıyla güncel tablosundan.
 
+<figure>
+<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Victor_Wembanyama_San_Antonio_Spurs_2025_NBA_Cup_(cropped).jpg?width=900" alt="Victor Wembanyama San Antonio Spurs formasıyla" style="display:block;max-width:420px;width:100%;margin:0 auto;border-radius:14px">
+<figcaption>Batı'nın lideri San Antonio'nun yıldızı Victor Wembanyama (NBA Cup, 2025). Fotoğraf: Daiei Onoguchi, <a href="https://commons.wikimedia.org/wiki/File:Victor_Wembanyama_San_Antonio_Spurs_2025_NBA_Cup_(cropped).jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.tr">CC BY 4.0</a>.</figcaption>
+</figure>
+
 ## Tablo
 
 ![Batı Konferansı sıralaması: galibiyet yüzdesine göre 15 takım; 1-6 playoff, 7-10 play-in, 11-15 dışarıda](gorseller/bati-siralama.svg)
@@ -54,9 +59,14 @@ finalinde Boston'a 94-84 kaybettiler, ama final maçı normal sezon sıralaması
 
 <figure>
 <div style="position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000">
-<iframe src="https://www.youtube-nocookie.com/embed/8H17RsAP5qU" title="Spurs at Grizzlies - Emirates NBA Cup - Full Game Highlights" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<iframe src="https://www.youtube-nocookie.com/embed/YnqHfi-apZ4" title="Victor Wembanyama 40 PTS - NBA Cup Quarterfinal vs Mavericks" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
-<figcaption>8 Aralık, Memphis - San Antonio (NBA Cup): maçın özeti (YouTube). Açılmazsa <a href="https://www.youtube.com/watch?v=8H17RsAP5qU">YouTube'da izle</a>.</figcaption>
+<figcaption>4 Aralık, NBA Cup çeyrek finali: Wembanyama'nın Dallas'a karşı 40 sayılık gecesinden görüntüler (NBA, YouTube). Açılmazsa <a href="https://www.youtube.com/watch?v=YnqHfi-apZ4">YouTube'da izle</a>.</figcaption>
+</figure>
+
+<figure>
+<img src="https://commons.wikimedia.org/wiki/Special:FilePath/1_alperen_sengun.jpg?width=900" alt="Alperen Şengün Houston Rockets formasıyla" style="display:block;max-width:420px;width:100%;margin:0 auto;border-radius:14px">
+<figcaption>Houston'ın Alperen Şengün'ü (2023). Fotoğraf: Chensiyuan, <a href="https://commons.wikimedia.org/wiki/File:1_alperen_sengun.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>.</figcaption>
 </figure>
 
 **Houston** ise [Rockets yazısındaki](rockets-sengun-aralik-2026.html) 17-5'lik dereceyi
@@ -124,5 +134,7 @@ fazla gerisinde.
 ## Kaynaklar
 
 - [Basketball-Reference, 2026-27 NBA sıralaması](https://www.basketball-reference.com/leagues/NBA_2027_standings.html) (13 Aralık 2026 itibarıyla; sıralama, sayı farkı, SRS, ev-deplasman ve aylık dereceler)
-- [NBA, Spurs - Grizzlies NBA Cup maç özeti (YouTube)](https://www.youtube.com/watch?v=8H17RsAP5qU)
+- [NBA, Wembanyama'nın Mavericks'e karşı 40 sayısı (YouTube)](https://www.youtube.com/watch?v=YnqHfi-apZ4)
+- [NBA, Spurs - Grizzlies maç özeti (YouTube)](https://www.youtube.com/watch?v=8H17RsAP5qU) (bazı ülkelerde, Türkiye dahil, açılmayabilir)
+- Fotoğraflar: Wikimedia Commons ([Wembanyama](https://commons.wikimedia.org/wiki/File:Victor_Wembanyama_San_Antonio_Spurs_2025_NBA_Cup_(cropped).jpg), [Şengün](https://commons.wikimedia.org/wiki/File:1_alperen_sengun.jpg))
 - Önceki yazılar: [Rockets ve Alperen Şengün](rockets-sengun-aralik-2026.html), [Doğu Konferansı sıralaması](dogu-konferansi-aralik-2026.html)
