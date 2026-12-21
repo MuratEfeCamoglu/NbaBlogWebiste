@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spurs Batı&#x27;nın tepesinde: 24-6, ligin en iyi savunması ve üç guard&#x27;lı ilk beş · NBA Günlüğü</title>
+<meta name="description" content="San Antonio 24-6 ile Batı&#x27;nın lideri. Sayı farkında, SRS&#x27;te ve savunma reytinginde ligin bir numarası. Mitch Johnson&#x27;ın Fox, Castle ve Harper&#x27;ı birlikte başlattığı ilk beş 146 dakikada +30,7 net reyting topladı. Fox sakatlandıktan sonra da takım 5 maçta 4 galibiyet aldı.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* NBA Günlüğü (K-047): analiz sayfasıyla aynı renk ve başlık yazı tipi; okumak için yazı gövdesi
+   Newsreader. İmza öğesi: skor tabelası gibi tarih karoları, sezonun akışını gösteren dikey
+   bir çizgi üzerinde dizilir. Sayfa src/blog.py ile üretilir; elle düzenlemeyin. */
+:root {
+  --bg: #f4f6fb; --surface: #ffffff; --cam: rgb(255 255 255 / 0.72); --ink: #0b1430; --muted: #56617e;
+  --line: #dde3f0; --accent: #c9531a; --top: #ff6a2b; --court: #2a5bd7; --soft: #e9edf6;
+  --f-display: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --f-data: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --f-okuma: "Newsreader", Georgia, "Times New Roman", serif;
+  --golge: 15 23 42; --golge-a: 0.07;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1); --ease-yay: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --shadow-sm: 0 1px 2px 0 rgb(var(--golge) / var(--golge-a));
+  --shadow-md: 0 6px 16px -4px rgb(var(--golge) / calc(var(--golge-a) * 1.6)), 0 2px 4px -2px rgb(var(--golge) / var(--golge-a));
+  --damga: 72px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1022; --surface: #111a33; --cam: rgb(17 26 51 / 0.66); --ink: #e8edf7; --muted: #9aa6c2;
+    --line: #243050; --accent: #ff7a3d; --top: #ff7a3d; --court: #7ea6ff; --soft: #18223f;
+    --golge: 0 0 0; --golge-a: 0.35; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1022; --surface: #111a33; --cam: rgb(17 26 51 / 0.66); --ink: #e8edf7; --muted: #9aa6c2;
+  --line: #243050; --accent: #ff7a3d; --top: #ff7a3d; --court: #7ea6ff; --soft: #18223f;
+  --golge: 0 0 0; --golge-a: 0.35; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px;
+  line-height: 1.6; padding: 0 16px; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(90px);
+  width: 52vw; height: 52vw; top: -22vw; right: -18vw; opacity: 0.45;
+  background: color-mix(in srgb, var(--top) 26%, transparent);
+}
+a { color: var(--court); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--court); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; }
+
+/* Menü */
+nav.ust {
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 5; max-width: 760px; margin: 12px auto 0;
+  display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-md);
+}
+nav.ust a { text-decoration: none; font-weight: 600; font-size: 0.84rem; color: var(--muted); padding: 6px 12px; border-radius: 999px; white-space: nowrap; transition: color 150ms, background-color 250ms var(--ease-out); }
+nav.ust a:hover { color: var(--ink); background: var(--soft); }
+nav.ust .logo { font-family: var(--f-display); font-size: 0.8rem; color: var(--ink); margin-right: auto; display: inline-flex; align-items: center; gap: 8px; flex: none; }
+nav.ust .logo:hover { background: transparent; }
+/* Menü bağlantıları dar ekranda kendi içinde kayar; logo hep görünür. */
+.menu-linkler { display: flex; gap: 2px; align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.menu-linkler::-webkit-scrollbar { display: none; }
+nav.ust a.aktif { color: var(--ink); background: var(--soft); }
+nav.ust a.dis { color: var(--accent); }
+nav.ust .logo::before, .top {
+  content: ""; width: 14px; height: 14px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 35%, #ffb08a, var(--top) 60%, #c44a14);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--top) 18%, transparent);
+}
+.ilerleme { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 6; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--court), var(--top)); }
+
+main { max-width: 760px; margin: 0 auto; padding-block: 56px 40px; }
+
+/* ---- Ana sayfa (K-049): proje kartları + son notlar ---- */
+.bolum { margin-bottom: 44px; }
+.ay-baslik span a { color: var(--court); text-decoration: none; }
+.ay-baslik span a:hover { text-decoration: underline; }
+.projeler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.proje-kart {
+  position: relative; display: grid; gap: 8px; align-content: start; padding: 22px 20px 18px; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-sm);
+  color: var(--ink); text-decoration: none;
+  transition: transform 300ms var(--ease-out), border-color 200ms, box-shadow 300ms;
+}
+.proje-kart::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--court); }
+.proje-kart.dis::before { background: var(--top); }
+.proje-kart:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--top) 40%, var(--line)); box-shadow: var(--shadow-md); }
+.proje-etiket { font: 500 0.68rem var(--f-data); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.proje-kart h3 { font-size: 1.15rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.proje-kart p { margin: 0; font-family: var(--f-okuma); font-size: 1.04rem; line-height: 1.5; color: var(--muted); }
+.proje-git { margin-top: 6px; font-weight: 600; font-size: 0.8rem; color: var(--accent); }
+.proje-kart:not(.dis) .proje-git { color: var(--court); }
+.yazi-sayfa main { max-width: 720px; }
+
+/* ---- Liste ---- */
+.blog-bas { display: grid; gap: 16px; margin-bottom: 44px; }
+.ust-etiket {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px; color: var(--accent);
+  font-family: var(--f-data); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--top) 35%, var(--line));
+  background: color-mix(in srgb, var(--top) 8%, transparent);
+}
+.ust-etiket::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--top); }
+.blog-bas h1 { font-size: clamp(2.3rem, 7vw, 4rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.03em; }
+.vurgu { background: linear-gradient(100deg, var(--top), #ffb36b 45%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.giris { margin: 0; max-width: 52ch; font-family: var(--f-okuma); font-size: 1.22rem; line-height: 1.5; color: var(--muted); }
+.sayac { margin: 0; font-family: var(--f-data); font-size: 0.78rem; color: var(--muted); letter-spacing: 0.02em; }
+.sayac b { color: var(--ink); font-weight: 600; }
+.suzgec { display: flex; flex-wrap: wrap; gap: 6px; }
+.suzgec button {
+  font: 500 0.76rem var(--f-data); color: var(--muted); background: var(--cam); cursor: pointer;
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 32px;
+  transition: color 150ms, background-color 200ms var(--ease-out), border-color 200ms;
+}
+.suzgec button:hover { color: var(--ink); border-color: color-mix(in srgb, var(--court) 40%, var(--line)); }
+.suzgec button.aktif { color: var(--surface); background: var(--ink); border-color: var(--ink); }
+
+.ay-grup { margin-bottom: 18px; }
+.ay-grup[hidden] { display: none; }
+.ay-baslik {
+  display: flex; align-items: center; gap: 12px; font-family: var(--f-data); font-weight: 500; font-size: 0.72rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px;
+}
+.ay-baslik::after { content: ""; flex: 1; height: 1px; background: var(--line); order: 1; }
+.ay-baslik span { order: 2; letter-spacing: 0.06em; text-transform: none; }
+ol.yazilar { list-style: none; margin: 0; padding: 0; position: relative; }
+/* Sezon çizgisi: tarih karolarının ortasından geçen dikey çizgi */
+ol.yazilar::before {
+  content: ""; position: absolute; top: 14px; bottom: 14px; left: calc(var(--damga) / 2 - 1px); width: 2px;
+  background: linear-gradient(var(--line), color-mix(in srgb, var(--top) 35%, var(--line)), var(--line));
+}
+.yazi-kart { display: grid; grid-template-columns: var(--damga) minmax(0, 1fr); gap: 22px; padding: 16px 0; position: relative; }
+.yazi-kart[hidden] { display: none; }
+.damga {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; width: var(--damga);
+  height: calc(var(--damga) + 6px); background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow-sm); overflow: hidden; font-variant-numeric: tabular-nums;
+  transition: background-color 250ms var(--ease-out), border-color 250ms, transform 300ms var(--ease-yay);
+}
+.damga::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--top); }
+.damga .gun { font-family: var(--f-display); font-weight: 700; font-size: 1.65rem; line-height: 1; letter-spacing: -0.03em; }
+.damga .ay, .damga .hafta { font-family: var(--f-data); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); line-height: 1.3; }
+.damga .ay { margin-top: 4px; }
+.yazi-kart:hover .damga { background: var(--ink); border-color: var(--ink); transform: translateY(-2px) rotate(-2deg); }
+.yazi-kart:hover .damga .gun { color: var(--top); }
+.yazi-kart:hover .damga .ay, .yazi-kart:hover .damga .hafta { color: color-mix(in srgb, var(--surface) 75%, transparent); }
+.yazi-govde { display: grid; gap: 8px; align-content: start; padding-top: 4px; min-width: 0; }
+.yazi-govde h3 { font-size: 1.22rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.yazi-govde h3 a { color: var(--ink); text-decoration: none; background: linear-gradient(var(--top), var(--top)) 0 100% / 0 2px no-repeat; transition: background-size 350ms var(--ease-out), color 150ms; }
+.yazi-govde h3 a:hover { background-size: 100% 2px; }
+.yazi-govde h3 a::after { content: ""; position: absolute; inset: 0; }
+.ozet { margin: 0; font-family: var(--f-okuma); font-size: 1.08rem; line-height: 1.55; color: var(--muted); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; position: relative; z-index: 1; }
+.mac {
+  font: 600 0.72rem var(--f-data); letter-spacing: 0.08em; text-transform: uppercase; color: #fff;
+  background: #0b1430; border-radius: 6px; padding: 4px 9px; box-shadow: inset 0 -2px 0 var(--top);
+}
+.etiket-cip { font: 500 0.72rem var(--f-data); color: var(--court); background: color-mix(in srgb, var(--court) 9%, transparent); text-decoration: none; border-radius: 999px; padding: 3px 9px; }
+.etiket-cip:hover { background: color-mix(in srgb, var(--court) 18%, transparent); }
+.sure { font: 400 0.72rem var(--f-data); color: var(--muted); }
+.taslak-cip { margin-left: 8px; vertical-align: middle; font: 600 0.62rem var(--f-data); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); border: 1px dashed var(--accent); border-radius: 4px; padding: 1px 6px; }
+
+.bos {
+  display: grid; justify-items: center; gap: 10px; text-align: center; padding: 56px 20px;
+  background: var(--cam); border: 1px dashed var(--line); border-radius: 22px;
+}
+.bos .top { width: 40px; height: 40px; animation: sek 1.6s var(--ease-out) infinite; }
+.bos h2 { font-size: 1.3rem; }
+.bos p { margin: 0; color: var(--muted); font-family: var(--f-okuma); font-size: 1.1rem; }
+@keyframes sek { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-14px); } 60% { transform: translateY(0) scaleY(0.92); } }
+
+/* ---- Yazı ---- */
+.geri { display: inline-block; font: 500 0.78rem var(--f-data); color: var(--muted); text-decoration: none; margin-bottom: 26px; }
+.geri:hover { color: var(--ink); }
+.taslak-serit { margin: 0 0 22px; font: 600 0.74rem var(--f-data); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); border: 1px dashed var(--accent); border-radius: 10px; padding: 8px 12px; }
+.yazi-bas { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: center; margin-bottom: 30px; }
+.damga.buyuk { --damga: 92px; }
+.damga.buyuk .gun { font-size: 2.2rem; }
+.yazi-bas-metin { display: grid; gap: 10px; min-width: 0; }
+.tarih-satir { margin: 0; font: 400 0.78rem var(--f-data); color: var(--muted); }
+.yazi-bas h1 { font-size: clamp(1.8rem, 4.6vw, 2.9rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; }
+.kapak { margin: 0 0 34px; }
+.kapak img { display: block; width: 100%; max-height: 460px; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-md); }
+.metin { font-family: var(--f-okuma); font-size: 1.2rem; line-height: 1.75; }
+.metin > * { margin: 0 0 1.05em; max-width: 66ch; }
+.metin > p:first-child::first-letter {
+  float: left; font-family: var(--f-display); font-weight: 700; font-size: 3.2em; line-height: 0.82;
+  margin: 0.08em 0.1em 0 0; color: var(--accent);
+}
+.metin h2 { font-size: 1.38rem; font-weight: 600; line-height: 1.25; margin: 1.9em 0 0.6em; letter-spacing: -0.01em; }
+.metin h3 { font-size: 1.1rem; font-weight: 600; margin: 1.6em 0 0.5em; }
+.metin blockquote { margin: 1.6em 0; padding: 0.2em 0 0.2em 20px; border-left: 3px solid var(--top); font-style: italic; font-size: 1.32rem; line-height: 1.5; color: var(--ink); }
+.metin blockquote p { margin: 0; }
+.metin ul, .metin ol { padding-left: 1.3em; }
+.metin li { margin-bottom: 0.35em; }
+.metin li::marker { color: var(--top); }
+.metin img { max-width: 100%; height: auto; border-radius: 14px; }
+.metin code { font-family: var(--f-data); font-size: 0.82em; background: var(--soft); border-radius: 5px; padding: 0.1em 0.35em; }
+.metin pre { font-size: 0.9rem; overflow-x: auto; background: var(--soft); border-radius: 12px; padding: 14px 16px; line-height: 1.5; }
+.metin pre code { background: none; padding: 0; }
+.metin hr { border: 0; margin: 2.2em auto; text-align: center; max-width: none; }
+.metin hr::before { content: "●  ●  ●"; color: var(--top); font-size: 0.6rem; letter-spacing: 0.4em; }
+.metin table { border-collapse: collapse; font-family: var(--f-body); font-size: 0.9rem; display: block; overflow-x: auto; }
+.metin th, .metin td { border-bottom: 1px solid var(--line); padding: 7px 12px; text-align: left; }
+.metin th { font-family: var(--f-data); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.komsu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 52px; padding-top: 26px; border-top: 1px solid var(--line); }
+.komsu a {
+  display: grid; gap: 4px; text-decoration: none; color: var(--ink); padding: 14px 16px; border-radius: 16px;
+  background: var(--cam); border: 1px solid var(--line); transition: transform 300ms var(--ease-out), border-color 200ms, box-shadow 300ms;
+}
+.komsu a:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--top) 40%, var(--line)); box-shadow: var(--shadow-md); }
+.komsu a span { font: 500 0.7rem var(--f-data); color: var(--muted); letter-spacing: 0.04em; }
+.komsu a b { font-family: var(--f-display); font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
+.komsu .sonraki { text-align: right; }
+
+footer { max-width: 760px; margin: 0 auto; padding: 26px 0 40px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 0.82rem; color: var(--muted); }
+
+/* Hareket: yüklenince başlık ve kartlar sırayla gelir; kaydırınca yazı paragrafları belirir. */
+@media (prefers-reduced-motion: no-preference) {
+  .hareket .blog-bas > *, .hareket .yazi-bas, .hareket .kapak { animation: gel 700ms var(--ease-out) both; }
+  .hareket .blog-bas > :nth-child(2) { animation-delay: 80ms; }
+  .hareket .blog-bas > :nth-child(3) { animation-delay: 160ms; }
+  .hareket .blog-bas > :nth-child(n + 4) { animation-delay: 240ms; }
+  .hareket .kapak { animation-delay: 140ms; }
+  .hareket .proje-kart { animation: gel 700ms var(--ease-out) both; animation-delay: calc(200ms + var(--i, 0) * 80ms); }
+  .hareket .yazi-kart, .hareket .metin > * { opacity: 0; transform: translateY(14px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
+  .hareket .yazi-kart.gorundu, .hareket .metin > .gorundu { opacity: 1; transform: none; }
+  .hareket .yazi-kart.gorundu .damga { animation: damga 650ms var(--ease-yay) both; animation-delay: calc(var(--g, 0) * 70ms); }
+}
+@media (prefers-reduced-motion: reduce) { .bos .top { animation: none; } }
+@keyframes gel { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes damga { from { transform: scale(0.6) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 640px) {
+  :root { --damga: 58px; }
+  body { font-size: 15px; }
+  main { padding-block: 36px 28px; }
+  .yazi-kart { gap: 14px; }
+  .projeler { grid-template-columns: minmax(0, 1fr); }
+  nav.ust .logo-metin { display: none; }
+  nav.ust { gap: 2px; }
+  nav.ust a { padding: 6px 7px; }
+  nav.ust .ok { display: none; }
+  .damga .gun { font-size: 1.32rem; }
+  .yazi-govde h3 { font-size: 1.08rem; }
+  .damga.buyuk { --damga: 70px; }
+  .damga.buyuk .gun { font-size: 1.7rem; }
+  .yazi-bas { gap: 16px; }
+  .metin { font-size: 1.12rem; }
+  .komsu { grid-template-columns: minmax(0, 1fr); }
+  .komsu .sonraki { text-align: left; }
+}
+@media print {
+  nav.ust, .ilerleme, .suzgec, .komsu { display: none; }
+  .hareket .yazi-kart, .hareket .metin > * { opacity: 1 !important; transform: none !important; }
+}
+</style>
+</head>
+<body class="yazi-sayfa">
+<div class="ilerleme" aria-hidden="true"></div>
+<nav class="ust" aria-label="Site">
+  <a class="logo" href="../index.html"><span class="logo-metin">NBA Projeleri</span></a>
+  <div class="menu-linkler"><a href="../blog/index.html" class="aktif" aria-current="page">Günlük</a><a href="../ucluk-devrimi.html">Üçlük Devrimi</a><a href="../fantezi/index.html">Fantezi</a><a href="../altust">Alt/Üst</a></div>
+</nav>
+<main>
+<article class="yazi">
+<a class="geri" href="index.html">← Günlük</a>
+<header class="yazi-bas">
+<time class="damga buyuk" datetime="2026-12-21"><span class="gun">21</span><span class="ay">Ara 2026</span><span class="hafta">Paz</span></time>
+<div class="yazi-bas-metin">
+<p class="tarih-satir">21 Aralık 2026, Pazartesi · 6 dk okuma</p>
+<h1>Spurs Batı&#x27;nın tepesinde: 24-6, ligin en iyi savunması ve üç guard&#x27;lı ilk beş</h1>
+<div class="meta"><span class="mac" title="Maç">NOP 96 - 109 SAS</span><a class="etiket-cip" href="index.html#etiket=Spurs">#Spurs</a><a class="etiket-cip" href="index.html#etiket=Bat%C4%B1%20Konferans%C4%B1">#Batı Konferansı</a><a class="etiket-cip" href="index.html#etiket=Victor%20Wembanyama">#Victor Wembanyama</a><a class="etiket-cip" href="index.html#etiket=Stephon%20Castle">#Stephon Castle</a><a class="etiket-cip" href="index.html#etiket=Dylan%20Harper">#Dylan Harper</a><a class="etiket-cip" href="index.html#etiket=De%27Aaron%20Fox">#De&#x27;Aaron Fox</a><a class="etiket-cip" href="index.html#etiket=ilk%20be%C5%9F">#ilk beş</a><a class="etiket-cip" href="index.html#etiket=sezon%20notu">#sezon notu</a></div>
+</div></header>
+<figure class="kapak"><img src="gorseller/spurs-kapak.png" alt="" decoding="async"></figure>
+<div class="metin"><p>San Antonio, 20 Aralık'ta New Orleans'ı deplasmanda <strong>109-96</strong> yendi ve dereceyi <strong>24-6</strong>'ya
+taşıdı. Victor Wembanyama 27 sayı, 12 ribaund ve 4 blokla sezonun 23. double-double'ını yaptı;
+Julian Champagnie 24, Devin Vassell 21 sayıyla ona eşlik etti. Bu, son beş maçtaki dördüncü
+galibiyetti ve hepsi takımın en önemli guard'larından biri olmadan geldi.</p>
+<p>Bu yazıda iki şeye bakıyorum: Spurs Batı'nın tepesine nasıl oturdu ve bunun arkasındaki en
+ilginç tercih, yani <strong>üç guard'lı ilk beş</strong>.</p>
+<figure>
+<div style="position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000">
+<iframe src="https://www.youtube-nocookie.com/embed/uTfR_twEUdM" title="San Antonio Spurs vs New Orleans Pelicans Full Game Highlights - December 20, 2026" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<figcaption>20 Aralık, Pelicans 96 - 109 Spurs: maçın özeti (GAMETIME HIGHLIGHTS, YouTube). Açılmazsa <a href="https://www.youtube.com/watch?v=uTfR_twEUdM">YouTube'da izle</a>.</figcaption>
+</figure>
+
+<h2>Batı'nın tepesi</h2>
+<p><a href="bati-konferansi-aralik-2026.html">Batı yazısında</a> Spurs 20-5'ti ve Houston yarım maç
+gerideydi. Bir hafta sonra tablo biraz değişti: Rockets geriye düştü, Lakers yükseldi. 20 Aralık
+sabahı (Pelicans maçından önce) Batı'nın ilk altısı şöyleydi:</p>
+<table>
+<thead>
+<tr>
+  <th>Sıra</th>
+  <th>Takım</th>
+  <th>G-M</th>
+  <th>Fark (maç)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>San Antonio Spurs</td>
+  <td>23-6</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>Los Angeles Lakers</td>
+  <td>22-6</td>
+  <td>0,5</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>Houston Rockets</td>
+  <td>21-7</td>
+  <td>1,5</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>Minnesota Timberwolves</td>
+  <td>20-9</td>
+  <td>3</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>Memphis Grizzlies</td>
+  <td>19-10</td>
+  <td>4</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>Portland Trail Blazers</td>
+  <td>17-11</td>
+  <td>5,5</td>
+</tr>
+</tbody>
+</table>
+<p>Spurs o gece kazanarak 24-6'ya çıktı. Fark yarım maç gibi görünse de takımların gerçek gücünü
+ölçen sayılarda Spurs açık ara önde. Basketball-Reference'a göre (29 maç):</p>
+<ul>
+<li><strong>Maç başı sayı farkı +9,83</strong>, ligin en iyisi.</li>
+<li><strong>SRS 9,07</strong>, yani rakip gücüne göre düzeltilmiş sayı farkında da ligin en iyisi.</li>
+<li><strong>Savunma reytingi 108,0</strong>, ligin en iyisi. Hücum reytingi 118,0 ile 5. sırada.</li>
+</ul>
+<p>Spurs'ün kimliği savunma. Rakipler Spurs'e karşı ikilikte %49,6 atıyor (ligin en düşüğü), Spurs
+maç başı 6,6 blokla ligde birinci, rakiplere en az serbest atış veren ve savunma ribaundunun en
+büyük payını alan takım da Spurs. Bunların merkezinde Wembanyama var: maç başı 32,0 sayı, 12,6
+ribaund ve 3,7 blok, PER 37,1.</p>
+<p>İlginç olan tarafı hücumdaki zayıflık. Takım şutlarının %41,5'i üçlük, ama isabet <strong>%34,0</strong> ile
+ligde 23. sırada. İkilikte ise %55,3 ile 8. sırada. Yani Spurs hücumda pota çevresinden besleniyor,
+dış şut ise hâlâ açık bir soru. Üç guard'lı sistemi anlamak için de buradan başlamak gerekiyor.</p>
+<h2>Üç guard'lı sistem</h2>
+<p>Geçen sezon 62-20 bitirip Batı'yı kazanan, finalde Knicks'e kaybeden Spurs, bu sezon
+Mitch Johnson'ın elinde farklı bir ilk beşle başladı: <strong>De'Aaron Fox, Stephon Castle, Dylan
+Harper, Devin Vassell ve Victor Wembanyama</strong>. Geçen sezon Wembanyama, Castle, Harper ve Fox
+dörtlüsü normal sezonda birlikte yalnızca 8 dakika, playoff'ta 28 dakika oynamıştı. 2025 draftının
+2 numarası Harper, çaylak sezonunu 11,8 sayı ortalamasıyla kenardan gelerek geçirmişti.</p>
+<p>Üç top taşıyıcıyı aynı anda sahaya sürmek klasik bir tercih değil; boy ve savunmada kayıp
+beklenir. Spurs'te tam tersi oldu. ESPN'in 4 Aralık itibarıyla verdiği rakamlara göre bu ilk beş
+<strong>146 dakikada rakiplerini 100 sayı geçti</strong>: 100 hücumda 122,1 sayı atıp 91,4 sayı yedi, net
+reyting <strong>+30,7</strong>. En az 60 dakika oynamış beşliler arasında ligin en iyisiydi.</p>
+<p><img loading="lazy" decoding="async" src="gorseller/spurs-ilk-bes.svg" alt="Spurs ilk beşi 100 hücumda 122,1 sayı atıp 91,4 yiyor (net +30,7); Spurs sezon genelinde 118,0 atıp 108,0 yiyor (net +10,0)" /></p>
+<p>Wembanyama Cup çeyrek finalinden sonra bunu açıkça söyledi: <em>&quot;Ligin en iyi ilk beşine sahip
+olduğumuzu hissediyoruz.&quot;</em> Johnson'ın gerekçesi daha sadeydi: <em>&quot;Onlar en iyi oyuncularımızdan
+üçü.&quot;</em> Beşin beşinci parçası Vassell'i ise Harper &quot;İsviçre çakısı&quot; diye tarif ediyor: hem
+şutör hem kanat savunmacısı olarak üç guard'ın arasındaki boşlukları dolduruyor.</p>
+<figure>
+<img loading="lazy" decoding="async" src="https://commons.wikimedia.org/wiki/Special:FilePath/Dylan_Harper_in_2026_Western_Conference_Finals.jpg?width=900" alt="Dylan Harper, 2026 Batı Konferansı finalinde Spurs formasıyla" style="display:block;max-width:520px;width:100%;margin:0 auto;border-radius:14px">
+<figcaption>Dylan Harper, 2026 Batı Konferansı finali. Fotoğraf: Petsbikes, <a href="https://commons.wikimedia.org/wiki/File:Dylan_Harper_in_2026_Western_Conference_Finals.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>.</figcaption>
+</figure>
+
+<h3>Üç guard, üç farklı rol</h3>
+<p>Sistemi çalıştıran şey, üç guard'ın aynı işi yapmaması:</p>
+<ul>
+<li><strong>Harper skorer.</strong> 19,1 sayıyla takımın ikinci skoreri. İkilikte %59,5 atıyor ve şutlarının
+%34,4'ünü potaya 3 feet'ten (yaklaşık 1 metre) yakın mesafeden alıyor. Üçlüğü (%29,6) henüz güvenilir değil.</li>
+<li><strong>Castle oyun kurucu ve şutör.</strong> Maç başı 6,9 asistle takımın asist lideri ve en büyük
+gelişimi dış şutta gösterdi (aşağıda).</li>
+<li><strong>Fox geri çekildi.</strong> 12,7 sayı, 5,8 asist. CBS Sports'a göre kariyerinin en az şutunu
+(maç başı 9,2) atıyor ve çaylak sezonundan beri en düşük sayı ortalamasında. Buna karşın
+serbest atış çizgisine gitme oranı (FTr 0,438) yüksek; topu daha az tutup daha verimli oynuyor.</li>
+</ul>
+<p><img loading="lazy" decoding="async" src="gorseller/spurs-uc-guard.svg" alt="Harper, Castle ve Fox'un maç başına sayı, asist, üçlük isabeti ve TS% karşılaştırması" /></p>
+<p>Sistemin en iyi gecesi 4 Aralık'taki Dallas deplasmanıydı (Cup çeyrek finali, 129-122).
+Wembanyama 40, Harper 31 sayı attı (12'si son çeyrekte); Fox 19 sayı, 10 ribaund ve <strong>13 asisti
+sıfır top kaybıyla</strong> yaptı. 108-108'den sonra Spurs maçı 17-4'lük bir seriyle kopardı. Bu maçın
+görüntüleri <a href="bati-konferansi-aralik-2026.html">Batı yazısında</a> var. İki gün önce Toronto'ya karşı
+ise Wembanyama ve Harper birlikte 65 sayı attı:</p>
+<figure>
+<div style="position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000">
+<iframe src="https://www.youtube-nocookie.com/embed/zTMqOualopo" title="Victor Wembanyama (34 PTS) &amp; Dylan Harper (31 PTS) Combine for 65 PTS in Win Over Raptors" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<figcaption>2 Aralık, Spurs 120 - 109 Raptors: Wembanyama 34, Harper 31 sayı (NBA, YouTube). Açılmazsa <a href="https://www.youtube.com/watch?v=zTMqOualopo">YouTube'da izle</a>.</figcaption>
+</figure>
+
+<h3>Castle'ın üçlüğü</h3>
+<p>Üç guard'lı bir beşlinin en büyük riski spacing: savunma şut atmayan guard'ı bırakıp
+Wembanyama'nın etrafına kalabalık yapar. Knicks geçen sezonun finalinde tam olarak bunu yaptı.
+Castle bu sezon tam bu noktada değişti. CBS Sports'a göre ilk iki sezonunda maç başı 3,9 üçlük
+deneyip %30,5 atıyordu. Bu sezon 6,1 deneme ile <strong>%38,8</strong> atıyor.</p>
+<p><img loading="lazy" decoding="async" src="gorseller/spurs-castle-ucluk.svg" alt="Castle'ın üçlük isabeti: ilk iki sezon %30,5 (maç başı 3,9 deneme), 2026-27'de %38,8 (6,1 deneme)" /></p>
+<figure>
+<img loading="lazy" decoding="async" src="https://commons.wikimedia.org/wiki/Special:FilePath/Stephon_Castle_in_2026_Western_Conference_Finals_(cropped).jpg?width=900" alt="Stephon Castle, 2026 Batı Konferansı finalinde Spurs formasıyla" style="display:block;max-width:360px;width:100%;margin:0 auto;border-radius:14px">
+<figcaption>Stephon Castle, 2026 Batı Konferansı finali. Fotoğraf: Petsbikes, <a href="https://commons.wikimedia.org/wiki/File:Stephon_Castle_in_2026_Western_Conference_Finals_(cropped).jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>.</figcaption>
+</figure>
+
+<p>Bu yine de tek başına sorunu çözmüyor. Harper ve Fox'un üçlükleri %30'un altında, takımın
+genel isabeti ligin alt üçte birinde. Champagnie'nin şutlarının %82,7'si üçlük ve %37,3 atıyor;
+yani dış şut yükünü kenardan gelen oyuncular taşıyor.</p>
+<h2>Fox'suz Spurs: 5 maçta 4 galibiyet</h2>
+<p>Sistemin ilk sınavı erken geldi. Fox, 11 Aralık'taki NBA Cup finalinde (Boston'a 94-84 yenilgi)
+sağ arka adalesinden sakatlandı ve 14 Aralık'ta birkaç hafta sahalardan uzak kalacağı açıklandı.
+Keldon Johnson da arka adale sakatlığıyla birkaç hafta yok. Tobias Harris ise baldır sakatlığından
+dönüp 13 Aralık'ta Spurs formasıyla ilk maçına çıktı.</p>
+<p>Fox'suz geçen maçlar:</p>
+<table>
+<thead>
+<tr>
+  <th>Tarih</th>
+  <th>Rakip</th>
+  <th>Sonuç</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>13 Aralık</td>
+  <td>LA Clippers</td>
+  <td>G 111-106 (uzatma)</td>
+</tr>
+<tr>
+  <td>15 Aralık</td>
+  <td>@ Cleveland</td>
+  <td>G 117-113</td>
+</tr>
+<tr>
+  <td>16 Aralık</td>
+  <td>@ Toronto</td>
+  <td>G 106-93</td>
+</tr>
+<tr>
+  <td>18 Aralık</td>
+  <td>Chicago</td>
+  <td>M 107-111</td>
+</tr>
+<tr>
+  <td>20 Aralık</td>
+  <td>@ New Orleans</td>
+  <td>G 109-96</td>
+</tr>
+</tbody>
+</table>
+<p>Clippers maçı bu serinin en çılgın gecesiydi: Spurs 24 sayı geriden geldi, Wembanyama 46 sayı,
+15 ribaund, 8 asistle maçı uzatmaya taşıdı. Harper de o gece ayak bileği sakatlığı yüzünden yoktu.
+İki guard eksikken bile kazanmak, Spurs'ün sadece ilk beşe bağlı olmadığını gösteriyor.</p>
+<p>CBS Sports bu dönemi daha büyük bir soruya bağlıyor: Fox'un sözleşmesinde 3 yıl ve 171 milyon
+dolar kaldı. Castle ve Harper'ın Fox'suz da takımı taşıyabildiği her maç, takas konuşmalarını
+biraz daha yüksek sesle yaptırabilir. Şimdilik bu bir spekülasyon; Spurs'ten bu yönde bir açıklama
+yok.</p>
+<h2>Ne izlemeli?</h2>
+<ol>
+<li><strong>Lakers ile zirve yarışı.</strong> Fark yarım maç. Spurs'ün sayı farkı ve SRS avantajı büyük, ama
+Fox dönene kadar rotasyon dar.</li>
+<li><strong>Fox dönünce ilk beş.</strong> +30,7'lik beşli yeniden kurulacak mı, yoksa Johnson Fox'u kenardan
+mı getirecek? Castle ve Harper'ın Fox'suz performansı bu kararı etkileyebilir.</li>
+<li><strong>Üçlük isabeti.</strong> %34'lük takım isabeti playoff'ta, geçen finaldeki gibi, hedef haline
+gelebilir. Castle'ın %38,8'i kalıcı mı?</li>
+<li><strong>Sıradaki maç:</strong> 21 Aralık Pazartesi, evde Milwaukee.</li>
+</ol>
+<h2>Kaynaklar</h2>
+<ul>
+<li><a href="https://www.basketball-reference.com/teams/SAS/2027.html">Basketball-Reference, San Antonio Spurs 2026-27</a> (18 Aralık itibarıyla, 29 maç; takım ve oyuncu istatistikleri, sakatlık raporu)</li>
+<li><a href="https://www.basketball-reference.com/leagues/NBA_2027_standings.html">Basketball-Reference, 2026-27 NBA sıralaması</a> (20 Aralık sabahı)</li>
+<li><a href="https://www.espn.com/nba/recap/_/gameId/401910155">ESPN, Pelicans - Spurs maç özeti, 20 Aralık</a></li>
+<li><a href="https://www.espn.com/nba/story/_/id/50690481/victor-wembanyama-calls-spurs-starting-five-nba-best-nba-cup-win">ESPN, Wembanyama: Spurs'ün ilk beşi NBA'in en iyisi</a></li>
+<li><a href="https://www.expressnews.com/sports/spurs/article/how-spurs-starting-five-pretty-unstoppable-22566459.php">San Antonio Express-News, Spurs'ün ilk beşi neden durdurulamıyor</a></li>
+<li><a href="https://www.cbssports.com/nba/news/spurs-future-dylan-harper-stephon-castle-life-without-deaaron-fox/">CBS Sports, Fox'suz Spurs: Harper ve Castle</a></li>
+<li><a href="https://www.youtube.com/watch?v=uTfR_twEUdM">GAMETIME HIGHLIGHTS, Spurs - Pelicans maç özeti (YouTube)</a></li>
+<li><a href="https://www.youtube.com/watch?v=zTMqOualopo">NBA, Wembanyama ve Harper Raptors'a 65 sayı attı (YouTube)</a></li>
+<li><a href="https://www.youtube.com/watch?v=YnqHfi-apZ4">NBA, Wembanyama'nın Mavericks'e karşı 40 sayısı (YouTube)</a></li>
+<li>Fotoğraflar: Wikimedia Commons (<a href="https://commons.wikimedia.org/wiki/File:Dylan_Harper_in_2026_Western_Conference_Finals.jpg">Harper</a>, <a href="https://commons.wikimedia.org/wiki/File:Stephon_Castle_in_2026_Western_Conference_Finals_(cropped).jpg">Castle</a>)</li>
+<li>Önceki yazılar: <a href="bati-konferansi-aralik-2026.html">Batı Konferansı sıralaması</a>, <a href="rockets-sengun-aralik-2026.html">Rockets ve Alperen Şengün</a></li>
+</ul>
+</div>
+<nav class="komsu" aria-label="Diğer yazılar">
+<a class="onceki" href="dogu-konferansi-aralik-2026.html"><span>← Önceki not</span><b>Doğu Konferansı sıralaması: Lider Sixers, ama en güçlü takım Boston mu?</b></a>
+<span class="sonraki bos-komsu" aria-hidden="true"></span>
+</nav></article>
+</main>
+<footer>
+  <span>NBA Günlüğü · kişisel notlar; analiz sayfasındaki veriye dayalı denetimler bu yazılara uygulanmaz.</span><a href="../index.html">Ana sayfaya dön</a>
+</footer>
+<script>
+(function () {
+  const kok = document.documentElement;
+  const azHareket = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!azHareket && "IntersectionObserver" in window) {
+    kok.classList.add("hareket");
+    const gozcu = new IntersectionObserver(girdiler => {
+      let sira = 0;
+      girdiler.forEach(g => {
+        if (!g.isIntersecting) return;
+        g.target.style.setProperty("--g", sira);
+        g.target.style.transitionDelay = (sira++ * 70) + "ms";
+        g.target.classList.add("gorundu");
+        gozcu.unobserve(g.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".yazi-kart, .metin > *").forEach(e => gozcu.observe(e));
+  }
+
+  /* Okuma ilerlemesi (yalnızca yazı sayfasında) */
+  const cubuk = document.querySelector(".ilerleme");
+  if (document.body.classList.contains("yazi-sayfa") && cubuk) {
+    let bekliyor = false;
+    const guncelle = () => {
+      bekliyor = false;
+      const max = kok.scrollHeight - kok.clientHeight;
+      cubuk.style.transform = `scaleX(${max > 0 ? Math.min(1, kok.scrollTop / max) : 0})`;
+    };
+    addEventListener("scroll", () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } }, { passive: true });
+    guncelle();
+  }
+
+  /* Etiket süzgeci: #etiket=... bağlantısıyla da açılır */
+  const suzgec = document.querySelector(".suzgec");
+  if (!suzgec) return;
+  const kartlar = [...document.querySelectorAll(".yazi-kart")];
+  function suz(etiket) {
+    suzgec.querySelectorAll("button").forEach(b => {
+      const etkin = b.dataset.etiket === etiket;
+      b.classList.toggle("aktif", etkin);
+      b.setAttribute("aria-pressed", etkin ? "true" : "false");
+    });
+    kartlar.forEach(k => { k.hidden = !!etiket && !k.dataset.etiketler.split("|").includes(etiket); if (!k.hidden) k.classList.add("gorundu"); });
+    document.querySelectorAll(".ay-grup").forEach(g => {
+      const n = g.querySelectorAll(".yazi-kart:not([hidden])").length;
+      g.hidden = n === 0;
+      g.querySelector(".ay-baslik span").textContent = n + " yazı";
+    });
+    const yeni = etiket ? "#etiket=" + encodeURIComponent(etiket) : location.pathname + location.search;
+    history.replaceState(null, "", yeni);
+  }
+  suzgec.addEventListener("click", e => { const b = e.target.closest("button"); if (b) suz(b.dataset.etiket); });
+  const m = location.hash.match(/^#etiket=(.+)$/);
+  if (m) {
+    const etiket = decodeURIComponent(m[1]);
+    if ([...suzgec.querySelectorAll("button")].some(b => b.dataset.etiket === etiket)) suz(etiket);
+  }
+})();
+</script>
+</body>
+</html>
