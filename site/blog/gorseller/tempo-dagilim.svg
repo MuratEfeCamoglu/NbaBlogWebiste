@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Tempo ve net reyting, 2026-27</title>
+<desc id="d">Her nokta bir takım. Yatay eksen tempo, dikey eksen net reyting. İkisi arasındaki korelasyon −0,18: tempo ile başarı arasında belirgin bir ilişki yok.</desc>
+<rect width="720" height="500" rx="18" fill="#0a1022"/>
+<text x="30" y="38" fill="#e8edf7" font-size="20" font-weight="700">Hızlı oynamak kazandırıyor mu?</text>
+<line x1="80" x2="690" y1="367.7" y2="367.7" stroke="#243050"/><text x="72" y="371.7" fill="#9aa6c2" font-size="11" text-anchor="end">−10</text>
+<line x1="80" x2="690" y1="302.3" y2="302.3" stroke="#243050"/><text x="72" y="306.3" fill="#9aa6c2" font-size="11" text-anchor="end">−5</text>
+<line x1="80" x2="690" y1="171.5" y2="171.5" stroke="#243050"/><text x="72" y="175.5" fill="#9aa6c2" font-size="11" text-anchor="end">+5</text>
+<line x1="80" x2="690" y1="106.2" y2="106.2" stroke="#243050"/><text x="72" y="110.2" fill="#9aa6c2" font-size="11" text-anchor="end">+10</text>
+<line x1="176.3" x2="176.3" y1="80" y2="420" stroke="#243050"/><text x="176.3" y="438" fill="#9aa6c2" font-size="11" text-anchor="middle">94</text>
+<line x1="304.7" x2="304.7" y1="80" y2="420" stroke="#243050"/><text x="304.7" y="438" fill="#9aa6c2" font-size="11" text-anchor="middle">96</text>
+<line x1="433.2" x2="433.2" y1="80" y2="420" stroke="#243050"/><text x="433.2" y="438" fill="#9aa6c2" font-size="11" text-anchor="middle">98</text>
+<line x1="561.6" x2="561.6" y1="80" y2="420" stroke="#243050"/><text x="561.6" y="438" fill="#9aa6c2" font-size="11" text-anchor="middle">100</text>
+<line x1="690.0" x2="690.0" y1="80" y2="420" stroke="#243050"/><text x="690.0" y="438" fill="#9aa6c2" font-size="11" text-anchor="middle">102</text>
+<line x1="80" x2="690" y1="236.9" y2="236.9" stroke="#9aa6c2"/><text x="72" y="240.9" fill="#9aa6c2" font-size="11" text-anchor="end">0</text><line x1="426.7" x2="426.7" y1="80" y2="420" stroke="#f5b83d" stroke-dasharray="4 4"/>
+<text x="88" y="96" fill="#9aa6c2" font-size="12" font-style="italic" text-anchor="start">yavaş ve iyi</text>
+<text x="682" y="96" fill="#9aa6c2" font-size="12" font-style="italic" text-anchor="end">hızlı ve iyi</text>
+<text x="88" y="412" fill="#9aa6c2" font-size="12" font-style="italic" text-anchor="start">yavaş ve kötü</text>
+<text x="682" y="412" fill="#9aa6c2" font-size="12" font-style="italic" text-anchor="end">hızlı ve kötü</text>
+<circle cx="433.2" cy="102.2" r="5" fill="#2fb36b"/><text x="433.2" y="93.2" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">SAS</text>
+<circle cx="304.7" cy="110.1" r="5" fill="#2fb36b"/><text x="304.7" y="101.1" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">BOS</text>
+<circle cx="375.4" cy="121.8" r="5" fill="#2fb36b"/><text x="375.4" y="112.8" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">HOU</text>
+<circle cx="523.1" cy="144.1" r="5" fill="#2fb36b"/><text x="523.1" y="135.1" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">MIN</text>
+<circle cx="388.2" cy="159.8" r="5" fill="#2fb36b"/><text x="388.2" y="173.8" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">MEM</text>
+<circle cx="452.4" cy="161.1" r="5" fill="#2fb36b"/><text x="452.4" y="152.1" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">LAL</text>
+<circle cx="311.2" cy="187.2" r="5" fill="#2fb36b"/><text x="311.2" y="201.2" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">DET</text>
+<circle cx="632.2" cy="199.0" r="5" fill="#2fb36b"/><text x="632.2" y="190.0" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">MIA</text>
+<circle cx="478.1" cy="201.6" r="5" fill="#2fb36b"/><text x="478.1" y="192.6" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">POR</text>
+<circle cx="401.1" cy="202.9" r="5" fill="#2fb36b"/><text x="401.1" y="193.9" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">OKC</text>
+<circle cx="259.8" cy="202.9" r="5" fill="#2fb36b"/><text x="259.8" y="193.9" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">NYK</text>
+<circle cx="433.2" cy="208.2" r="5" fill="#2fb36b"/><text x="417.2" y="212.2" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">DAL</text>
+<circle cx="568.0" cy="212.1" r="5" fill="#2fb36b"/><text x="568.0" y="203.1" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">ATL</text>
+<circle cx="291.9" cy="225.2" r="5" fill="#2fb36b"/><text x="291.9" y="239.2" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">ORL</text>
+<circle cx="465.3" cy="230.4" r="5" fill="#2fb36b"/><text x="467.3" y="221.4" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">DEN</text>
+<circle cx="330.4" cy="231.7" r="5" fill="#2fb36b"/><text x="330.4" y="222.7" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">TOR</text>
+<circle cx="516.6" cy="235.6" r="5" fill="#2fb36b"/><text x="516.6" y="226.6" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">IND</text>
+<circle cx="433.2" cy="236.9" r="5" fill="#9aa6c2"/><text x="433.2" y="252.9" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">GSW</text>
+<circle cx="375.4" cy="246.1" r="5" fill="#e0565b"/><text x="358.4" y="244.1" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">PHO</text>
+<circle cx="381.8" cy="252.6" r="5" fill="#e0565b"/><text x="383.8" y="269.6" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">PHI</text>
+<circle cx="471.7" cy="263.1" r="5" fill="#e0565b"/><text x="487.7" y="267.1" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">CLE</text>
+<circle cx="593.7" cy="291.8" r="5" fill="#e0565b"/><text x="593.7" y="305.8" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">CHI</text>
+<circle cx="362.5" cy="295.8" r="5" fill="#e0565b"/><text x="362.5" y="309.8" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">BRK</text>
+<circle cx="131.4" cy="299.7" r="5" fill="#e0565b"/><text x="131.4" y="290.7" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">CHO</text>
+<circle cx="542.3" cy="316.7" r="5" fill="#e0565b"/><text x="542.3" y="307.7" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">NOP</text>
+<circle cx="542.3" cy="321.9" r="5" fill="#e0565b"/><text x="542.3" y="335.9" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">UTA</text>
+<circle cx="394.6" cy="321.9" r="5" fill="#e0565b"/><text x="394.6" y="335.9" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">WAS</text>
+<circle cx="452.4" cy="341.5" r="5" fill="#e0565b"/><text x="452.4" y="355.5" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">LAC</text>
+<circle cx="503.8" cy="379.5" r="5" fill="#e0565b"/><text x="487.8" y="383.5" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">MIL</text>
+<circle cx="510.2" cy="396.5" r="5" fill="#e0565b"/><text x="526.2" y="400.5" fill="#e8edf7" font-size="10" font-weight="600" text-anchor="middle">SAC</text>
+<text x="385" y="456" fill="#9aa6c2" font-size="12" text-anchor="middle">Tempo (48 dakikada pozisyon) · sarı çizgi lig ortalaması 97,9</text><text x="22" y="250" fill="#9aa6c2" font-size="12" text-anchor="middle" transform="rotate(-90 22 250)">Net reyting (100 pozisyonda fark)</text>
+<text x="30" y="486" fill="#9aa6c2" font-size="11">Korelasyon −0,18. Kaynak: Basketball-Reference, 22 Aralık 2026 itibarıyla.</text>
+</svg>
