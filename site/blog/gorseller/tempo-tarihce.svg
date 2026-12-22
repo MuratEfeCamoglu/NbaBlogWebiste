@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">NBA lig ortalaması tempo ve hücum reytingi, 1973-74 → 2026-27</title>
+<desc id="d">1973-74'ten bu yana lig ortalaması tempo ve 100 pozisyonda sayı. Tempo 1973-74'te 107,8 iken 1998-99'da 88,9'a indi, 2019-20'de 100,3'e çıktı, bu sezon 98,0. Hücum reytingi 97,7'den 2025-26'da 115,7'ye yükseldi, bu sezon 114,5.</desc>
+<rect width="720" height="470" rx="18" fill="#0a1022"/>
+<text x="30" y="38" fill="#e8edf7" font-size="20" font-weight="700">Daha az pozisyon, ama her pozisyon daha değerli</text>
+<text x="70" y="60" fill="#9aa6c2" font-size="12">Tempo (48 dakikada pozisyon)</text>
+<line x1="70" x2="690" y1="170.0" y2="170.0" stroke="#243050"/><text x="62" y="174.0" fill="#9aa6c2" font-size="11" text-anchor="end">90</text>
+<line x1="70" x2="690" y1="120.0" y2="120.0" stroke="#243050"/><text x="62" y="124.0" fill="#9aa6c2" font-size="11" text-anchor="end">100</text>
+<line x1="70" x2="690" y1="70.0" y2="70.0" stroke="#243050"/><text x="62" y="74.0" fill="#9aa6c2" font-size="11" text-anchor="end">110</text>
+<polyline points="70.0,81.0 81.7,97.5 93.4,92.5 105.1,87.5 116.8,86.5 128.5,91.0 140.2,104.5 151.9,111.0 163.6,115.5 175.3,104.5 187.0,113.0 198.7,109.5 210.4,109.5 222.1,116.0 233.8,122.0 245.5,117.0 257.2,128.5 268.9,131.0 280.6,137.0 292.3,136.0 304.0,144.5 315.7,155.5 327.4,161.0 339.1,169.5 350.8,168.5 362.5,175.5 374.2,154.5 385.8,163.5 397.5,166.5 409.2,165.0 420.9,169.5 432.6,165.5 444.3,167.5 456.0,160.5 467.7,158.0 479.4,161.5 491.1,156.5 502.8,159.5 514.5,163.5 526.2,160.0 537.9,150.5 549.6,150.5 561.3,141.0 573.0,138.0 584.7,133.5 596.4,120.0 608.1,118.5 619.8,124.0 631.5,129.0 643.2,124.0 654.9,127.5 666.6,126.0 678.3,123.0 690.0,130.0" fill="none" stroke="#3d7bff" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="690.0" cy="130.0" r="4.5" fill="#f5b83d"/>
+<text x="76.0" y="71.0" fill="#e8edf7" font-size="11" font-weight="700" text-anchor="start">107,8</text>
+<text x="362.5" y="193.5" fill="#e8edf7" font-size="11" font-weight="700" text-anchor="middle">88,9 (1998-99)</text>
+<text x="608.1" y="108.5" fill="#e8edf7" font-size="11" font-weight="700" text-anchor="middle">100,3</text>
+<text x="690.0" y="150.0" fill="#f5b83d" font-size="11" font-weight="700" text-anchor="end">98,0</text>
+<text x="70" y="235" fill="#9aa6c2" font-size="12">100 pozisyonda sayı (hücum reytingi)</text>
+<line x1="70" x2="690" y1="346.7" y2="346.7" stroke="#243050"/><text x="62" y="350.7" fill="#9aa6c2" font-size="11" text-anchor="end">100</text>
+<line x1="70" x2="690" y1="290.2" y2="290.2" stroke="#243050"/><text x="62" y="294.2" fill="#9aa6c2" font-size="11" text-anchor="end">110</text>
+<polyline points="70.0,359.7 81.7,359.7 93.4,356.3 105.1,349.6 116.8,341.7 128.5,325.3 140.2,316.8 151.9,315.7 163.6,307.7 175.3,320.2 187.0,303.8 198.7,302.1 210.4,306.0 222.1,299.8 233.8,301.5 245.5,302.7 257.2,301.0 268.9,302.1 280.6,300.4 292.3,301.5 304.0,311.1 315.7,299.8 327.4,303.8 339.1,308.9 350.8,318.5 362.5,334.3 374.2,323.6 385.8,329.8 397.5,321.3 409.2,326.4 420.9,330.3 432.6,312.3 444.3,311.7 456.0,310.0 467.7,304.3 479.4,299.8 491.1,303.8 502.8,305.5 514.5,320.7 526.2,314.0 537.9,309.4 549.6,315.1 561.3,310.6 573.0,297.0 584.7,298.1 596.4,288.0 608.1,286.8 619.8,277.2 631.5,278.9 643.2,263.1 654.9,260.3 666.6,264.8 678.3,258.0 690.0,264.8" fill="none" stroke="#2fb36b" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="690.0" cy="264.8" r="4.5" fill="#f5b83d"/>
+<text x="76.0" y="377.7" fill="#e8edf7" font-size="11" font-weight="700" text-anchor="start">97,7</text>
+<text x="678.3" y="248.0" fill="#e8edf7" font-size="11" font-weight="700" text-anchor="end">115,7</text>
+<text x="690.0" y="284.8" fill="#f5b83d" font-size="11" font-weight="700" text-anchor="end">114,5</text>
+<text x="70.0" y="400" fill="#9aa6c2" font-size="11" text-anchor="start">1973-74</text>
+<text x="268.9" y="400" fill="#9aa6c2" font-size="11" text-anchor="middle">1990-91</text>
+<text x="385.8" y="400" fill="#9aa6c2" font-size="11" text-anchor="middle">2000-01</text>
+<text x="502.8" y="400" fill="#9aa6c2" font-size="11" text-anchor="middle">2010-11</text>
+<text x="690.0" y="400" fill="#9aa6c2" font-size="11" text-anchor="end">2026-27</text>
+<text x="30" y="432" fill="#9aa6c2" font-size="11">Sarı nokta: 2026-27, 22 Aralık itibarıyla. Tempo 1973-74 öncesi hesaplanamıyor (top kaybı kaydı yok).</text>
+<text x="30" y="452" fill="#9aa6c2" font-size="11">Kaynak: Basketball-Reference, lig ortalamaları.</text>
+</svg>
